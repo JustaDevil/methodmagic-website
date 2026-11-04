@@ -75,17 +75,15 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=29">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
 
 <div class="site-bg" aria-hidden="true">
   <img class="site-bg-img" src="assets/hero-bg.jpg" alt="">
-  <canvas class="mm-hero-canvas"></canvas>
   <div class="site-bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 
 <header class="site-header" id="top">
   <div class="header-inner">
@@ -95,11 +93,11 @@
     <nav class="site-nav" id="siteNav" aria-label="Main navigation">
       <a href="#results">Results</a>
       <a href="#services">Services</a>
-      <a href="#why">Why&nbsp;Us</a>
+      <a href="#why">Why&nbsp;us</a>
       <a href="#clients">Clients</a>
       <a class="nav-cta-mobile" href="#contact">Let's&nbsp;talk</a>
     </nav>
-    <a class="btn-pill magnetic header-cta" href="#contact" data-hover>Let's talk</a>
+    <a class="btn btn-sm header-cta" href="#contact">Let's talk</a>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -116,11 +114,14 @@
         <span class="sr-only">METHOD//MAGIC - Game Marketing &amp; Publishing Agency: Steam, Paid UA, Creator Strategy</span>
         <img class="hero-logo-img" src="assets/logo.svg" alt="METHOD//MAGIC" aria-hidden="true">
       </h1>
-      <p class="hero-tagline">A GAME SUCCESS COMPANY</p>
-      <p class="hero-sub">Embedded publishing and marketing for PC and console studios that need measurable growth.</p>
+      <p class="hero-tagline">A game success company</p>
+      <p class="hero-sub">Embedded publishing and marketing for PC and console studios that need measurable growth</p>
+      <div class="hero-cta">
+        <a class="btn btn-big" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH" target="_blank" rel="noopener">Book a meeting</a>
+      </div>
     </div>
     <div class="scroll-cue" aria-hidden="true">
-      <span class="scroll-cue-label">SCROLL</span>
+      <span class="scroll-cue-label">Scroll</span>
       <span class="scroll-cue-arrow">↓</span>
     </div>
   </section>
@@ -135,13 +136,12 @@
   <section class="nums" id="results">
     <div class="nums-track" id="numsTrack">
       <div class="nums-pin">
-        <p class="nums-kicker">// THE NUMBERS</p>
+        <h2 class="nums-kicker"><span class="sl">//</span> The numbers</h2>
 
         <div class="nums-slide nums-right" data-slide>
           <div class="nums-col">
             <div class="nums-mask" aria-hidden="true">
               <div class="nums-mask-img"></div>
-              <div class="nums-mask-tint"></div>
             </div>
             <p class="nums-cap">5M+ wishlists across dozens of games</p>
           </div>
@@ -192,7 +192,7 @@
           <span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span>
         </div>
         <div class="nums-hint" data-hint aria-hidden="true">
-          <span>SCROLL TO EXPLORE</span>
+          <span>Scroll</span>
           <span class="nums-hint-arrow">↓</span>
         </div>
       </div>
@@ -201,289 +201,264 @@
 
   <!-- WHAT WE DO — schematic scroll section -->
   <section class="wwd" id="services">
-    <div class="wwd-kicker">// WHAT WE DO</div>
+    <h2 class="wwd-kicker"><span class="sl">//</span> What we do</h2>
     <div class="wwd-grid">
 
       <!-- LEFT: sticky schematic panel -->
       <div class="wwd-left">
         <div class="wwd-panel">
-          <div class="wwd-glow" style="background: radial-gradient(520px 420px at 50% 46%, #22D3EE14, transparent 70%);"></div>
-          <div class="wwd-counter" style="color:#22D3EE;">01 / 10</div>
-          <div class="wwd-caption-wrap"><div class="wwd-caption">PRODUCT EVALUATION</div></div>
+          <div class="wwd-counter">01 / 10</div>
+          <div class="wwd-caption-wrap"><div class="wwd-caption">Product evaluation</div></div>
 
           <!-- 0 · Product Evaluation -->
           <div class="wwd-anim active" data-anim="0">
-            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 42px;">
-              <div style="display: flex; gap: clamp(8px, 2.5%, 18px); justify-content: center; width: calc(100% - 36px);">
-                <div style="position: relative; width: 116px; max-width: 31%; height: 148px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: mmLift 4.5s ease-in-out infinite;">
-                  <div style="position: absolute; inset: -1px; border: 1px solid #22D3EE; box-shadow: 0 0 20px rgba(34,211,238,0.35), inset 0 0 16px rgba(34,211,238,0.12); opacity: 0; animation: mmGlowSeq 4.5s ease-in-out infinite;"></div>
-                  <img src="assets/icon-swords.png" alt="Action" style="width: 46px; height: 46px; object-fit: contain;">
-                  <div style="font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .12em; color: #cfd1dd; white-space: nowrap;">ACTION</div>
-                </div>
-                <div style="position: relative; width: 116px; max-width: 31%; height: 148px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: mmLift 4.5s ease-in-out infinite; animation-delay: 1.5s;">
-                  <div style="position: absolute; inset: -1px; border: 1px solid #5B8CFF; box-shadow: 0 0 20px rgba(91,140,255,0.35), inset 0 0 16px rgba(91,140,255,0.12); opacity: 0; animation: mmGlowSeq 4.5s ease-in-out infinite; animation-delay: 1.5s;"></div>
-                  <img src="assets/icon-shield.png" alt="RPG" style="width: 46px; height: 46px; object-fit: contain;">
-                  <div style="font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .12em; color: #cfd1dd; white-space: nowrap;">RPG</div>
-                </div>
-                <div style="position: relative; width: 116px; max-width: 31%; height: 148px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: mmLift 4.5s ease-in-out infinite; animation-delay: 3s;">
-                  <div style="position: absolute; inset: -1px; border: 1px solid #A78BFA; box-shadow: 0 0 20px rgba(167,139,250,0.35), inset 0 0 16px rgba(167,139,250,0.12); opacity: 0; animation: mmGlowSeq 4.5s ease-in-out infinite; animation-delay: 3s;"></div>
-                  <img src="assets/icon-knight.png" alt="Strategy" style="width: 46px; height: 46px; object-fit: contain;">
-                  <div style="font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .12em; color: #cfd1dd; white-space: nowrap;">STRATEGY</div>
-                </div>
+            <div class="dg">
+              <div class="dg-cards">
+                <div class="dg-card a-up"><span class="dg-ico" style="--ico: url('assets/icon-swords.png');"></span><span class="dg-card-label">Action</span></div>
+                <div class="dg-card is-pick a-up" style="--d: 80ms;"><span class="dg-ico" style="--ico: url('assets/icon-shield.png');"></span><span class="dg-card-label">RPG</span></div>
+                <div class="dg-card a-up" style="--d: 160ms;"><span class="dg-ico" style="--ico: url('assets/icon-knight.png');"></span><span class="dg-card-label">Strategy</span></div>
               </div>
-              <div style="font-family: var(--font); color: #9a9cb0; font-size: 12px; letter-spacing: 2px;">fit / positioning / approach</div>
+              <div class="dg-cap">fit · positioning · approach</div>
             </div>
           </div>
 
           <!-- 1 · GTM Planning -->
           <div class="wwd-anim" data-anim="1">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <defs><linearGradient id="gr1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"></stop><stop offset="1" stop-color="#E879F9"></stop></linearGradient></defs>
-              <line x1="45" y1="188" x2="315" y2="188" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"></line>
-              <line x1="45" y1="188" x2="315" y2="188" stroke="url(#gr1)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600" style="animation: mmDraw600 6s ease-in-out infinite; filter: drop-shadow(0 0 5px rgba(139,92,246,0.6));"></line>
-              <circle cx="70" cy="188" r="6" fill="#8B5CF6" style="filter: drop-shadow(0 0 7px rgba(139,92,246,0.9)); animation: mmFade 6s ease infinite;"></circle>
-              <circle cx="70" cy="188" r="15" stroke="#8B5CF6" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 6s ease-out infinite;"></circle>
-              <circle cx="132" cy="188" r="6" fill="#A78BFA" style="filter: drop-shadow(0 0 7px rgba(167,139,250,0.9)); animation: mmFade 6s ease infinite; animation-delay: .8s;"></circle>
-              <circle cx="132" cy="188" r="15" stroke="#A78BFA" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 6s ease-out infinite; animation-delay: .8s;"></circle>
-              <circle cx="194" cy="188" r="7" fill="#C084FC" style="filter: drop-shadow(0 0 9px rgba(192,132,252,1)); animation: mmFade 6s ease infinite; animation-delay: 1.6s;"></circle>
-              <circle cx="194" cy="188" r="17" stroke="#C084FC" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 6s ease-out infinite; animation-delay: 1.6s;"></circle>
-              <circle cx="256" cy="188" r="6" fill="#D8B4FE" style="filter: drop-shadow(0 0 7px rgba(216,180,254,0.9)); animation: mmFade 6s ease infinite; animation-delay: 2.4s;"></circle>
-              <circle cx="315" cy="188" r="7" fill="#E879F9" style="filter: drop-shadow(0 0 10px rgba(232,121,249,1)); animation: mmFade 6s ease infinite; animation-delay: 3.2s;"></circle>
-              <circle cx="315" cy="188" r="17" stroke="#E879F9" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 6s ease-out infinite; animation-delay: 3.2s;"></circle>
-              <line x1="194" y1="170" x2="194" y2="122" stroke="rgba(192,132,252,0.6)" stroke-width="1.5" style="animation: mmFade 6s ease infinite; animation-delay: 1.6s;"></line>
-              <text x="194" y="110" fill="#D8B4FE" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" style="animation: mmFade 6s ease infinite; animation-delay: 1.6s;">demo</text>
-              <text x="70" y="222" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk" text-anchor="middle">announce</text>
-              <text x="315" y="222" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk" text-anchor="middle">launch</text>
-              <text x="180" y="290" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">one timeline · every beat</text>
-            </svg>
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+                <line x1="40" y1="88" x2="320" y2="88" class="s-base" stroke-width="2" stroke-linecap="round"/>
+                <line x1="40" y1="88" x2="320" y2="88" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" style="--len: 280;"/>
+                <line x1="190" y1="76" x2="190" y2="48" class="s-mid a-fade" stroke-width="1.5" style="--d: 360ms;"/>
+                <text x="190" y="36" text-anchor="middle" class="a-fade" style="--d: 360ms;">demo</text>
+                <circle cx="60" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2"/>
+                <circle cx="125" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 180ms;"/>
+                <circle cx="190" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 360ms;"/>
+                <circle cx="255" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 540ms;"/>
+                <circle cx="320" cy="88" r="8" class="f-acc a-fade" style="--d: 720ms;"/>
+                <text x="60" y="124" text-anchor="middle">announce</text>
+                <text x="320" y="124" text-anchor="middle" class="t-acc">launch</text>
+              </svg>
+              <div class="dg-cap">one timeline · every beat</div>
+            </div>
           </div>
 
           <!-- 2 · Steam Page Conversion -->
-          <div class="wwd-anim" data-anim="2">
-            <img src="assets/steam-logo.png" alt="Steam" style="position: absolute; top: 8%; left: 50%; transform: translateX(-50%); width: 128px; opacity: .85;">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <defs><linearGradient id="gr2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8B5CF6"></stop><stop offset="1" stop-color="#E879F9"></stop></linearGradient></defs>
-              <line x1="70" y1="252" x2="290" y2="252" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-linecap="round"></line>
-              <rect x="102" y="228" width="34" height="24" rx="4" fill="rgba(255,255,255,0.14)"></rect>
-              <text x="119" y="278" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle">2%</text>
-              <path d="M158,196 C186,196 186,148 214,148" stroke="rgba(232,121,249,0.5)" stroke-width="1.5" stroke-dasharray="4 6" style="animation: mmDash 1.1s linear infinite;"></path>
-              <path d="M212,142 L224,148 L212,154 Z" fill="rgba(232,121,249,0.7)"></path>
-              <rect x="228" y="92" width="34" height="160" rx="4" fill="url(#gr2)" style="transform-box: fill-box; transform-origin: bottom; animation: mmRise 4s cubic-bezier(.2,.8,.2,1) infinite; filter: drop-shadow(0 0 12px rgba(232,121,249,0.45));"></rect>
-              <text x="245" y="76" fill="#E879F9" font-size="15" font-weight="700" font-family="Hanken Grotesk" text-anchor="middle" style="animation: mmFade 4s ease infinite;">22%</text>
-              <text x="245" y="278" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle">ours</text>
-              <text x="180" y="320" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">visit → wishlist</text>
-            </svg>
+          <div class="wwd-anim" data-anim="2" data-hue="steam">
+            <img class="dg-logo" src="assets/steam-logo.png" alt="">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 240" fill="none" aria-hidden="true">
+                <line x1="60" y1="200" x2="300" y2="200" class="s-base" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="96" y="186" width="48" height="14" rx="4" class="f-mid a-rise"/>
+                <text x="120" y="172" text-anchor="middle" class="t-big">2%</text>
+                <path d="M152,176 C184,176 184,120 204,120" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                <path d="M202,114 L212,120 L202,126 Z" class="f-mid"/>
+                <rect x="216" y="46" width="48" height="154" rx="4" class="f-brand a-rise" style="--d: 200ms;"/>
+                <text x="240" y="32" text-anchor="middle" class="t-acc t-big a-fade" style="--d: 600ms;">22%</text>
+                <text x="120" y="224" text-anchor="middle">before</text>
+                <text x="240" y="224" text-anchor="middle">after</text>
+              </svg>
+              <div class="dg-cap">visit → wishlist</div>
+            </div>
           </div>
 
           <!-- 3 · Performance Marketing -->
-          <div class="wwd-anim" data-anim="3">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <defs><linearGradient id="gr3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5B8CFF"></stop><stop offset="1" stop-color="#22D3EE"></stop></linearGradient></defs>
-              <circle cx="54" cy="104" r="5" fill="#5B8CFF" style="filter: drop-shadow(0 0 7px rgba(91,140,255,0.9)); animation: mmPulse 3s ease-in-out infinite;"></circle>
-              <circle cx="54" cy="164" r="5" fill="#7DA2FF" style="filter: drop-shadow(0 0 7px rgba(125,162,255,0.9)); animation: mmPulse 3s ease-in-out infinite; animation-delay: .5s;"></circle>
-              <circle cx="54" cy="224" r="5" fill="#22D3EE" style="filter: drop-shadow(0 0 7px rgba(34,211,238,0.9)); animation: mmPulse 3s ease-in-out infinite; animation-delay: 1s;"></circle>
-              <path d="M62,104 C120,104 130,164 178,164" stroke="rgba(91,140,255,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 8" style="animation: mmDash 1.1s linear infinite;"></path>
-              <path d="M62,164 L178,164" stroke="rgba(125,162,255,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 8" style="animation: mmDash 1.1s linear infinite;"></path>
-              <path d="M62,224 C120,224 130,164 178,164" stroke="rgba(34,211,238,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 8" style="animation: mmDash 1.1s linear infinite;"></path>
-              <circle cx="196" cy="164" r="16" stroke="url(#gr3)" stroke-width="2.5" style="filter: drop-shadow(0 0 12px rgba(91,140,255,0.6));"></circle>
-              <circle cx="196" cy="164" r="7" fill="#5B8CFF" style="filter: drop-shadow(0 0 8px rgba(91,140,255,0.9)); animation: mmPulse 2.4s ease-in-out infinite;"></circle>
-              <circle cx="196" cy="164" r="32" stroke="#5B8CFF" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 3s ease-out infinite;"></circle>
-              <text x="196" y="112" fill="#7DD3FC" font-size="13" font-weight="700" font-family="Hanken Grotesk" text-anchor="middle">$1–1.5 / wishlist</text>
-              <path d="M214,156 C248,142 256,122 288,114" stroke="rgba(34,211,238,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 7" style="animation: mmDash 1.2s linear infinite;"></path>
-              <path d="M214,164 L288,164" stroke="rgba(34,211,238,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 7" style="animation: mmDash 1.2s linear infinite;"></path>
-              <path d="M214,172 C248,186 256,206 288,214" stroke="rgba(34,211,238,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 7" style="animation: mmDash 1.2s linear infinite;"></path>
-              <circle cx="294" cy="112" r="4.5" fill="#22D3EE" style="filter: drop-shadow(0 0 7px rgba(34,211,238,0.9)); animation: mmFade 4.2s ease infinite; animation-delay: .5s;"></circle>
-              <circle cx="294" cy="164" r="4.5" fill="#7DD3FC" style="filter: drop-shadow(0 0 7px rgba(125,211,252,0.9)); animation: mmFade 4.2s ease infinite; animation-delay: 1.1s;"></circle>
-              <circle cx="294" cy="216" r="4.5" fill="#A5F3FC" style="filter: drop-shadow(0 0 7px rgba(165,243,252,0.9)); animation: mmFade 4.2s ease infinite; animation-delay: 1.7s;"></circle>
-              <text x="294" y="94" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk" text-anchor="middle">playtests</text>
-              <text x="294" y="148" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk" text-anchor="middle">demos</text>
-              <text x="294" y="240" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk" text-anchor="middle">launch</text>
-              <text x="180" y="300" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">cohorts that compound</text>
-            </svg>
+          <div class="wwd-anim" data-anim="3" data-hue="reach">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 260" fill="none" aria-hidden="true">
+                <g class="a-fade">
+                  <path d="M48,64 C110,64 120,140 160,140" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M48,140 L160,140" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M48,216 C110,216 120,140 160,140" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <circle cx="40" cy="64" r="5" class="f-mid"/>
+                  <circle cx="40" cy="140" r="5" class="f-mid"/>
+                  <circle cx="40" cy="216" r="5" class="f-mid"/>
+                </g>
+                <g class="a-up" style="--d: 160ms;">
+                  <text x="180" y="100" text-anchor="middle" class="t-acc t-big">$1–1.5 / wishlist</text>
+                  <circle cx="180" cy="140" r="16" class="f-bg s-acc" stroke-width="2"/>
+                  <circle cx="180" cy="140" r="6" class="f-acc"/>
+                </g>
+                <g class="a-fade" style="--d: 360ms;">
+                  <path d="M198,132 C236,116 252,72 292,68" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M198,140 L292,140" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M198,148 C236,164 252,208 292,212" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <circle cx="300" cy="68" r="5" class="f-mid"/>
+                  <circle cx="300" cy="140" r="5" class="f-mid"/>
+                  <circle cx="300" cy="212" r="5" class="f-mid"/>
+                  <text x="300" y="48" text-anchor="middle">playtests</text>
+                  <text x="300" y="120" text-anchor="middle">demos</text>
+                  <text x="300" y="240" text-anchor="middle">launch</text>
+                </g>
+              </svg>
+              <div class="dg-cap">cohorts that compound</div>
+            </div>
           </div>
 
           <!-- 4 · Asset Production -->
-          <div class="wwd-anim" data-anim="4">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <defs><linearGradient id="gr4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBBF24"></stop><stop offset="1" stop-color="#FB7185"></stop></linearGradient></defs>
-              <rect x="120" y="76" width="120" height="120" rx="26" stroke="url(#gr4)" stroke-width="2" style="filter: drop-shadow(0 0 10px rgba(251,191,36,0.35));"></rect>
-              <circle cx="180" cy="136" r="52" stroke="#FBBF24" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 3.4s ease-out infinite;"></circle>
-              <path d="M168,116 L200,136 L168,156 Z" fill="url(#gr4)" style="filter: drop-shadow(0 0 8px rgba(251,146,60,0.7));"></path>
-              <rect x="92" y="226" width="176" height="9" rx="4.5" fill="rgba(251,191,36,0.75)" style="transform-box: fill-box; transform-origin: left; animation: mmScaleX 3.4s cubic-bezier(.2,.8,.2,1) infinite;"></rect>
-              <rect x="92" y="245" width="122" height="9" rx="4.5" fill="rgba(251,146,60,0.55)" style="transform-box: fill-box; transform-origin: left; animation: mmScaleX 3.4s cubic-bezier(.2,.8,.2,1) infinite; animation-delay: .35s;"></rect>
-              <rect x="92" y="264" width="84" height="9" rx="4.5" fill="rgba(251,113,133,0.45)" style="transform-box: fill-box; transform-origin: left; animation: mmScaleX 3.4s cubic-bezier(.2,.8,.2,1) infinite; animation-delay: .7s;"></rect>
-              <text x="180" y="315" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">trailers · cutdowns · shorts</text>
-            </svg>
+          <div class="wwd-anim" data-anim="4" data-hue="reach">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 228" fill="none" aria-hidden="true">
+                <g class="a-up">
+                  <rect x="120" y="8" width="120" height="120" rx="24" class="f-base s-mid" stroke-width="1.5"/>
+                  <path d="M168,48 L200,68 L168,88 Z" class="f-acc"/>
+                </g>
+                <rect x="92" y="164" width="176" height="8" rx="4" fill="rgba(238,239,245,0.36)" class="a-growx" style="--d: 200ms;"/>
+                <rect x="92" y="188" width="124" height="8" rx="4" fill="rgba(238,239,245,0.22)" class="a-growx" style="--d: 300ms;"/>
+                <rect x="92" y="212" width="84" height="8" rx="4" fill="rgba(238,239,245,0.12)" class="a-growx" style="--d: 400ms;"/>
+              </svg>
+              <div class="dg-cap">trailers · cutdowns · shorts</div>
+            </div>
           </div>
 
           <!-- 5 · Creator Strategy -->
-          <div class="wwd-anim" data-anim="5">
-            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 42px;">
-              <div style="display: flex; gap: clamp(8px, 2.5%, 18px); align-items: flex-end; justify-content: center; width: calc(100% - 36px);">
-                <div style="position: relative; width: 108px; max-width: 31%; height: 140px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; animation: mmFloat 5s ease-in-out infinite;">
-                  <div style="position: absolute; inset: -1px; border: 1px solid #FB7185; box-shadow: 0 0 20px rgba(251,113,133,0.35), inset 0 0 16px rgba(251,113,133,0.12); opacity: 0; animation: mmGlowSeq 4.5s ease-in-out infinite;"></div>
-                  <div style="position: absolute; top: 12px; right: 12px; display: flex; gap: 3px; align-items: flex-end; height: 16px;">
-                    <span style="width: 3px; height: 16px; background: #FB7185; transform-origin: bottom; animation: mmEq .9s ease-in-out infinite;"></span>
-                    <span style="width: 3px; height: 16px; background: #FB7185; transform-origin: bottom; animation: mmEq .9s ease-in-out infinite; animation-delay: .18s;"></span>
-                    <span style="width: 3px; height: 16px; background: #FB7185; transform-origin: bottom; animation: mmEq .9s ease-in-out infinite; animation-delay: .36s;"></span>
-                  </div>
-                  <div style="width: 80px; height: 101px; background: linear-gradient(180deg, #FB7185, #E879F9); mask-image: url('assets/silhouette_left.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: bottom center; -webkit-mask-image: url('assets/silhouette_left.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: bottom center;"></div>
-                </div>
-                <div style="position: relative; width: 108px; max-width: 31%; height: 154px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; animation: mmFloat 5s ease-in-out infinite; animation-delay: .6s;">
-                  <div style="position: absolute; inset: -1px; border: 1px solid #E879F9; box-shadow: 0 0 20px rgba(232,121,249,0.35), inset 0 0 16px rgba(232,121,249,0.12); opacity: 0; animation: mmGlowSeq 4.5s ease-in-out infinite; animation-delay: 1.5s;"></div>
-                  <div style="position: absolute; top: 12px; right: 12px; display: flex; gap: 3px; align-items: flex-end; height: 16px;">
-                    <span style="width: 3px; height: 16px; background: #E879F9; transform-origin: bottom; animation: mmEq .8s ease-in-out infinite; animation-delay: .1s;"></span>
-                    <span style="width: 3px; height: 16px; background: #E879F9; transform-origin: bottom; animation: mmEq .8s ease-in-out infinite; animation-delay: .28s;"></span>
-                    <span style="width: 3px; height: 16px; background: #E879F9; transform-origin: bottom; animation: mmEq .8s ease-in-out infinite; animation-delay: .46s;"></span>
-                  </div>
-                  <div style="width: 80px; height: 112px; background: linear-gradient(180deg, #E879F9, #A78BFA); mask-image: url('assets/silhouette_center.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: bottom center; -webkit-mask-image: url('assets/silhouette_center.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: bottom center;"></div>
-                </div>
-                <div style="position: relative; width: 108px; max-width: 31%; height: 132px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; animation: mmFloat 5s ease-in-out infinite; animation-delay: 1.2s;">
-                  <div style="position: absolute; inset: -1px; border: 1px solid #FDA4AF; box-shadow: 0 0 20px rgba(253,164,175,0.35), inset 0 0 16px rgba(253,164,175,0.12); opacity: 0; animation: mmGlowSeq 4.5s ease-in-out infinite; animation-delay: 3s;"></div>
-                  <div style="position: absolute; top: 12px; right: 12px; display: flex; gap: 3px; align-items: flex-end; height: 16px;">
-                    <span style="width: 3px; height: 16px; background: #FDA4AF; transform-origin: bottom; animation: mmEq 1s ease-in-out infinite; animation-delay: .05s;"></span>
-                    <span style="width: 3px; height: 16px; background: #FDA4AF; transform-origin: bottom; animation: mmEq 1s ease-in-out infinite; animation-delay: .25s;"></span>
-                    <span style="width: 3px; height: 16px; background: #FDA4AF; transform-origin: bottom; animation: mmEq 1s ease-in-out infinite; animation-delay: .45s;"></span>
-                  </div>
-                  <div style="width: 80px; height: 96px; background: linear-gradient(180deg, #FDA4AF, #FB7185); mask-image: url('assets/silhouette_right.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: bottom center; -webkit-mask-image: url('assets/silhouette_right.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: bottom center;"></div>
-                </div>
+          <div class="wwd-anim" data-anim="5" data-hue="reach">
+            <div class="dg">
+              <div class="dg-cards">
+                <div class="dg-card dg-creator a-up" style="height: 140px;"><span class="dg-sil" style="--sil: url('assets/silhouette_left.png'); height: 100px;"></span></div>
+                <div class="dg-card dg-creator is-pick a-up" style="--d: 80ms; height: 156px;"><span class="dg-sil" style="--sil: url('assets/silhouette_center.png'); height: 112px;"></span></div>
+                <div class="dg-card dg-creator a-up" style="--d: 160ms; height: 132px;"><span class="dg-sil" style="--sil: url('assets/silhouette_right.png'); height: 96px;"></span></div>
               </div>
-              <div style="font-family: var(--font); color: #9a9cb0; font-size: 12px; letter-spacing: 2px;">~$5 CPM vs $80–90 direct</div>
+              <div class="dg-cap"><span class="acc">~$5 CPM</span> vs $80–90 direct</div>
             </div>
           </div>
 
           <!-- 6 · Steam Ops -->
-          <div class="wwd-anim" data-anim="6">
-            <img src="assets/steam-logo.png" alt="Steam" style="position: absolute; top: 8%; left: 50%; transform: translateX(-50%); width: 128px; opacity: .85;">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <line x1="96" y1="86" x2="96" y2="248" stroke="rgba(45,212,191,0.2)" stroke-width="1.5" stroke-linecap="round"></line>
-              <circle cx="96" cy="86" r="13" stroke="#2DD4BF" stroke-width="1.5" fill="rgba(45,212,191,0.08)"></circle>
-              <path d="M90,86 l4.5,5 l8,-10" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" style="animation: mmDraw40 6s ease infinite; filter: drop-shadow(0 0 6px rgba(45,212,191,0.7));"></path>
-              <circle cx="96" cy="140" r="13" stroke="#2DD4BF" stroke-width="1.5" fill="rgba(45,212,191,0.08)"></circle>
-              <path d="M90,140 l4.5,5 l8,-10" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" style="animation: mmDraw40 6s ease infinite; animation-delay: .7s; filter: drop-shadow(0 0 6px rgba(45,212,191,0.7));"></path>
-              <circle cx="96" cy="194" r="13" stroke="#34D399" stroke-width="1.5" fill="rgba(52,211,153,0.08)"></circle>
-              <path d="M90,194 l4.5,5 l8,-10" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" style="animation: mmDraw40 6s ease infinite; animation-delay: 1.4s; filter: drop-shadow(0 0 6px rgba(52,211,153,0.7));"></path>
-              <circle cx="96" cy="248" r="13" stroke="#A7F3D0" stroke-width="1.5" fill="rgba(167,243,208,0.06)"></circle>
-              <circle cx="96" cy="248" r="24" stroke="#34D399" stroke-width="1" style="transform-box: fill-box; transform-origin: center; animation: mmRing 6s ease-out infinite; animation-delay: 2.4s;"></circle>
-              <path d="M90,248 l4.5,5 l8,-10" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" style="animation: mmDraw40 6s ease infinite; animation-delay: 2.1s; filter: drop-shadow(0 0 6px rgba(167,243,208,0.8));"></path>
-              <text x="128" y="91" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk">next fest</text>
-              <text x="128" y="145" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk">playtest</text>
-              <text x="128" y="199" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk">approvals</text>
-              <text x="128" y="253" fill="#D1FAE5" font-size="12" font-family="Hanken Grotesk">launch - live</text>
-              <text x="180" y="312" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">submission → live</text>
-            </svg>
+          <div class="wwd-anim" data-anim="6" data-hue="steam">
+            <img class="dg-logo" src="assets/steam-logo.png" alt="">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 232" fill="none" aria-hidden="true">
+                <line x1="96" y1="32" x2="96" y2="200" class="s-base" stroke-width="1.5"/>
+                <circle cx="96" cy="32" r="12" class="f-bg s-mid" stroke-width="1.5"/>
+                <path d="M90,32 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20;"/>
+                <circle cx="96" cy="88" r="12" class="f-bg s-mid" stroke-width="1.5"/>
+                <path d="M90,88 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 200ms;"/>
+                <circle cx="96" cy="144" r="12" class="f-bg s-mid" stroke-width="1.5"/>
+                <path d="M90,144 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 400ms;"/>
+                <circle cx="96" cy="200" r="12" class="f-bg s-acc" stroke-width="1.5"/>
+                <path d="M90,200 l4.5,5 l8,-10" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 600ms;"/>
+                <text x="124" y="36">next fest</text>
+                <text x="124" y="92">playtest</text>
+                <text x="124" y="148">approvals</text>
+                <text x="124" y="204" class="t-acc">launch · live</text>
+              </svg>
+              <div class="dg-cap">submission → live</div>
+            </div>
           </div>
 
           <!-- 7 · Steam Intelligence -->
-          <div class="wwd-anim" data-anim="7">
-            <img src="assets/steam-logo.png" alt="Steam" style="position: absolute; top: 8%; left: 50%; transform: translateX(-50%); width: 128px; opacity: .85;">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <defs><linearGradient id="gr7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A78BFA"></stop><stop offset="1" stop-color="#22D3EE"></stop></linearGradient></defs>
-              <path d="M84,84 L276,84 L246,132 L114,132 Z" stroke="rgba(167,139,250,0.7)" stroke-width="1.5" fill="rgba(167,139,250,0.06)" stroke-linejoin="round"></path>
-              <path d="M118,150 L242,150 L220,198 L140,198 Z" stroke="rgba(129,140,248,0.6)" stroke-width="1.5" fill="rgba(129,140,248,0.06)" stroke-linejoin="round"></path>
-              <path d="M144,216 L216,216 L202,264 L158,264 Z" stroke="url(#gr7)" stroke-width="2" fill="rgba(34,211,238,0.07)" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px rgba(34,211,238,0.4));"></path>
-              <circle cx="180" cy="76" r="4" fill="#A78BFA" style="filter: drop-shadow(0 0 6px rgba(167,139,250,0.9)); animation: mmFall 2.8s cubic-bezier(.4,0,.7,1) infinite;"></circle>
-              <circle cx="160" cy="76" r="3.5" fill="#22D3EE" style="filter: drop-shadow(0 0 6px rgba(34,211,238,0.9)); animation: mmFall 2.8s cubic-bezier(.4,0,.7,1) infinite; animation-delay: .95s;"></circle>
-              <circle cx="200" cy="76" r="3.5" fill="#818CF8" style="filter: drop-shadow(0 0 6px rgba(129,140,248,0.9)); animation: mmFall 2.8s cubic-bezier(.4,0,.7,1) infinite; animation-delay: 1.9s;"></circle>
-              <text x="292" y="112" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk">traffic</text>
-              <text x="292" y="178" fill="#9a9cb0" font-size="11" font-family="Hanken Grotesk">funnel</text>
-              <text x="292" y="244" fill="#7DD3FC" font-size="11" font-family="Hanken Grotesk">conv.</text>
-              <text x="180" y="308" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">what actually moves it</text>
-            </svg>
+          <div class="wwd-anim" data-anim="7" data-hue="steam">
+            <img class="dg-logo" src="assets/steam-logo.png" alt="">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <path d="M84,20 L276,20 L246,68 L114,68 Z" class="f-base s-mid" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M118,86 L242,86 L220,134 L140,134 Z" class="f-base s-mid" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M144,152 L216,152 L202,200 L158,200 Z" class="f-acc-soft s-acc" stroke-width="2" stroke-linejoin="round"/>
+                <g class="a-fade">
+                  <circle cx="140" cy="44" r="3" class="f-mid"/>
+                  <circle cx="160" cy="44" r="3" class="f-mid"/>
+                  <circle cx="180" cy="44" r="3" class="f-mid"/>
+                  <circle cx="200" cy="44" r="3" class="f-mid"/>
+                  <circle cx="220" cy="44" r="3" class="f-mid"/>
+                </g>
+                <g class="a-fade" style="--d: 200ms;">
+                  <circle cx="164" cy="110" r="3" class="f-mid"/>
+                  <circle cx="180" cy="110" r="3" class="f-mid"/>
+                  <circle cx="196" cy="110" r="3" class="f-mid"/>
+                </g>
+                <circle cx="180" cy="176" r="4" class="f-acc a-fade" style="--d: 400ms;"/>
+                <text x="292" y="48">traffic</text>
+                <text x="292" y="114">funnel</text>
+                <text x="292" y="180" class="t-acc">conversion</text>
+              </svg>
+              <div class="dg-cap">what actually moves it</div>
+            </div>
           </div>
 
           <!-- 8 · China Market Engine -->
-          <div class="wwd-anim" data-anim="8">
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 46px;">
-              <div style="position: relative;">
-                <div style="position: absolute; inset: -18px; border: 1px solid rgba(244,63,94,0.55); border-radius: 22px; animation: mmRingBox 3.2s ease-out infinite;"></div>
-                <div style="position: absolute; inset: -18px; border: 1px solid rgba(251,191,36,0.45); border-radius: 22px; animation: mmRingBox 3.2s ease-out infinite; animation-delay: 1.6s;"></div>
-                <img src="assets/flag-china.png" alt="Flag of China" style="display: block; width: 210px; border-radius: 14px; box-shadow: 0 24px 60px rgba(244,63,94,0.3); animation: mmFloat 5.5s ease-in-out infinite;">
-              </div>
-              <div style="display: flex; gap: 12px;">
-                <span style="border: 1px solid rgba(251,146,60,0.5); color: #FDBA74; padding: 8px 16px; font-size: 12px; letter-spacing: .16em; font-family: var(--font); font-weight: 600; animation: mmPulse 3.6s ease-in-out infinite;">BILIBILI</span>
-                <span style="border: 1px solid rgba(244,63,94,0.5); color: #FDA4AF; padding: 8px 16px; font-size: 12px; letter-spacing: .16em; font-family: var(--font); font-weight: 600; animation: mmPulse 3.6s ease-in-out infinite; animation-delay: 1.2s;">DOUYIN</span>
-                <span style="border: 1px solid rgba(251,191,36,0.5); color: #FDE68A; padding: 8px 16px; font-size: 12px; letter-spacing: .16em; font-family: var(--font); font-weight: 600; animation: mmPulse 3.6s ease-in-out infinite; animation-delay: 2.4s;">KOL WAVES</span>
-              </div>
-              <div style="font-family: var(--font); color: #9a9cb0; font-size: 12px; letter-spacing: 2px;">timed to your beats</div>
+          <div class="wwd-anim" data-anim="8" data-hue="china">
+            <div class="dg">
+              <img class="dg-flag a-up" src="assets/flag-china.png" alt="Flag of China">
+              <div class="dg-tags a-up" style="--d: 120ms;"><span class="dg-tag">Bilibili</span><span class="dg-tag">Douyin</span><span class="dg-tag">KOL waves</span></div>
+              <div class="dg-cap">timed to your beats</div>
             </div>
           </div>
 
           <!-- 9 · The Full Stack -->
           <div class="wwd-anim" data-anim="9">
-            <svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-              <defs><linearGradient id="gr9" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"></stop><stop offset=".5" stop-color="#5B8CFF"></stop><stop offset="1" stop-color="#22D3EE"></stop></linearGradient></defs>
-              <g style="animation: mmFloat 4.5s ease-in-out infinite;"><path d="M180,52 L272,98 L180,144 L88,98 Z" stroke="url(#gr9)" stroke-width="2" fill="rgba(139,92,246,0.09)" stroke-linejoin="round" style="filter: drop-shadow(0 0 12px rgba(139,92,246,0.45));"></path></g>
-              <g style="animation: mmFloat 4.5s ease-in-out infinite; animation-delay: .55s;"><path d="M180,104 L272,150 L180,196 L88,150 Z" stroke="rgba(91,140,255,0.65)" stroke-width="1.5" fill="rgba(91,140,255,0.05)" stroke-linejoin="round"></path></g>
-              <g style="animation: mmFloat 4.5s ease-in-out infinite; animation-delay: 1.1s;"><path d="M180,156 L272,202 L180,248 L88,202 Z" stroke="rgba(34,211,238,0.5)" stroke-width="1.5" fill="rgba(34,211,238,0.04)" stroke-linejoin="round"></path></g>
-              <g style="animation: mmFloat 4.5s ease-in-out infinite; animation-delay: 1.65s;"><path d="M180,208 L272,254 L180,300 L88,254 Z" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linejoin="round"></path></g>
-              <text x="180" y="332" fill="#9a9cb0" font-size="12" font-family="Hanken Grotesk" text-anchor="middle" letter-spacing="2">same roof · same engagement</text>
-            </svg>
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 280" fill="none" aria-hidden="true">
+                <path d="M180,176 L272,222 L180,268 L88,222 Z" data-hue="china" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M180,124 L272,170 L180,216 L88,170 Z" data-hue="reach" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round" style="--d: 120ms;"/>
+                <path d="M180,72 L272,118 L180,164 L88,118 Z" data-hue="steam" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round" style="--d: 240ms;"/>
+                <path d="M180,20 L272,66 L180,112 L88,66 Z" class="f-bg s-acc a-up" stroke-width="2" stroke-linejoin="round" style="--d: 360ms;"/>
+              </svg>
+              <div class="dg-cap">same roof · same engagement</div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- RIGHT: scrolling service segments -->
       <div class="wwd-segs">
-        <div class="wwd-seg active" data-seg="0" style="--accent:#22D3EE;">
+        <div class="wwd-seg active" data-seg="0">
           <div class="wwd-num">01</div>
-          <h3 class="wwd-title">Product Evaluation</h3>
-          <p class="wwd-body">We start by doing the work ourselves: read the docs, play the build, and compare it against the titles players will see around it. That gives us the base for positioning, audience fit, and launch strategy before money goes into traffic. We've worked on dozens, if not hundreds, of games, and we know exactly what resonates with the audience.</p>
-          <div class="wwd-metric">&gt; fit + positioning settled before spend</div>
+          <h3 class="wwd-title">Product evaluation</h3>
+          <p class="wwd-body">We start by doing the work ourselves: read the docs, play the build, and compare it against the titles players will see around it. That gives us the base for positioning, audience fit, and launch strategy before money goes into traffic. After dozens, if not hundreds, of games, we know what resonates with players.</p>
+          <div class="wwd-metric">fit + positioning settled before spend</div>
         </div>
-        <div class="wwd-seg" data-seg="1" style="--accent:#A78BFA;">
+        <div class="wwd-seg" data-seg="1">
           <div class="wwd-num">02</div>
-          <h3 class="wwd-title">Go-To-Market Planning</h3>
+          <h3 class="wwd-title">Go-to-market planning</h3>
           <p class="wwd-body">We turn the campaign into one operating plan: positioning, beat calendar, asset needs, budget, owners, and KPIs. Every major milestone has a job to do, a number attached, and someone responsible for getting it over the line.</p>
-          <div class="wwd-metric">&gt; one timeline · owners · cadence</div>
+          <div class="wwd-metric">one timeline · owners · cadence</div>
         </div>
-        <div class="wwd-seg" data-seg="2" style="--accent:#E879F9;">
+        <div class="wwd-seg" data-seg="2" data-hue="steam">
           <div class="wwd-num">03</div>
-          <h3 class="wwd-title">Steam Page Conversion</h3>
+          <h3 class="wwd-title">Steam page conversion</h3>
           <p class="wwd-body">Steam is usually the first conversion problem. We rebuild the capsule set, tags, copy, screenshots, and page flow, then test the changes against wishlist behavior. We've taken pages from low single-digit conversion up to 22% when the product, traffic, and offer are aligned.</p>
-          <div class="wwd-metric">&gt; 2% → 22% visit-to-wishlist</div>
+          <div class="wwd-metric">2% → 22% visit-to-wishlist</div>
         </div>
-        <div class="wwd-seg" data-seg="3" style="--accent:#5B8CFF;">
+        <div class="wwd-seg" data-seg="3" data-hue="reach">
           <div class="wwd-num">04</div>
-          <h3 class="wwd-title">Performance Marketing</h3>
+          <h3 class="wwd-title">Performance marketing</h3>
           <p class="wwd-body">Media buying stays tied to the strategy. We set the targets, manage the logic, and read the results every week. All ad creative stays true to the brand. On strong-fit campaigns, we land $1–1.5 per wishlist in top markets, while building cohorts we can retarget through playtests, demos, festivals, and launch.</p>
-          <div class="wwd-metric">&gt; $1–1.5 / wishlist · retargetable cohorts</div>
+          <div class="wwd-metric">$1–1.5 / wishlist · retargetable cohorts</div>
         </div>
-        <div class="wwd-seg" data-seg="4" style="--accent:#FBBF24;">
+        <div class="wwd-seg" data-seg="4" data-hue="reach">
           <div class="wwd-num">05</div>
-          <h3 class="wwd-title">Asset Production</h3>
+          <h3 class="wwd-title">Asset production</h3>
           <p class="wwd-body">We produce trailers, cutdowns, shorts, and social assets on a fast internal loop. For hero trailers, 3D key art, and specialist work, we bring in the right external partners, write the briefs, negotiate the budgets, and keep production moving.</p>
-          <div class="wwd-metric">&gt; in-house loop + managed vendors</div>
+          <div class="wwd-metric">in-house loop + managed vendors</div>
         </div>
-        <div class="wwd-seg" data-seg="5" style="--accent:#FB7185;">
+        <div class="wwd-seg" data-seg="5" data-hue="reach">
           <div class="wwd-num">06</div>
-          <h3 class="wwd-title">Creator Strategy</h3>
+          <h3 class="wwd-title">Creator strategy</h3>
           <p class="wwd-body">We handle creator selection, briefs, outreach, pricing, delivery, and reporting. Our campaigns can run around $5 CPM, whereas direct deals often go to $80–90 CPM.</p>
-          <div class="wwd-metric">&gt; ~$5 CPM vs $80–90 direct</div>
+          <div class="wwd-metric">~$5 CPM vs $80–90 direct</div>
         </div>
-        <div class="wwd-seg" data-seg="6" style="--accent:#2DD4BF;">
+        <div class="wwd-seg" data-seg="6" data-hue="steam">
           <div class="wwd-num">07</div>
-          <h3 class="wwd-title">Steam Ops</h3>
+          <h3 class="wwd-title">Steam ops</h3>
           <p class="wwd-body">We manage the full Steam operating cycle: page updates, playtests, demos, Next Fest, themed festivals, submission timing, and launch preparation. When timing matters, we know where to escalate and where the risks usually appear.</p>
-          <div class="wwd-metric">&gt; submission → live · direct escalation</div>
+          <div class="wwd-metric">submission → live · direct escalation</div>
         </div>
-        <div class="wwd-seg" data-seg="7" style="--accent:#818CF8;">
+        <div class="wwd-seg" data-seg="7" data-hue="steam">
           <div class="wwd-num">08</div>
-          <h3 class="wwd-title">Steam Intelligence</h3>
+          <h3 class="wwd-title">Steam intelligence</h3>
           <p class="wwd-body">Our Steam playbook comes from running real campaigns. We know how traffic behaves, where conversion breaks, which store signals matter, and which changes move the funnel.</p>
-          <div class="wwd-metric">&gt; traffic triggers · funnel · conversion</div>
+          <div class="wwd-metric">traffic triggers · funnel · conversion</div>
         </div>
-        <div class="wwd-seg" data-seg="8" style="--accent:#FB923C;">
+        <div class="wwd-seg" data-seg="8" data-hue="china">
           <div class="wwd-num">09</div>
-          <h3 class="wwd-title">China Market Engine</h3>
+          <h3 class="wwd-title">China market engine</h3>
           <p class="wwd-body">For China, you get native-language execution, cultural adaptation, and Bilibili / Douyin creator waves timed around your campaign beats. The plan starts from how players there discover games.</p>
-          <div class="wwd-metric">&gt; native manager · Bilibili / Douyin KOL</div>
+          <div class="wwd-metric">native manager · Bilibili / Douyin KOL</div>
         </div>
-        <div class="wwd-seg" data-seg="9" style="--accent:#8B5CF6;">
+        <div class="wwd-seg" data-seg="9">
           <div class="wwd-num">10</div>
-          <h3 class="wwd-title">The Full Stack</h3>
+          <h3 class="wwd-title">The full stack</h3>
           <p class="wwd-body">We also cover localization, PR, regional strategy, partner coordination, and launch support. One team answers for the commercial result, so decisions move fast and nothing falls between vendors.</p>
-          <div class="wwd-metric">&gt; localization · PR · one engagement</div>
+          <div class="wwd-metric">localization · PR · one engagement</div>
         </div>
       </div>
 
@@ -492,89 +467,62 @@
 
   <!-- WHY US -->
   <section class="section why" id="why">
-    <p class="eyebrow" data-reveal>// WHY US</p>
+    <h2 class="eyebrow" data-reveal><span class="sl">//</span> Why us</h2>
     <div class="why-inner">
       <ul class="strength-list">
-        <li data-reveal data-hover>
-          <span class="str-num">01</span>
+        <li data-reveal>
           <div class="str-text">
             <h3>Decades of experience</h3>
             <p>AAA to indie. Hands-on, not theoretical.</p>
           </div>
         </li>
-        <li data-reveal data-hover>
-          <span class="str-num">02</span>
+        <li data-reveal>
           <div class="str-text">
             <h3>Data driven</h3>
-            <p>We have the knowledge of what good KPIs are, and we prioritize a deterministic approach.</p>
+            <p>We know what good KPIs look like, and every decision follows the numbers</p>
           </div>
         </li>
-        <li data-reveal data-hover>
-          <span class="str-num">03</span>
+        <li data-reveal>
           <div class="str-text">
             <h3>Built for today</h3>
             <p>Platforms change. We change faster.</p>
           </div>
         </li>
-        <li data-reveal data-hover>
-          <span class="str-num">04</span>
+        <li data-reveal>
           <div class="str-text">
             <h3>A technology company</h3>
-            <p>We build the tools we work with.</p>
+            <p>We build the tools we work with</p>
           </div>
         </li>
-        <li data-reveal data-hover>
-          <span class="str-num">05</span>
+        <li data-reveal>
           <div class="str-text">
             <h3>Always launching</h3>
-            <p>We constantly launch new games and know the realities of today's market.</p>
+            <p>We launch new games all the time, so we know today's market first-hand</p>
           </div>
         </li>
       </ul>
 
-      <div class="why-viz" data-reveal aria-hidden="true">
+      <div class="why-viz" data-reveal>
         <div class="why-viz-inner">
-          <svg class="wv-chart" viewBox="0 0 440 380" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="wvLine" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#FBBF24"/>
-                <stop offset="1" stop-color="#34D399"/>
-              </linearGradient>
-              <linearGradient id="wvArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#34D399" stop-opacity="0.35"/>
-                <stop offset="1" stop-color="#34D399" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="wvBar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#542AD6" stop-opacity="0.55"/>
-                <stop offset="1" stop-color="#0F54CD" stop-opacity="0.12"/>
-              </linearGradient>
-            </defs>
-            <rect x="1" y="1" width="438" height="378" rx="18" fill="rgba(255,255,255,0.02)" stroke="rgba(242,241,252,0.12)"/>
-            <g stroke="rgba(242,241,252,0.07)" stroke-width="1">
-              <line x1="40" y1="110" x2="410" y2="110"/>
-              <line x1="40" y1="180" x2="410" y2="180"/>
-              <line x1="40" y1="250" x2="410" y2="250"/>
-              <line x1="40" y1="320" x2="410" y2="320"/>
+          <svg class="wv-chart" viewBox="0 0 440 380" role="img" aria-label="Steam page conversion, visit to wishlist: 2% before, 22% after" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.5" y="0.5" width="439" height="379" rx="16" fill="rgba(238,239,245,0.02)" stroke="rgba(238,239,245,0.08)"/>
+            <text class="wv-title" x="32" y="52">Steam page conversion</text>
+            <text x="32" y="76">visit → wishlist</text>
+            <g stroke="rgba(238,239,245,0.08)" stroke-width="1">
+              <line x1="72" y1="156" x2="408" y2="156"/>
+              <line x1="72" y1="236" x2="408" y2="236"/>
             </g>
-            <g fill="url(#wvBar)">
-              <rect class="wv-bar" x="52"  y="250" width="34" height="70"/>
-              <rect class="wv-bar" x="112" y="210" width="34" height="110"/>
-              <rect class="wv-bar" x="172" y="225" width="34" height="95"/>
-              <rect class="wv-bar" x="232" y="170" width="34" height="150"/>
-              <rect class="wv-bar" x="292" y="130" width="34" height="190"/>
-              <rect class="wv-bar" x="352" y="80"  width="34" height="240"/>
-            </g>
-            <path class="wv-area" d="M69,320 L69,262 129,236 189,242 249,196 309,150 369,100 400,80 L400,320 Z" fill="url(#wvArea)"/>
-            <path class="wv-line" d="M69,262 129,236 189,242 249,196 309,150 369,100 400,80" fill="none" stroke="url(#wvLine)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <g class="wv-dotwrap">
-              <circle class="wv-dot" cx="400" cy="80" r="5" fill="#D1FAE5"/>
-            </g>
+            <line x1="72" y1="316" x2="408" y2="316" stroke="rgba(238,239,245,0.2)" stroke-width="1"/>
+            <text class="wv-axis" x="32" y="160">20%</text>
+            <text class="wv-axis" x="32" y="240">10%</text>
+            <text class="wv-axis" x="32" y="320">0%</text>
+            <rect class="wv-bar" x="128" y="300" width="72" height="16" rx="4" fill="rgba(238,239,245,0.22)"/>
+            <rect class="wv-bar" x="280" y="140" width="72" height="176" rx="4" fill="#075BFF"/>
+            <text class="wv-val" x="164" y="288" text-anchor="middle">2%</text>
+            <text class="wv-val wv-val-hi" x="316" y="124" text-anchor="middle">22%</text>
+            <text x="164" y="348" text-anchor="middle">Before</text>
+            <text x="316" y="348" text-anchor="middle">After</text>
           </svg>
-          <div class="wv-ring-wrap">
-            <svg class="wv-ring" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="10" cy="10" r="7" fill="none" stroke="#34D399" stroke-width="2"/>
-            </svg>
-          </div>
         </div>
       </div>
     </div>
@@ -582,30 +530,29 @@
 
   <!-- CLIENTS -->
   <section class="section clients" id="clients">
-    <p class="eyebrow" data-reveal>// TRUSTED BY</p>
+    <h2 class="eyebrow" data-reveal><span class="sl">//</span> Trusted by</h2>
     <div class="client-row">
-      <figure class="client" data-hover>
+      <figure class="client">
         <img src="assets/client-tencent.png" alt="Tencent">
-        <figcaption>Portfolio Studios</figcaption>
+        <figcaption>Portfolio studios</figcaption>
       </figure>
-      <figure class="client" data-hover>
+      <figure class="client">
         <img src="assets/client-funplus.png" alt="FunPlus">
       </figure>
-      <figure class="client" data-hover>
+      <figure class="client">
         <img src="assets/client-krafton.png" alt="Krafton">
-        <figcaption>Portfolio Studios</figcaption>
+        <figcaption>Portfolio studios</figcaption>
       </figure>
     </div>
   </section>
 
   <!-- CONTACT -->
   <section class="section contact" id="contact">
-    <div class="aurora" aria-hidden="true"></div>
     <h2 class="contact-title split">LET'S TALK</h2>
-    <p class="contact-sub" data-reveal>If your game deserves better.</p>
+    <p class="contact-sub" data-reveal>If your game deserves better</p>
     <div class="contact-actions" data-reveal>
-      <a class="btn-pill btn-big magnetic" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH" target="_blank" rel="noopener" data-hover>Book a meeting</a>
-      <a class="btn-pill btn-big btn-ghost magnetic" href="mailto:contact@methodmagic.is" data-hover>contact@methodmagic.is</a>
+      <a class="btn btn-big" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH" target="_blank" rel="noopener">Book a meeting</a>
+      <a class="btn btn-big btn-ghost" href="mailto:contact@methodmagic.is">contact@methodmagic.is</a>
     </div>
   </section>
 
@@ -615,15 +562,15 @@
   <a class="logo" href="#top" data-hover>
     <img class="logo-img logo-img-footer" src="assets/logo.svg" alt="METHOD//MAGIC">
   </a>
-  <p>© 2026 - A Game Success Company</p>
+  <p>© 2026 · A game success company</p>
   <address class="footer-legal">VELVETSECONDS - UNIPESSOAL LDA · Rua de Alemanha 130, 2775-397 Carcavelos, Lisboa, Portugal</address>
 </footer>
 
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
   <p class="cookie-banner-text">We use cookies to understand how visitors use this site. No data is sold or shared with third parties.</p>
   <div class="cookie-banner-actions">
-    <button class="cookie-banner-decline" id="cookieDecline" type="button">Decline</button>
-    <button class="btn-pill cookie-banner-accept" id="cookieAccept" type="button">Accept</button>
+    <button class="btn btn-sm btn-ghost" id="cookieDecline" type="button">Decline</button>
+    <button class="btn btn-sm" id="cookieAccept" type="button">Accept</button>
   </div>
 </div>
 
@@ -631,7 +578,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="assets/hero-background.js?v=8"></script>
-<script src="script.js?v=24"></script>
+<script src="script.js?v=27"></script>
 </body>
 </html>

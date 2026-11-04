@@ -1,7 +1,6 @@
 /* METHOD//MAGIC — interactions */
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch = matchMedia('(hover: none)').matches;
 
 /* ---------- Cookie consent (Google Consent Mode v2) ---------- */
 (function initCookieConsent() {
@@ -50,10 +49,23 @@ if (!reduced && window.Lenis) {
   /* Source of truth lives in the HTML (#marqueeText) so the copy is crawlable
      without JS; this only formats it for the scrolling strip. */
   const seed = document.getElementById('marqueeText');
-  const SEP = '\u00A0\u00A0//\u00A0\u00A0';
-  const PHRASE = ((seed && seed.textContent.trim()) || 'Quality communications // Impactful marketing // Wishlist growth')
-    .replace(/\s*\/\/\s*/g, SEP) + SEP;
-  const SPEED = 70; /* px per second */
+  const phrases = ((seed && seed.textContent) || '').split('//').map((t) => t.trim()).filter(Boolean);
+  if (!phrases.length) return;
+  const SPEED = 50; /* px per second */
+
+  function unit() {
+    const frag = document.createDocumentFragment();
+    phrases.forEach((text) => {
+      const item = document.createElement('span');
+      item.className = 'mq-item';
+      item.textContent = text;
+      const sep = document.createElement('span');
+      sep.className = 'mq-sep';
+      sep.textContent = '//';
+      frag.append(item, sep);
+    });
+    return frag;
+  }
 
   function build() {
     track.innerHTML = '';
@@ -61,10 +73,8 @@ if (!reduced && window.Lenis) {
     group.className = 'mq-group';
     track.appendChild(group);
     do {
-      const s = document.createElement('span');
-      s.textContent = PHRASE;
-      group.appendChild(s);
-    } while (group.offsetWidth < innerWidth + 120 && group.children.length < 60);
+      group.appendChild(unit());
+    } while (group.offsetWidth < innerWidth + 120 && group.children.length < 120);
     const groupWidth = group.offsetWidth;
     track.appendChild(group.cloneNode(true)); /* identical second half → seamless -50% loop */
     track.style.setProperty('--mq-dur', (groupWidth / SPEED).toFixed(1) + 's');
@@ -76,7 +86,9 @@ if (!reduced && window.Lenis) {
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
 })();
 
-/* ---------- three.js particle field ---------- */
+/* ---------- three.js particle field ----------
+   Kept deliberately quiet: faint neutral dots, slow swell, so the logo and the
+   button lead. The cursor only lifts nearby dots a little. */
 (function initWebGL() {
   const canvas = document.getElementById('webgl');
   if (!canvas || !window.THREE || reduced) { if (canvas && reduced) canvas.style.opacity = 0.35; if (!window.THREE) return; }
@@ -93,16 +105,14 @@ if (!reduced && window.Lenis) {
     const COUNT = COLS * ROWS;
     const positions = new Float32Array(COUNT * 3);
     const colors = new Float32Array(COUNT * 3);
-    const cA = new THREE.Color('#0F54CD');
-    const cB = new THREE.Color('#8A3FFC');
+    const dot = new THREE.Color('#7A8194');
     let i = 0;
     for (let x = 0; x < COLS; x++) {
       for (let z = 0; z < ROWS; z++) {
         positions[i * 3] = (x / (COLS - 1) - 0.5) * 34;
         positions[i * 3 + 1] = 0;
         positions[i * 3 + 2] = (z / (ROWS - 1) - 0.5) * 18;
-        const c = cA.clone().lerp(cB, x / (COLS - 1));
-        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+        colors[i * 3] = dot.r; colors[i * 3 + 1] = dot.g; colors[i * 3 + 2] = dot.b;
         i++;
       }
     }
@@ -123,11 +133,11 @@ if (!reduced && window.Lenis) {
     })();
 
     const mat = new THREE.PointsMaterial({
-      size: 0.11,
+      size: 0.09,
       map: sprite,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -166,7 +176,7 @@ if (!reduced && window.Lenis) {
     const GLOW_R2 = 3.4 * 3.4;
 
     function frame() {
-      const t = clock.getElapsedTime();
+      const t = clock.getElapsedTime() * 0.55;
       for (let j = 0; j < COUNT; j++) {
         const x = pos.array[j * 3];
         const z = pos.array[j * 3 + 2];
@@ -199,10 +209,10 @@ if (!reduced && window.Lenis) {
           const dx = pos.array[j * 3] - gx;
           const dz = pos.array[j * 3 + 2] - gz;
           let f = glow * Math.max(0, 1 - (dx * dx + dz * dz) / GLOW_R2);
-          f = f * f * 1.6;
-          col.array[j * 3]     = Math.min(1, base[j * 3]     * (1 + f) + f * 0.22);
-          col.array[j * 3 + 1] = Math.min(1, base[j * 3 + 1] * (1 + f) + f * 0.22);
-          col.array[j * 3 + 2] = Math.min(1, base[j * 3 + 2] * (1 + f) + f * 0.32);
+          f = f * f * 0.7;
+          col.array[j * 3]     = Math.min(1, base[j * 3]     * (1 + f));
+          col.array[j * 3 + 1] = Math.min(1, base[j * 3 + 1] * (1 + f));
+          col.array[j * 3 + 2] = Math.min(1, base[j * 3 + 2] * (1 + f));
         }
         col.needsUpdate = true;
         wasGlow = glow > 0.003;
@@ -228,7 +238,6 @@ if (!reduced && window.Lenis) {
 })();
 
 /* ---------- GSAP ---------- */
-let clientFloat = null; /* paused while the clients section is off screen */
 if (window.gsap) {
   gsap.registerPlugin(ScrollTrigger);
   if (lenis) {
@@ -254,15 +263,13 @@ if (window.gsap) {
        fromTo renders its start state immediately, so the tweens are built first
        and the gate is released only once the inline opacity:0 is in place. */
     function playHeroIntro() {
-      gsap.fromTo('.hero-logo-img',
-        { opacity: 0, y: 50, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 1.3, ease: 'power4.out', delay: 0.1 });
-      gsap.fromTo('.hero-tagline, .hero-sub',
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.15, delay: 0.55 });
+      /* One entrance: a short fade and rise, top to bottom */
+      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta',
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
       gsap.fromTo('.site-header',
-        { opacity: 0, y: -20 },
-        { opacity: 1, y: 0, duration: 0.8, delay: 0.8 });
+        { opacity: 0 },
+        { opacity: 1, duration: 0.6, ease: 'power3.out', delay: 0.3 });
       document.documentElement.classList.remove('pre-anim');
     }
 
@@ -277,64 +284,43 @@ if (window.gsap) {
       playHeroIntro();
     }
 
-    /* Hero parallax out */
-    gsap.to('.hero-content', {
-      yPercent: -18,
-      opacity: 0.25,
-      ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-    });
-
     /* Generic reveals */
     gsap.utils.toArray('[data-reveal]').forEach((el) => {
       gsap.from(el, {
         opacity: 0,
-        y: 36,
-        duration: 0.9,
+        y: 12,
+        duration: 0.6,
         ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 88%' }
       });
     });
 
-    /* Why-us growth chart: bars grow, area fades in, line draws, dot pops */
-    const wvLine = document.querySelector('.wv-line');
-    if (wvLine) {
-      const len = wvLine.getTotalLength();
-      gsap.set(wvLine, { strokeDasharray: len, strokeDashoffset: len });
-      gsap.set('.wv-area', { opacity: 0 });
-      gsap.set('.wv-bar', { scaleY: 0 });
-      gsap.set('.wv-dotwrap, .wv-ring-wrap', { opacity: 0 });
+    /* Why-us chart: the two bars rise once, then their values appear */
+    const wvBars = document.querySelectorAll('.wv-bar');
+    if (wvBars.length) {
+      gsap.set(wvBars, { scaleY: 0, transformOrigin: '50% 100%' });
+      gsap.set('.wv-val', { opacity: 0 });
       gsap.timeline({ scrollTrigger: { trigger: '.why-viz', start: 'top 78%' } })
-        .to('.wv-bar', { scaleY: 1, duration: 0.8, ease: 'power3.out', stagger: 0.09 })
-        .to('.wv-area', { opacity: 1, duration: 0.8 }, '-=0.5')
-        .to(wvLine, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, '-=0.7')
-        .to('.wv-dotwrap, .wv-ring-wrap', { opacity: 1, duration: 0.4 }, '-=0.25');
+        .to(wvBars, { scaleY: 1, duration: 0.8, ease: 'power3.out', stagger: 0.12 })
+        .to('.wv-val', { opacity: 1, duration: 0.4, stagger: 0.12 }, '-=0.4');
     }
 
-    /* Client logos: staggered entrance + idle float */
+    /* Client logos: one staggered entrance */
     gsap.from('.client', {
       opacity: 0,
-      y: 40,
-      duration: 0.9,
+      y: 12,
+      duration: 0.6,
       ease: 'power3.out',
-      stagger: 0.16,
+      stagger: 0.06,
       scrollTrigger: { trigger: '.client-row', start: 'top 88%' }
-    });
-    clientFloat = gsap.to('.client img', {
-      y: -9,
-      duration: 2.6,
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-      stagger: 0.45
     });
 
     /* Contact title chars */
     gsap.from('.contact-title .char', {
       yPercent: 110,
-      duration: 0.9,
-      ease: 'power4.out',
-      stagger: 0.04,
+      duration: 0.7,
+      ease: 'power3.out',
+      stagger: 0.03,
       scrollTrigger: { trigger: '.contact', start: 'top 70%' }
     });
   }
@@ -415,6 +401,30 @@ addEventListener('scroll', () => {
   if (lenis) lenis.on('scroll', onScroll);
   run();
   setTimeout(run, 400);
+
+  /* Phones and narrow windows: let What We Do rise into the empty space under
+     the last stat when the reel releases. The CSS fallback is half a screen;
+     here it's measured, so a tall stat on a short screen never gets covered. */
+  const nums = track.closest('.nums');
+  const pin = track.querySelector('.nums-pin');
+  const lastCol = cols[N - 1];
+  function fitTail() {
+    if (!nums || !pin || !lastCol) return;
+    let m = '';
+    if (innerWidth <= 900) {
+      const H = pin.clientHeight;
+      const bottom = lastCol.offsetTop + lastCol.offsetHeight; /* layout box, ignores the reel transforms */
+      m = -Math.round(clamp(H - bottom - 24, 0, H / 2)) + 'px';
+    }
+    if (nums.style.marginBottom !== m) {
+      nums.style.marginBottom = m;
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
+  }
+  fitTail();
+  addEventListener('resize', fitTail);
+  addEventListener('load', fitTail);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTail);
 })();
 
 /* ---------- Numbers: lazy-load the collage background image ---------- */
@@ -494,23 +504,19 @@ addEventListener('scroll', () => {
   const anims = [...section.querySelectorAll('[data-anim]')];
   const counter = section.querySelector('.wwd-counter');
   const caption = section.querySelector('.wwd-caption');
-  const glow = section.querySelector('.wwd-glow');
   const N = segs.length;
   if (!N) return;
 
-  const accents = segs.map((s) => s.style.getPropertyValue('--accent').trim());
   const titles = segs.map((s) => s.querySelector('.wwd-title').textContent);
   let active = -1;
 
   function setActive(i) {
     if (i === active) return;
     active = i;
-    const accent = accents[i];
     for (let k = 0; k < N; k++) segs[k].classList.toggle('active', k === i);
     for (let k = 0; k < anims.length; k++) anims[k].classList.toggle('active', k === i);
-    if (counter) { counter.textContent = String(i + 1).padStart(2, '0') + ' / 10'; counter.style.color = accent; }
-    if (caption) caption.textContent = (titles[i] || '').toUpperCase();
-    if (glow) glow.style.background = 'radial-gradient(520px 420px at 50% 46%, ' + accent + '14, transparent 70%)';
+    if (counter) counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+    if (caption) caption.textContent = titles[i] || '';
   }
 
   let raf = 0;
@@ -536,44 +542,14 @@ addEventListener('scroll', () => {
   setTimeout(onScroll, 500);
 })();
 
-/* ---------- Magnetic buttons ---------- */
-if (!touch && !reduced) {
-  const MAG_STRENGTH = 0.12;  /* was 0.28 */
-  const MAG_MAX = 6;          /* px — keeps the pull subtle on large pills */
-  document.querySelectorAll('.magnetic').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      /* Gentle pull, capped so neighbouring buttons can never drift into each other. */
-      const cap = (v) => Math.max(-MAG_MAX, Math.min(MAG_MAX, v));
-      el.style.transform = `translate(${cap(dx * MAG_STRENGTH)}px, ${cap(dy * MAG_STRENGTH)}px)`;
-    });
-    el.addEventListener('pointerleave', () => {
-      el.style.transform = '';
-      el.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
-      setTimeout(() => { el.style.transition = ''; }, 400);
-    });
-  });
-}
-
-/* ---------- Park decorative loops while their section is off screen ---------- */
+/* ---------- Park animations while their section is off screen ---------- */
 (function initOffscreenPause() {
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       en.target.classList.toggle('is-offscreen', !en.isIntersecting);
-      if (en.target.id === 'clients' && clientFloat) {
-        en.isIntersecting ? clientFloat.resume() : clientFloat.pause();
-      }
     });
   }, { rootMargin: '150px 0px' });
   document.querySelectorAll('main > section, .marquee').forEach((el) => io.observe(el));
 })();
-
-/* ---------- Animated site background (below hero) ---------- */
-if (!reduced && window.MethodMagicHeroBG) {
-  const bgEl = document.querySelector('.site-bg');
-  if (bgEl) MethodMagicHeroBG.init(bgEl, { motionSpeed: 0.9, particleDensity: 0.5 });
-}
 
