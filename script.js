@@ -42,6 +42,193 @@ if (!reduced && window.Lenis) {
   requestAnimationFrame(raf);
 }
 
+/* ---------- Dawn, as 16-bit pixel art ----------
+   Drawn at low resolution on a canvas and scaled up with crisp pixels. As the
+   page scrolls the palette steps from faint to full dawn, the stars fade and the
+   sun climbs over the mountains. Colours are snapped to 15-bit (SNES) values,
+   the sky is banded with 4x4 Bayer dither, and the skyline is seeded, so it is
+   the same on every visit. Redraws only when the dawn moves a step (1/32). */
+(function initPixelDawn() {
+  const canvas = document.getElementById('skyPixels');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const hero = document.querySelector('.hero');
+  const FOOTER = 140;                 // CSS px: the horizon sits one footer-height up
+  const STEPS = 32;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const stops = list => list.map(([u, c]) => [u, hex(c)]);
+  // sky colour from the top (0) to the horizon (1). Everything above u = 0.88 stays deep
+  // enough for --ink-2 body text to keep at least 4.8:1 at every scroll position; the warm
+  // light is packed into the last few bands above the mountains.
+  const EARLY = stops([[0, '#0b0d17'], [0.3, '#0d1229'], [0.6, '#101a3d'], [0.8, '#16234c'], [0.88, '#1e2c55'],
+    [0.94, '#3a3d58'], [0.975, '#5f4c48'], [1, '#7c5a3a']]);
+  const FULL = stops([[0, '#0c0f1e'], [0.2, '#0f1630'], [0.4, '#131f45'], [0.6, '#182a58'], [0.75, '#1d3262'],
+    [0.86, '#24396a'], [0.91, '#4a4a6a'], [0.95, '#a0745a'], [0.98, '#d8964f'], [1, '#e3a552']]);
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const snap = c => c.map(v => Math.max(0, Math.min(248, Math.round(v / 8) * 8)));
+  const at = (list, u) => {
+    for (let i = 1; i < list.length; i++) {
+      if (u <= list[i][0]) {
+        const [u0, c0] = list[i - 1], [u1, c1] = list[i];
+        return mix(c0, c1, (u - u0) / (u1 - u0));
+      }
+    }
+    return list[list.length - 1][1];
+  };
+  const skyAt = (u, p) => mix(at(EARLY, u), at(FULL, u), p);
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+
+  function seeded(seed) {
+    let s = seed >>> 0;
+    return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  }
+  function ridge(n, seed, rough) {      // midpoint displacement, normalised to 0..1
+    const rnd = seeded(seed);
+    let size = 1; while (size < n) size *= 2;
+    const a = new Float32Array(size + 1);
+    a[0] = rnd(); a[size] = rnd();
+    for (let step = size, amp = 0.6; step > 1; step /= 2, amp *= rough) {
+      for (let i = step / 2; i < size; i += step) a[i] = (a[i - step / 2] + a[i + step / 2]) / 2 + (rnd() - 0.5) * amp;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); }
+    return Array.from({ length: n }, (_, i) => (a[i] - lo) / (hi - lo || 1));
+  }
+
+  let S, W, H, hz, sunX, far, near, stars, clouds, drawn = -1;
+
+  function layout() {
+    S = innerWidth < 700 ? 3 : 4;
+    W = Math.ceil(innerWidth / S);
+    H = Math.ceil(innerHeight / S);
+    hz = Math.round((innerHeight - FOOTER) / S);
+    canvas.width = W; canvas.height = H;
+    canvas.style.width = W * S + 'px';
+    canvas.style.height = H * S + 'px';
+    sunX = Math.round(W * (W < 180 ? 0.62 : 0.66));
+    const valley = x => 1 - 0.65 * Math.exp(-(((x - sunX) / (W * 0.1)) ** 2));   // a gap for the sun
+    far = ridge(W, 1127, 0.56).map((v, x) => Math.round((5 + v * 24) * valley(x)) + 2);
+    near = ridge(W, 2026, 0.62).map(v => Math.round(1 + v * 6));
+    const rnd = seeded(77);
+    stars = Array.from({ length: Math.round(W * H / 1500) }, () => [Math.floor(rnd() * W), Math.floor(rnd() * hz * 0.5), rnd()]);
+    // clouds: a row of half-puffs sitting on one flat base (x, base row as a fraction of the horizon, size)
+    clouds = [[0.86, 0.34, 1], [0.08, 0.58, 0.8], [0.9, 0.74, 0.6]].map(([cx, u, k]) => {
+      const crnd = seeded(Math.round(cx * 1000 + u * 100));
+      const len = Math.round((W < 180 ? 26 : 44) * k), n = 7, puffs = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), r = Math.max(2, Math.round((1.5 + Math.sin(t * Math.PI) * 3.5 + crnd() * 2) * k));
+        puffs.push([Math.round(W * cx - len / 2 + t * len), r]);
+      }
+      return { base: Math.round(hz * u), puffs };
+    });
+    drawn = -1;
+  }
+
+  function draw(p) {
+    const img = ctx.createImageData(W, H), d = img.data;
+    const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+    const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+
+    // sky: bands that get narrower toward the horizon, dithered where they meet
+    const NB = 18, bands = [];
+    for (let k = 0; k <= NB; k++) bands.push(snap(skyAt(Math.min(1, ((k + 0.5) / NB) ** (1 / 1.5)), p)));
+    const rowSky = [];
+    for (let y = 0; y < hz; y++) {
+      const t = (y / hz) ** 1.5 * NB, k = Math.floor(t), edge = (t - k - 0.78) / 0.22;   // dither only the seam
+      rowSky.push([bands[k], bands[Math.min(NB, k + 1)], edge]);
+      for (let x = 0; x < W; x++) put(x, y, edge > bayer(x, y) ? bands[Math.min(NB, k + 1)] : bands[k]);
+    }
+
+    // stars, gone by mid-dawn
+    const starFade = clamp01(1 - p / 0.55);
+    if (starFade > 0) {
+      for (const [x, y, b] of stars) {
+        const base = rowSky[y][0];
+        put(x, y, snap(mix(base, [210, 220, 240], starFade * (0.25 + 0.45 * b))));
+      }
+    }
+
+    // sun: rises from below the horizon into the gap in the mountains
+    const R = W < 180 ? 7 : 9;
+    const cy = Math.round(hz + R + 1 - p * (R + 15));
+    const core = snap(mix([246, 196, 120], [255, 236, 190], p)), rim = snap(mix([214, 140, 80], [244, 178, 98], p));
+    for (let y = cy - R - 3; y <= cy + R + 3; y++) {
+      if (y < 0 || y >= hz) continue;
+      for (let x = sunX - R - 3; x <= sunX + R + 3; x++) {
+        const dd = Math.hypot(x - sunX, y - cy);
+        if (dd <= R - 1.2) put(x, y, core);
+        else if (dd <= R + 0.4) put(x, y, rim);
+        else if (dd <= R + 2.6 && p > 0.15 && ((x + y) & 1) === 0) put(x, y, snap(mix(rowSky[y][0], rim, 0.45)));
+      }
+    }
+
+    // puffy clouds: cool on top, lit warm from underneath as the sun comes up
+    const cBody = snap(mix([22, 29, 58], [46, 56, 100], p)), cMid = snap(mix([30, 36, 66], [84, 74, 100], p)),
+      cLit = snap(mix([44, 44, 72], [176, 128, 96], p));
+    for (const c of clouds) {
+      const top = Math.min(...c.puffs.map(([, r]) => c.base - r));
+      for (let y = top; y <= c.base; y++) {
+        const fromBase = c.base - y, col = fromBase === 0 ? cLit : fromBase === 1 ? cMid : cBody;
+        for (const [px, r] of c.puffs) {
+          for (let x = px - r * 2; x <= px + r * 2; x++) {
+            if (((x - px) / 2) ** 2 + (y - c.base) ** 2 <= r * r + r) put(x, y, col);   // half-puffs, twice as wide as tall
+          }
+        }
+      }
+    }
+
+    // far range (backlit, a warm rim near the sun), then near hills down to the shore
+    const shore = hz + 2;
+    const farCol = snap(mix([22, 27, 54], [48, 46, 78], p)), nearCol = [15, 17, 25];
+    for (let x = 0; x < W; x++) {
+      const light = p * clamp01(1 - Math.abs(x - sunX) / (W * 0.38));
+      const top = hz - far[x];
+      for (let y = top; y < hz; y++) put(x, y, y === top ? snap(mix(farCol, [226, 156, 96], light * 0.7)) : farCol);
+      const ntop = hz - near[x];
+      for (let y = ntop; y <= shore; y++) put(x, y, y === ntop ? snap(mix(nearCol, [196, 128, 80], light * 0.55)) : nearCol);
+    }
+
+    // still lake: mirror everything above the shore, darker, with rippled rows
+    for (let y = shore + 1; y < H; y++) {
+      const k = y - shore, src = shore - Math.round(k * 1.3);
+      const dim = (k % 3 === 2 ? 0.32 : 0.46) * (1 - Math.min(0.5, k / (H - shore) * 0.6));
+      const shift = (k % 2) ? Math.round(Math.sin(k * 1.9) * 1.5) : 0;
+      for (let x = 0; x < W; x++) {
+        let c = nearCol;
+        if (src >= 0) {
+          const sx = Math.max(0, Math.min(W - 1, x + shift)), i = (src * W + sx) * 4;
+          c = snap(mix(nearCol, [d[i], d[i + 1], d[i + 2]], dim / 0.46 * 0.5));
+        }
+        put(x, y, c);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  const progress = () => {
+    if (reduced) return 0.5;
+    const start = hero ? hero.offsetHeight * 0.5 : 0;
+    const end = document.documentElement.scrollHeight - innerHeight;
+    return end > start ? clamp01((scrollY - start) / (end - start)) : 0;
+  };
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const q = Math.round(progress() * STEPS);
+    if (q !== drawn) { drawn = q; draw(q / STEPS); }
+  };
+  const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+  let resizeTimer = 0;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); update(); }, 120); });
+  if (!reduced) {
+    addEventListener('scroll', onScroll, { passive: true });
+    if (lenis) lenis.on('scroll', onScroll);
+  }
+  layout();
+  update();
+})();
+
 /* ---------- Seamless marquee (fills any viewport, constant speed) ---------- */
 (function initMarquee() {
   const track = document.getElementById('marqueeTrack');

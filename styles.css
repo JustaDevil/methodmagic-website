@@ -65,7 +65,11 @@ button:focus-visible {
 /* The // mark: the site's one signature, always in the accent blue */
 .sl { color: var(--accent-ink); }
 
-/* ---------- Site background (static) ---------- */
+/* ---------- Site background: 16-bit dawn ----------
+   A low-resolution canvas (script.js, initPixelDawn) scaled up with crisp
+   pixels: 4 CSS px per art pixel on desktop, 3 on phones. The horizon sits one
+   footer-height above the bottom, so at the end of the page the dawn rests on
+   the footer's top line. */
 
 .site-bg {
   position: fixed;
@@ -76,19 +80,12 @@ button:focus-visible {
   background: var(--bg);
 }
 
-.site-bg-img {
+.sky-pixels {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.32;
-}
-
-.site-bg-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 78% 72% at 50% 42%, rgba(11, 12, 18, 0) 34%, rgba(11, 12, 18, 0.74) 100%);
+  top: 0;
+  left: 0;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 main, .site-footer { position: relative; z-index: 1; }
@@ -1003,6 +1000,7 @@ body.consent-open .scroll-cue { opacity: 0; }
   flex-wrap: wrap;
   padding: 32px clamp(20px, 4vw, 56px);
   border-top: 1px solid var(--line);
+  background: #0f1119; /* the sky's ground colour: keeps footer text off the dawn band */
 }
 
 .site-footer p { color: var(--ink-3); font-size: 14px; }
