@@ -770,23 +770,12 @@ body.consent-open .scroll-cue { opacity: 0; }
   text-wrap: pretty;
 }
 
-.wwd-metric {
-  display: none;
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.wwd-metric::before { content: "// "; color: var(--hue); }
-
-.wwd-seg.active .wwd-metric { display: block; }
-
 @media (max-width: 900px) {
   .wwd { padding: 40px clamp(20px, 6vw, 64px) 0; }
   .wwd-grid { grid-template-columns: 1fr; gap: 0; padding-top: 24px; }
   .wwd-left { display: none; }
   .wwd-seg { min-height: auto; padding: 32px 0; opacity: 1; }
   .wwd-seg .wwd-title { color: var(--ink); }
-  .wwd-seg .wwd-metric { display: block; }
 }
 
 /* ---------- What We Do — diagrams ----------
