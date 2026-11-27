@@ -507,6 +507,7 @@ addEventListener('scroll', () => {
   if (!N) return;
 
   const titles = segs.map((s) => s.querySelector('.wwd-title').textContent);
+  const kicker = section.querySelector('.wwd-kicker');
   let active = -1;
 
   function setActive(i) {
@@ -530,6 +531,12 @@ addEventListener('scroll', () => {
         if (d < bestD) { bestD = d; best = k; }
       }
       if (best >= 0) setActive(best);
+      // Pinned once the label sits below where it would be in normal flow
+      // (first thing in the section, right after its top padding)
+      if (kicker) {
+        const natural = section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop);
+        kicker.classList.toggle('is-stuck', kicker.getBoundingClientRect().top > natural + 1);
+      }
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
