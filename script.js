@@ -502,7 +502,6 @@ addEventListener('scroll', () => {
   if (!section) return;
   const segs = [...section.querySelectorAll('[data-seg]')];
   const anims = [...section.querySelectorAll('[data-anim]')];
-  const counter = section.querySelector('.wwd-counter');
   const caption = section.querySelector('.wwd-caption');
   const N = segs.length;
   if (!N) return;
@@ -515,7 +514,6 @@ addEventListener('scroll', () => {
     active = i;
     for (let k = 0; k < N; k++) segs[k].classList.toggle('active', k === i);
     for (let k = 0; k < anims.length; k++) anims[k].classList.toggle('active', k === i);
-    if (counter) counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
     if (caption) caption.textContent = titles[i] || '';
   }
 
