@@ -59,6 +59,13 @@
     if (n !== null) { e.preventDefault(); pick(n, true); }
   });
 
+  /* phone menu */
+  const mb = $('.menu-btn'), menu = $('#menu');
+  const setMenu = o => { mb.setAttribute('aria-expanded', o); menu.classList.toggle('open', o); $('#bar').classList.toggle('menu-open', o); };
+  mb.addEventListener('click', () => setMenu(mb.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && mb.getAttribute('aria-expanded') === 'true') { setMenu(false); mb.focus(); } });
+
   /* Intro */
   requestAnimationFrame(() => root.classList.add('ready'));
 
@@ -80,7 +87,6 @@
     const f = Math.round((y / max) * 150 * 24);
     tc.textContent = `00:${pad(Math.floor(f / 1440))}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
     /* bar steps aside on the way down */
-    bar.classList.toggle('away', y > lastY && y > vh * 0.6);
     bar.classList.toggle('solid', y > 40);
     lastY = y;
     /* nav state */

@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0a0908">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/nums-collage.jpg">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"METHOD//MAGIC","url":"https://methodmagic.is/","logo":"https://methodmagic.is/assets/logo.svg","email":"contact@methodmagic.is","description":"Embedded game marketing and publishing for PC and console studios: Steam, paid UA, creators and China market entry."}</script>
@@ -28,7 +28,8 @@
 
 <header class="bar" id="bar">
   <a class="brand" href="#top" aria-label="METHOD//MAGIC, back to top"><img src="assets/logo.svg" alt="" width="104" height="44"></a>
-  <nav aria-label="Main">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
+  <nav aria-label="Main" id="menu">
     <ul>
       <li><a href="#results" data-nav>Results</a></li>
       <li><a href="#services" data-nav>Services</a></li>
@@ -70,7 +71,7 @@
     <div class="reel-stage">
       <ol class="cards">
         <li class="card" data-card>
-          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:15% 30%;transform-origin:15% 30%"></div>
+          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:8% 30%;transform-origin:8% 30%"></div>
           <p class="card-k">5M+</p>
           <p class="card-t">wishlists across dozens of games</p>
         </li>
@@ -80,23 +81,24 @@
           <p class="card-t">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
         </li>
         <li class="card card-conv" data-card>
-          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:45% 50%;transform-origin:45% 50%"></div>
+          <div class="card-bg" aria-hidden="true"><img src="assets/hero-bg.jpg" alt="" width="1916" height="821" loading="lazy" style="object-position:85% 45%;transform-origin:85% 45%"></div>
           <p class="card-k"><span class="from">2%</span><span class="to" aria-hidden="true"> to </span><span class="num" data-count="22">22</span>%</p>
-          <div class="meter" aria-hidden="true"><i class="m-before"></i><i class="m-after"></i></div>
+          <div class="meter" aria-hidden="true"><i class="m-after"></i><i class="m-before"></i></div>
+          <p class="meter-s" aria-hidden="true"><span>0%</span><span>25%</span></p>
           <p class="card-t">visit-to-wishlist, a real Steam store-page optimization</p>
         </li>
         <li class="card" data-card>
-          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:88% 35%;transform-origin:88% 35%"></div>
+          <div class="card-bg" aria-hidden="true"><img src="assets/hero-bg.jpg" alt="" width="1916" height="821" loading="lazy" style="object-position:80% 40%;transform-origin:80% 40%"></div>
           <p class="card-k">$1<span class="to"> to </span>1.5</p>
           <p class="card-t">cost per wishlist, paid UA</p>
         </li>
         <li class="card" data-card>
-          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:30% 15%;transform-origin:30% 15%"></div>
+          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:92% 20%;transform-origin:92% 20%"></div>
           <p class="card-k">6</p>
           <p class="card-t">games in Steam’s Top 100 Most Wishlisted</p>
         </li>
         <li class="card" data-card>
-          <div class="card-bg" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy" style="object-position:60% 70%;transform-origin:60% 70%"></div>
+          <div class="card-bg" aria-hidden="true"><img src="assets/hero-bg.jpg" alt="" width="1916" height="821" loading="lazy" style="object-position:15% 60%;transform-origin:15% 60%"></div>
           <p class="card-k">15+</p>
           <p class="card-t">games with 10K+ reviews</p>
         </li>
@@ -144,14 +146,6 @@
   <!-- 5. Why us + clients, as a billing block -->
   <section class="credits" id="clients" aria-labelledby="why-h">
     <div class="wrap">
-      <h2 id="why-h" class="h2">Why studios hire us</h2>
-      <dl class="why">
-        <div><dt>Decades of experience</dt><dd>AAA to indie. Hands-on, practical experience.</dd></div>
-        <div><dt>Data driven</dt><dd>We know what good KPIs look like, and every decision follows the numbers.</dd></div>
-        <div><dt>Built for today</dt><dd>Platforms and trends change. We change faster.</dd></div>
-        <div><dt>A technology company</dt><dd>We build the proprietary tools we work with.</dd></div>
-        <div><dt>Always launching</dt><dd>We launch new games all the time, so we know today’s market first-hand.</dd></div>
-      </dl>
       <div class="billing">
         <p class="billing-t">Trusted by portfolio studios of</p>
         <ul class="logos">
@@ -160,12 +154,20 @@
           <li><img src="assets/client-krafton.png" alt="Krafton" width="209" height="214" loading="lazy"></li>
         </ul>
       </div>
+      <h2 id="why-h" class="h2">Why studios hire us</h2>
+      <dl class="why">
+        <div><dt>Decades of experience</dt><dd>AAA to indie. Hands-on, practical experience.</dd></div>
+        <div><dt>Data driven</dt><dd>We know what good KPIs look like, and every decision follows the numbers.</dd></div>
+        <div><dt>Built for today</dt><dd>Platforms and trends change. We change faster.</dd></div>
+        <div><dt>A technology company</dt><dd>We build the proprietary tools we work with.</dd></div>
+        <div><dt>Always launching</dt><dd>We launch new games all the time, so we know today’s market first-hand.</dd></div>
+      </dl>
     </div>
   </section>
 
   <!-- 6. End card -->
   <section class="end" id="talk" aria-labelledby="talk-h">
-    <div class="end-art" aria-hidden="true"><img src="assets/nums-collage.jpg" alt="" width="1600" height="900" loading="lazy"></div>
+    <div class="end-art" aria-hidden="true"><img src="assets/nums-keyart.jpg" alt="" width="800" height="450" loading="lazy"></div>
     <div class="wrap end-in">
       <p class="end-k">Let’s talk</p>
       <h2 id="talk-h" class="mega end-h"><span class="ln"><span>If your game</span></span><span class="ln"><span>deserves better</span></span></h2>
