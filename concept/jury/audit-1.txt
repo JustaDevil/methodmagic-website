@@ -1,0 +1,67 @@
+FAIL  /                             <h2> text is duplicated ("Let's talk. Let's talk."): move decorative copies out of the heading
+WARN  /                             no canonical link
+WARN  /                             missing og:title
+WARN  /                             missing og:description
+WARN  /                             missing og:image
+WARN  /                             missing twitter:card
+WARN  /                             no favicon link
+WARN  /                             img without width/height (layout shift): assets/nums-keyart.jpg
+WARN  /                             img without width/height (layout shift): assets/steam-logo.png
+WARN  /                             img without width/height (layout shift): assets/steam-logo.png
+WARN  /                             img without width/height (layout shift): assets/steam-logo.png
+WARN  /                             img without width/height (layout shift): assets/steam-logo.png
+WARN  /                             img without width/height (layout shift): assets/flag-china.png
+WARN  /                             img without width/height (layout shift): assets/client-tencent.png
+WARN  /                             img without width/height (layout shift): assets/client-funplus.png
+WARN  /                             img without width/height (layout shift): assets/client-krafton.png
+WARN  /                             7 em/en dash(es) in visible text (read as AI tell; rewrite)
+WARN  site                          404 page has no <h1> (design it: a way back, in the site voice)
+WARN  site                          no robots.txt
+WARN  site                          no sitemap
+WARN  site                          no valid JSON-LD on any page (Person, Organization or WebSite)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q-EsJaRE-NWIDdgffTTNDNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9osJaRE-NWIDdgffTTNDNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9RsJaRE-NWIDdgffTTNDNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTTNDNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8fsJaRE-NWIDdgffTTNDNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8EsJaRE-NWIDdgffTTNDNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q-EsJaRE-NWIDdgffTTBjNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9osJaRE-NWIDdgffTTBjNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9RsJaRE-NWIDdgffTTBjNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTTBjNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8fsJaRE-NWIDdgffTTBjNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8EsJaRE-NWIDdgffTTBjNp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q-EsJaRE-NWIDdgffTT6jRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9osJaRE-NWIDdgffTT6jRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9RsJaRE-NWIDdgffTT6jRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTT6jRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8fsJaRE-NWIDdgffTT6jRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8EsJaRE-NWIDdgffTT6jRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q-EsJaRE-NWIDdgffTT0zRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9osJaRE-NWIDdgffTT0zRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9RsJaRE-NWIDdgffTT0zRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTT0zRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8fsJaRE-NWIDdgffTT0zRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8EsJaRE-NWIDdgffTT0zRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q-EsJaRE-NWIDdgffTTtDRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9osJaRE-NWIDdgffTTtDRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9RsJaRE-NWIDdgffTTtDRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTTtDRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8fsJaRE-NWIDdgffTTtDRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8EsJaRE-NWIDdgffTTtDRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q-EsJaRE-NWIDdgffTTnTRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9osJaRE-NWIDdgffTTnTRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q9RsJaRE-NWIDdgffTTnTRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTTnTRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8fsJaRE-NWIDdgffTTnTRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q8EsJaRE-NWIDdgffTTnTRp8A.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: jizHRFtNs2ka5fXjeivQ4LroWlx-6zATiw.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: jizBRFtNs2ka5fXjeivQ4LroWlx-2zI.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPQ.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8-qxjPQ.ttf (use woff2)
+WARN  /                             fonts 4265 KB (fewer weights, variable font, subset)
+WARN  /                             page weight ~4546 KB (aim < 3 MB)
+
+1 pages crawled from http://127.0.0.1:4400/
+heaviest page /: ~4546 KB | html 7 | JS 3 (gz) | CSS 7 (gz) | fonts 4265 | images 264
+1 FAIL, 62 WARN

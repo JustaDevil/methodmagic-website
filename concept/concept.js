@@ -1,99 +1,159 @@
 /* METHOD//MAGIC concept "The Split": vanilla JS, no dependencies. */
 (function () {
+  document.documentElement.classList.remove('no-js');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* ---------- Hero lens: the cursor reveals the magic inside the method ---------- */
-  var hero = document.getElementById('hero');
-  var magic = hero && hero.querySelector('.ht-magic');
-  var lens = hero && hero.querySelector('.lens');
-  if (hero && magic && lens) {
-    var R = function () { return Math.max(64, Math.min(190, window.innerWidth * 0.13)); };
-    var target = { x: 0, y: 0, r: 0 }, cur = { x: 0, y: 0, r: 0 };
-    var pointerIn = false, t0 = performance.now(), raf = null, idleSince = 0;
+  /* ---------- The lens: a window from the method (paper) into the magic (night + key art) ----------
+     Mouse: follows the cursor inside the title band. Touch: tap or drag to move it.
+     Idle: one slow sweep on load, then it parks and the loop stops (WCAG 2.2.2).
+     Hero only: the lens opens wider as the hero scrolls away (native scroll, no hijack). */
+  function makeLens(stage, opts) {
+    var title = stage.querySelector(opts.title);
+    var magic = stage.querySelector('.split-magic');
+    var lens = stage.querySelector('.lens');
+    if (!title || !magic || !lens) return;
+    var R = function () { return Math.max(64, Math.min(opts.max, window.innerWidth * opts.k)); };
+    var cur = { x: 0, y: 0, r: 0 }, target = { x: 0, y: 0, r: 0 };
+    var mode = 'idle', sweepStart = 0, raf = null, visible = false, scrollGrow = 0;
 
-    function center() {
-      var hb = hero.getBoundingClientRect(), tb = magic.getBoundingClientRect();
-      return { x: tb.left - hb.left + tb.width * 0.5, y: tb.top - hb.top + tb.height * 0.42, w: tb.width, h: tb.height };
+    function box() {
+      var sb = stage.getBoundingClientRect(), tb = title.getBoundingClientRect();
+      return { ox: tb.left - sb.left, oy: tb.top - sb.top, w: tb.width, h: tb.height, sb: sb };
     }
-    function autopilot(now) {
-      var c = center(), t = (now - t0) / 1000;
-      var r = R() * 0.85;
-      target.x = Math.max(r + 8, Math.min(hero.clientWidth - r - 8, c.x + Math.sin(t * 0.55) * c.w * 0.36));
-      target.y = c.y + Math.sin(t * 1.1 + 0.6) * c.h * 0.28;
-      target.r = R() * 0.85;
+    function park() {
+      var b = box();
+      target.x = b.ox + b.w * opts.parkX; target.y = b.oy + b.h * opts.parkY; target.r = opts.rest === false ? 0 : R() * 0.8;
+    }
+    function clampY(y, r) {
+      var b = box();
+      var minY = Math.max(b.oy + r * 0.25, opts.header ? 96 + r * 0.6 - Math.max(0, -b.sb.top) : 0);
+      return Math.max(minY, Math.min(b.oy + b.h - r * 0.25, y));
     }
     function paint() {
-      var hb = hero.getBoundingClientRect(), tb = magic.getBoundingClientRect();
-      var ox = tb.left - hb.left, oy = tb.top - hb.top;
-      magic.style.setProperty('--mx', (cur.x - ox) + 'px');
-      magic.style.setProperty('--my', (cur.y - oy) + 'px');
-      magic.style.setProperty('--r', cur.r.toFixed(1) + 'px');
-      hero.style.setProperty('--lx', cur.x.toFixed(1) + 'px');
-      hero.style.setProperty('--ly', cur.y.toFixed(1) + 'px');
-      hero.style.setProperty('--r', cur.r.toFixed(1) + 'px');
+      var b = box(), r = cur.r + scrollGrow;
+      magic.style.setProperty('--mx', (cur.x - b.ox).toFixed(1) + 'px');
+      magic.style.setProperty('--my', (cur.y - b.oy).toFixed(1) + 'px');
+      magic.style.setProperty('--r', r.toFixed(1) + 'px');
+      stage.style.setProperty('--lx', cur.x.toFixed(1) + 'px');
+      stage.style.setProperty('--ly', cur.y.toFixed(1) + 'px');
+      stage.style.setProperty('--r', r.toFixed(1) + 'px');
+      lens.style.opacity = r > 6 && scrollGrow < 40 ? 1 : 0;
+    }
+    function settled() {
+      return Math.abs(target.x - cur.x) < 0.3 && Math.abs(target.y - cur.y) < 0.3 && Math.abs(target.r - cur.r) < 0.3;
     }
     function tick(now) {
-      if (!pointerIn && now - idleSince > 1400) autopilot(now);
-      var k = pointerIn ? 0.2 : 0.06;
-      cur.x += (target.x - cur.x) * k;
-      cur.y += (target.y - cur.y) * k;
-      cur.r += (target.r - cur.r) * 0.1;
-      paint();
-      raf = requestAnimationFrame(tick);
-    }
-    var c0 = center();
-    cur.x = target.x = c0.x; cur.y = target.y = c0.y;
-
-    if (reduce) {
-      cur.r = R(); cur.x = c0.x - c0.w * 0.2; cur.y = c0.y; paint();
-      window.addEventListener('resize', function () { var c = center(); cur.x = c.x - c.w * 0.2; cur.y = c.y; cur.r = R(); paint(); });
-    } else {
-      if (canHover) {
-        hero.addEventListener('pointermove', function (e) {
-          var hb = hero.getBoundingClientRect();
-          var c = center(), r = R();
-          var y = e.clientY - hb.top, top = c.y - c.h * 0.42, bot = top + c.h;
-          var inBand = y > top - r * 0.6 && y < bot + r * 0.2;
-          target.x = e.clientX - hb.left; target.y = Math.max(top, Math.min(bot - r * 0.4, y));
-          target.r = inBand ? r : 0;
-          pointerIn = inBand;
-          if (!inBand) idleSince = performance.now() + 100000;
-        });
-        hero.addEventListener('pointerleave', function () { pointerIn = false; idleSince = performance.now(); });
+      raf = null;
+      if (mode === 'sweep') {
+        var t = (now - sweepStart) / 1000, b = box();
+        if (t > 6.5) { mode = 'idle'; park(); }
+        else {
+          target.x = b.ox + b.w * (0.5 + Math.sin(t * 0.9) * 0.34);
+          target.y = b.oy + b.h * (0.45 + Math.sin(t * 1.8 + 0.6) * 0.22);
+          target.r = R() * 0.8;
+        }
       }
-      // Only animate while the hero is on screen
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          if (e.isIntersecting && !raf) raf = requestAnimationFrame(tick);
-          else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = null; }
-        });
-      }).observe(hero);
+      var k = mode === 'follow' ? 0.22 : 0.07;
+      cur.x += (target.x - cur.x) * k; cur.y += (target.y - cur.y) * k; cur.r += (target.r - cur.r) * 0.12;
+      paint();
+      if (visible && (mode !== 'idle' || !settled())) raf = requestAnimationFrame(tick);
     }
+    function wake() { if (!raf && visible && !reduce) raf = requestAnimationFrame(tick); }
+    function pointTo(e) {
+      var b = box(), r = R();
+      var x = e.clientX - b.sb.left, y = e.clientY - b.sb.top;
+      var inBand = y > b.oy - r * 0.5 && y < b.oy + b.h + r * 0.3;
+      if (!inBand) { mode = 'idle'; park(); target.r = e.pointerType === 'mouse' ? 0 : target.r; wake(); return; }
+      mode = 'follow'; target.x = x; target.y = clampY(y, r); target.r = r; wake();
+    }
+
+    park(); cur.x = target.x; cur.y = target.y;
+    if (reduce) { cur.r = target.r; paint(); window.addEventListener('resize', function () { park(); cur.x = target.x; cur.y = target.y; cur.r = target.r; paint(); }); return; }
+
+    if (finePointer) {
+      stage.addEventListener('pointermove', pointTo);
+      stage.addEventListener('pointerleave', function () { mode = 'idle'; park(); wake(); });
+    }
+    stage.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') pointTo(e); });
+    stage.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' && e.buttons) pointTo(e); });
+
+    if (opts.grow) {
+      window.addEventListener('scroll', function () {
+        var sb = stage.getBoundingClientRect();
+        var p = Math.max(0, Math.min(1, -sb.top / (sb.height * 0.75)));
+        scrollGrow = p * p * Math.hypot(sb.width, sb.height) * 0.7;
+        if (mode === 'sweep' && p > 0.05) { mode = 'idle'; park(); }
+        wake(); if (!raf) paint();
+      }, { passive: true });
+    }
+    window.addEventListener('resize', function () { if (mode !== 'follow') park(); wake(); });
+
+    var started = false;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        visible = e.isIntersecting;
+        if (visible && !started && opts.sweep) { started = true; mode = 'sweep'; sweepStart = performance.now(); }
+        if (visible) wake(); else if (raf) { cancelAnimationFrame(raf); raf = null; }
+      });
+    }).observe(stage);
+  }
+
+  var hero = document.querySelector('[data-split="hero"]');
+  function footVar() {
+    var f = hero && hero.querySelector('.hero-foot');
+    if (f) hero.style.setProperty('--foot', (hero.getBoundingClientRect().bottom - f.getBoundingClientRect().top + 1) + 'px');
+  }
+  footVar(); window.addEventListener('resize', footVar);
+  if (hero) makeLens(hero, { title: '.hero-title', max: 190, k: 0.13, parkX: 0.72, parkY: 0.3, sweep: true, grow: true, header: true });
+  var ct = document.querySelector('[data-split="contact"]');
+  if (ct) makeLens(ct, { title: '.ct-type', max: 170, k: 0.12, parkX: 0.18, parkY: 0.5, sweep: false, grow: false, rest: false });
+
+  var fb = document.querySelector('[data-split="feature"]');
+  if (fb) makeLens(fb, { title: '.fb-type', max: 120, k: 0.08, parkX: 0.8, parkY: 0.5, sweep: false, grow: false, rest: false });
+
+  /* ---------- Mobile menu ---------- */
+  var hd = document.querySelector('.hd'), menu = document.querySelector('.hd-menu');
+  if (hd && menu) {
+    function setMenu(open) { hd.classList.toggle('open', open); menu.setAttribute('aria-expanded', open ? 'true' : 'false'); menu.textContent = open ? 'Close' : 'Menu'; }
+    menu.addEventListener('click', function () { setMenu(!hd.classList.contains('open')); });
+    hd.querySelectorAll('.hd-nav a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hd.classList.contains('open')) { setMenu(false); menu.focus(); } });
   }
 
   /* ---------- Count-up numbers ---------- */
   function countUp(el) {
-    var to = +el.getAttribute('data-to');
+    var to = +el.getAttribute('data-to'), from = +(el.getAttribute('data-from') || 0);
     if (reduce || !to) { el.textContent = to; return; }
-    var start = performance.now(), dur = 1100;
+    var start = performance.now(), dur = 1400;
     (function step(now) {
-      var p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(to * e);
+      var p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(from + (to - from) * e);
       if (p < 1) requestAnimationFrame(step);
     })(start);
   }
 
   /* ---------- Reveal on scroll ---------- */
-  var io = new IntersectionObserver(function (es) {
+  var revealer = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (!e.isIntersecting) return;
       e.target.classList.add('in');
       e.target.querySelectorAll('.count').forEach(countUp);
-      io.unobserve(e.target);
+      revealer.unobserve(e.target);
     });
   }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('[data-reveal], .feature, .china-beats').forEach(function (el) { io.observe(el); });
+  document.querySelectorAll('[data-reveal], .china-beats').forEach(function (el) { revealer.observe(el); });
+
+  /* ---------- Services: keep the clicked row still while the exclusive accordion reflows ---------- */
+  document.querySelectorAll('.sv-row').forEach(function (s) {
+    s.addEventListener('click', function () {
+      var before = s.getBoundingClientRect().top;
+      requestAnimationFrame(function () {
+        var d = s.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: 'instant' });
+      });
+    });
+  });
 
   /* ---------- Scrollspy for the header nav ---------- */
   var links = Array.prototype.slice.call(document.querySelectorAll('.hd-nav a'));
@@ -103,5 +163,5 @@
       links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === '#' + e.target.id); });
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) spy.observe(s); });
+  document.querySelectorAll('main > section').forEach(function (s) { spy.observe(s); });
 })();

@@ -22,7 +22,11 @@ The brand name is the concept. The page itself is the **method**: warm paper, in
 5. Why us: five claims on full-bleed blue.
 6. Trusted by, Let's talk, footer with the legal entity.
 
-## Awwwards-style jury pass (self-scored, 0 to 10)
+## Jury
+
+The real jury runs (Ilya's `jury` skill, blind critic) are in `jury/scorecard.md` (run 2) and `jury/scorecard-1.md` (run 1). Fonts are now self-hosted (`fonts/`, woff2, Latin subset), there is a designed `404.html`, OG/Twitter/JSON-LD meta and an `og.jpg`.
+
+## Earlier self-score (superseded)
 
 Weights: Design 40%, Usability 30%, Creativity 20%, Content 10%.
 
@@ -51,6 +55,9 @@ What a jury would still mark down (next steps if this direction is picked):
 
 Everything else is v1 copy. These lines are new:
 - Hero headline: "Method is the magic."
+- Hero line: "We look at your game, your Steam page and your timeline, then tell you what we would do first." (moved up from the contact section)
+- "China market entrance" renamed "China market entry"; "almost consistently" changed to "usually"; "We do the work ourselves initially" changed to "We start by doing the work ourselves" (edits to v1 copy)
+- 404: "Lost the magic." / "This page isn't here. The method still is."
 - Section notes: "Six results from real campaigns. No scroll-jacking required." and "Ten services, one team accountable for the commercial outcome. Open any line."
 - Contact: "We look at your game, your Steam page and your timeline, then tell you what we would do first."
 - Hero annotations (decorative): "fig.01 / visit → wishlist", "N 38.68° / W 9.33°" (Carcavelos), "cpw $1.00–1.50", "beat 04 / next fest".

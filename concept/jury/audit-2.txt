@@ -1,0 +1,5 @@
+WARN  /                             5 em/en dash(es) in visible text (read as AI tell; rewrite)
+
+1 pages crawled from http://127.0.0.1:4400/
+heaviest page /: ~442 KB | html 7 | JS 3 (gz) | CSS 8 (gz) | fonts 161 | images 264
+0 FAIL, 1 WARN
