@@ -13,7 +13,7 @@
   --ground: #0d0d0b;
   --ground-2: #161613;
   --ink: #f3f0e8;
-  --muted: #aaa498;
+  --muted: #c2bdb1;
   --line: rgba(243, 240, 232, 0.16);
   --brand: #075bff;
   --tint: #f2b12e;
@@ -128,6 +128,7 @@ button { font: inherit; color: inherit; }
     transition: opacity 0.25s var(--ease), translate 0.25s var(--ease), visibility 0s 0.25s;
   }
   .bar-list a { padding: 14px 12px; font-size: 1.0625rem; }
+  .bar-list-static { display: none; }
   .bar.is-open .bar-list { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 0s; }
 }
 
@@ -261,12 +262,11 @@ button { font: inherit; color: inherit; }
 .lede { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); color: var(--muted); max-width: 40ch; }
 
 .world { position: relative; isolation: isolate; }
-.world-pin { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; }
+.world-pin { --cw: min(42vw, 560px); --ch: calc(var(--cw) * 0.4674); position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; }
 .js .world { height: 190svh; }
 .js .world-pin { position: sticky; top: 0; height: 100svh; }
 /* each world opens out of its own Steam capsule, the same move as the hero */
 .world-frame {
-  --cw: min(42vw, 560px); --ch: calc(var(--cw) * 0.4674);
   position: absolute; inset: 0; z-index: -1; overflow: hidden;
   clip-path: inset(calc(var(--s, 0) * (50% - var(--ch) / 2)) calc(var(--s, 0) * (50% - var(--cw) / 2)) round calc(var(--s, 0) * 6px));
 }
@@ -282,6 +282,13 @@ button { font: inherit; color: inherit; }
   translate: -50% -50%; object-fit: cover; pointer-events: none;
   opacity: clamp(0, calc(var(--s, 0) * 3 - 1.6), 1);
 }
+.world-door {
+  position: absolute; z-index: 3; left: 50%; top: calc(50% + var(--ch) / 2 + 18px); pointer-events: none; translate: -50% 0;
+  width: var(--cw); display: flex; justify-content: space-between; gap: 16px;
+  font-weight: 700; font-stretch: 112%; font-size: 1.125rem;
+  opacity: clamp(0, calc(var(--s, 0) * 3 - 1.6), 1);
+}
+.world-door span { color: var(--tint); font-weight: 600; font-stretch: 100%; }
 .world-body { opacity: clamp(0, calc(1.6 - var(--s, 0) * 2.4), 1); translate: 0 calc(var(--s, 0) * 40px); }
 .world-img {
   width: 100%; height: 100%; object-fit: cover;
@@ -325,8 +332,8 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 860px) {
   .worlds-head { grid-template-columns: minmax(0, 1fr); }
-  .world-frame { --cw: 84vw; }
-  .js .world { height: 170svh; }
+  .world-pin { --cw: 84vw; }
+  .js .world { height: 140svh; }
   .world-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'name' 'line' 'facts' 'cta' 'shots';
@@ -461,8 +468,8 @@ button { font: inherit; color: inherit; }
   .meter, .js .meter { scale: 1; opacity: 1; }
   .world-frame, .contact-art { clip-path: none; }
   .js .world { height: auto; }
-  .js .world-pin { position: relative; height: auto; }
-  .world-cap { display: none; }
+  .js .world-pin { --cw: min(42vw, 560px); --ch: calc(var(--cw) * 0.4674); position: relative; height: auto; }
+  .world-cap, .world-door { display: none; }
   .world-body, .world-frame::after { opacity: 1; translate: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .meter { translate: none; }

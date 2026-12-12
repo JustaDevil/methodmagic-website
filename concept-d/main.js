@@ -158,6 +158,7 @@
           const s = (1 - ease(q)).toFixed(4);
           frames[i].style.setProperty('--s', s);
           bodies[i].style.setProperty('--s', s);
+          worlds[i].querySelector('.world-door').style.setProperty('--s', s);
         }
         // contact shutter: open as each frame rises into view
         for (let i = 0; i < shutters.length; i++) {
