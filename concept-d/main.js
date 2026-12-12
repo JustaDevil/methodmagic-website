@@ -14,7 +14,6 @@
   const pin = stage.querySelector('.stage-pin');
   const capsule = stage.querySelector('[data-capsule]');
   const aperture = stage.querySelector('[data-aperture]');
-  const meterNum = stage.querySelector('[data-meter-num]');
   const picks = [...stage.querySelectorAll('[data-pick]')];
   let current = 'ef';
   let cycling = !reduce.matches;
@@ -22,6 +21,7 @@
   let lastSwap = performance.now();
 
   function loadHeroArt() {
+    aperture.querySelectorAll('source[data-srcset]').forEach((s) => { s.srcset = s.dataset.srcset; s.removeAttribute('data-srcset'); });
     aperture.querySelectorAll('img[data-src]').forEach((img) => {
       img.srcset = img.dataset.srcset; img.src = img.dataset.src;
       img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
@@ -143,14 +143,12 @@
         aperture.style.setProperty('--cb', `${(cap.b * k).toFixed(1)}px`);
         aperture.style.setProperty('--cl', `${(cap.l * k).toFixed(1)}px`);
         aperture.style.setProperty('--crad', `${(6 * k).toFixed(1)}px`);
-        const n = Math.round(2 + 20 * ease(clamp((p - 0.08) / 0.72)));
-        if (meterNum.textContent !== String(n)) meterNum.textContent = n;
         if (p > 0.02) cycling = false;
 
         // world and contact shutters: open as each frame rises into view
         for (let i = 0; i < shutters.length; i++) {
           const top = shutterTops[i] - y;
-          const s = clamp((top - vh * 0.1) / (vh * 0.8));
+          const s = clamp((top - vh * 0.35) / (vh * 0.6));
           shutters[i].style.setProperty('--s', s.toFixed(4));
         }
       }
@@ -167,7 +165,6 @@
   function applyReduced() {
     if (reduce.matches) {
       cycling = false;
-      meterNum.textContent = '22';
       stage.style.setProperty('--p', '0');
       shutters.forEach((s) => s.style.setProperty('--s', '0'));
     }

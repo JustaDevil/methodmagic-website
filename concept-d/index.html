@@ -46,10 +46,10 @@
 <section class="stage" id="top" aria-labelledby="hero-title" data-stage>
   <div class="stage-pin">
     <div class="aperture" data-aperture aria-hidden="true">
-      <img class="aperture-art is-on" data-world-art="ef" src="assets/art/ef-0-1920.webp" srcset="assets/art/ef-0-960.webp 960w, assets/art/ef-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="620" fetchpriority="high">
-      <img class="aperture-art" data-world-art="heat" data-src="assets/art/heat-0-1920.webp" data-srcset="assets/art/heat-0-960.webp 960w, assets/art/heat-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="620">
-      <img class="aperture-art" data-world-art="nh" data-src="assets/art/nh-0-1920.webp" data-srcset="assets/art/nh-0-960.webp 960w, assets/art/nh-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="620">
-      <img class="aperture-art" data-world-art="cbp" data-src="assets/art/cbp-0-1920.webp" data-srcset="assets/art/cbp-0-960.webp 960w, assets/art/cbp-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080">
+      <picture><source media="(max-width: 860px)" srcset="assets/art/ef-3-960.webp 960w, assets/art/ef-3-1920.webp 1920w" sizes="100vw"><img class="aperture-art is-on" data-world-art="ef" src="assets/art/ef-0-1920.webp" srcset="assets/art/ef-0-960.webp 960w, assets/art/ef-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="620" fetchpriority="high"></picture>
+      <picture><source media="(max-width: 860px)" data-srcset="assets/art/heat-2-960.webp 960w, assets/art/heat-2-1920.webp 1920w" sizes="100vw"><img class="aperture-art" data-world-art="heat" data-src="assets/art/heat-0-1920.webp" data-srcset="assets/art/heat-0-960.webp 960w, assets/art/heat-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="620"></picture>
+      <picture><source media="(max-width: 860px)" data-srcset="assets/art/nh-2-960.webp 960w, assets/art/nh-2-1920.webp 1920w" sizes="100vw"><img class="aperture-art" data-world-art="nh" data-src="assets/art/nh-0-1920.webp" data-srcset="assets/art/nh-0-960.webp 960w, assets/art/nh-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="620"></picture>
+      <picture><source media="(max-width: 860px)" data-srcset="assets/art/cbp-0-960.webp 960w, assets/art/cbp-0-1920.webp 1920w" sizes="100vw"><img class="aperture-art" data-world-art="cbp" data-src="assets/art/cbp-0-1920.webp" data-srcset="assets/art/cbp-0-960.webp 960w, assets/art/cbp-0-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080"></picture>
       <div class="aperture-scrim"></div>
     </div>
 
@@ -82,7 +82,7 @@
       </div>
 
       <div class="meter" data-meter>
-        <p class="meter-num"><span data-meter-num>2</span>%</p>
+        <p class="meter-num"><s class="meter-from" aria-label="from 2%">2%</s><span>22%</span></p>
         <p class="meter-label">visit to wishlist on a real Steam page we rebuilt</p>
       </div>
     </div>
