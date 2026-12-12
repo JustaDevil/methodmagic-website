@@ -49,6 +49,10 @@
   let vw = 0, vh = 0, stageTop = 0, stageRange = 1, cap = null;
   const shutters = [...document.querySelectorAll('[data-shutter]')];
   let shutterTops = [];
+  const worlds = [...document.querySelectorAll('.world')];
+  const frames = worlds.map((w) => w.querySelector('.world-frame'));
+  const bodies = worlds.map((w) => w.querySelector('.world-body'));
+  let worldTops = [], worldRanges = [];
   function measure() {
     vw = innerWidth; vh = innerHeight;
     const y = scrollY;
@@ -59,6 +63,8 @@
     const cr = capsule.getBoundingClientRect();
     cap = { t: cr.top - pr.top, l: cr.left - pr.left, r: pr.right - cr.right, b: pr.bottom - cr.bottom };
     shutterTops = shutters.map((el) => el.parentElement.getBoundingClientRect().top + y);
+    worldTops = worlds.map((w) => w.getBoundingClientRect().top + y);
+    worldRanges = worlds.map((w) => Math.max(1, w.offsetHeight - vh));
     lastY = -1;
   }
 
@@ -146,7 +152,14 @@
         aperture.style.setProperty('--crad', `${(6 * k).toFixed(1)}px`);
         if (p > 0.02) cycling = false;
 
-        // world and contact shutters: open as each frame rises into view
+        // each world: capsule at the door, opening as its pinned frame holds the screen
+        for (let i = 0; i < worlds.length; i++) {
+          const q = clamp((y - worldTops[i] + vh * 0.15) / (worldRanges[i] * 0.7));
+          const s = (1 - ease(q)).toFixed(4);
+          frames[i].style.setProperty('--s', s);
+          bodies[i].style.setProperty('--s', s);
+        }
+        // contact shutter: open as each frame rises into view
         for (let i = 0; i < shutters.length; i++) {
           const top = shutterTops[i] - y;
           const s = clamp((top - vh * 0.35) / (vh * 0.6));
@@ -168,6 +181,8 @@
       cycling = false;
       stage.style.setProperty('--p', '0');
       shutters.forEach((s) => s.style.setProperty('--s', '0'));
+      frames.forEach((f) => f.style.setProperty('--s', '0'));
+      bodies.forEach((f) => f.style.setProperty('--s', '0'));
     }
   }
   reduce.addEventListener('change', () => { measure(); applyReduced(); });
