@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>METHOD//MAGIC: we get games wishlisted, launched and sold</title>
+<meta name="claude:search" content="A prototype homepage for a game marketing and publishing agency, drawn as a launch plan. The hero is a wishlist curve from announce to launch with real results pinned to it, then a blue section where a playhead sweeps a Gantt chart of ten services across seven campaign phases, followed by services, results charts, games, clients and a contact band. White graph paper, ink, logo blue and a magenta playhead. Also called concept F, The launch plan.">
+<meta name="description" content="Embedded game publishing and marketing for PC and console studios: Steam page conversion, paid UA, creators and China, from first build to launch.">
+<link rel="canonical" href="https://methodmagic.is/">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="METHOD//MAGIC">
+<meta property="og:title" content="METHOD//MAGIC: we get games wishlisted, launched and sold">
+<meta property="og:description" content="Embedded publishing and marketing for PC and console studios: Steam, paid UA, creators and China, from first build to launch.">
+<meta property="og:url" content="https://methodmagic.is/">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Funnel+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"METHOD//MAGIC","url":"https://methodmagic.is/","email":"contact@methodmagic.is","description":"Embedded publishing and marketing for PC and console game studios: Steam page conversion, paid UA, creator strategy, asset production and China market entrance.","legalName":"VELVETSECONDS, UNIPESSOAL LDA","address":{"@type":"PostalAddress","streetAddress":"Rua de Alemanha 130","postalCode":"2775-397","addressLocality":"Carcavelos","addressCountry":"PT"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="METHOD//MAGIC, back to top">METHOD<span class="sl">//</span>MAGIC</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#plan">The plan</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#games">Games</a></li>
+    </ul>
+  </nav>
+  <a class="btn btn-s" href="{{BOOK}}" target="_blank" rel="noopener"><span>Book a meeting</span></a>
+</header>
+
+<main id="main">
+
+<!-- HERO: what we do, for whom, and the curve we're paid to bend -->
+<section class="hero" id="top" aria-labelledby="h1">
+  <div class="hero-copy">
+    <p class="kicker">Game publishing and marketing for PC and console studios</p>
+    <h1 id="h1">We get games wishlisted, launched and&nbsp;sold.</h1>
+    <p class="lede">METHOD//MAGIC is the publishing and marketing team you embed from first build to launch day. We plan the campaign, run the Steam page, paid UA, creators and China, and answer for the numbers.</p>
+    <div class="ctas">
+      <a class="btn" href="{{BOOK}}" target="_blank" rel="noopener"><span>Book a meeting</span></a>
+      <a class="txt" href="#plan">See the plan</a>
+    </div>
+    <div class="trust">
+      <p>Trusted by</p>
+      <ul>
+        <li><img src="assets/client-tencent.png" width="672" height="214" alt="Tencent"></li>
+        <li><img src="assets/client-krafton.png" width="209" height="214" alt="Krafton"></li>
+        <li><img src="assets/client-funplus.png" width="662" height="214" alt="FunPlus"></li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="chart" aria-labelledby="chart-cap">
+    <div class="chart-head">
+      <p class="chart-t">Wishlists, announce to launch</p>
+      <p class="chart-n"><b>5M+</b> wishlists across dozens of games</p>
+    </div>
+    <div class="plot" id="plot">
+      <div class="stage">
+        <svg class="curve" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#075bff" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#075bff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="area" d="{{AREA}}"/>
+          <path class="line" pathLength="1" d="{{CURVE}}"/>
+          <path class="run" pathLength="1" d="{{CURVE}}"/>
+        </svg>
+        {{MARKS}}
+        <span class="dot" aria-hidden="true" style="{{DOT}}"></span>
+      </div>
+      <ol class="axis" aria-hidden="true">{{AXIS}}</ol>
+      <ol class="pins">{{PINS}}</ol>
+    </div>
+    <figcaption id="chart-cap">The shape of a campaign we run. The curve is illustrative; every number pinned to it is a real result.</figcaption>
+  </figure>
+</section>
+
+<!-- THE PLAN: signature. A playhead sweeps the campaign; rows light as each service goes to work -->
+<section class="plan" id="plan" aria-labelledby="plan-h">
+  <div class="plan-pin">
+    <div class="plan-in">
+      <header class="plan-head">
+        <h2 id="plan-h">One team, one plan, build to&nbsp;launch.</h2>
+        <p>Ten services on one timeline, so nothing falls between vendors. Scroll to move through the campaign.</p>
+      </header>
+      <div class="gantt" style="--n:{{N}}">
+        <ol class="phases" aria-label="Campaign phases">{{PHASE_HEADS}}</ol>
+        <ol class="rows" aria-label="Services and when they run">{{GANTT_ROWS}}</ol>
+        <div class="head" aria-hidden="true"></div>
+      </div>
+      <ol class="caps" aria-label="What happens in each phase">{{CAPTIONS}}</ol>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES: line by line, each with its slice of the timeline -->
+<section class="services" id="services" aria-labelledby="svc-h">
+  <header class="sec-head">
+    <h2 id="svc-h">Every line of the plan, at publisher&nbsp;scale.</h2>
+    <p>What each service does, and the phases it covers.</p>
+  </header>
+  <ol class="svc-list">{{SERVICES}}</ol>
+</section>
+
+<!-- RESULTS: findings first, drawn as simple bars -->
+<section class="results" id="results" aria-labelledby="res-h">
+  <header class="sec-head">
+    <h2 id="res-h">What the plan has delivered.</h2>
+    <p>Numbers from campaigns we ran.</p>
+  </header>
+  <div class="res-grid">
+    <article class="res res-conv">
+      <h3>A store page we rebuilt</h3>
+      <div class="bars">
+        <div class="b"><span class="b-l">Before</span><span class="b-t"><span class="b-f" style="--v:.0909"></span></span><span class="b-v">2%</span></div>
+        <div class="b b-hi"><span class="b-l">After</span><span class="b-t"><span class="b-f" style="--v:1"></span></span><span class="b-v">22%</span></div>
+      </div>
+      <p class="res-l">visit to wishlist on Steam</p>
+    </article>
+    <article class="res res-cpm">
+      <h3>Creator reach, per 1,000 views</h3>
+      <div class="bars">
+        <div class="b b-hi"><span class="b-l">Our waves</span><span class="b-t"><span class="b-f" style="--v:.0778"></span></span><span class="b-v">$5 to $7</span></div>
+        <div class="b"><span class="b-l">Direct deals</span><span class="b-t"><span class="b-f" style="--v:1"></span></span><span class="b-v">$80 to $90</span></div>
+      </div>
+      <p class="res-l">CPM, typical campaign</p>
+    </article>
+    <article class="res"><p class="res-n">#1</p><p class="res-l">Steam Top Seller, Pathfinder: Wrath of the Righteous</p></article>
+    <article class="res"><p class="res-n">6</p><p class="res-l">games in Steam's Top 100 Most Wishlisted</p></article>
+    <article class="res"><p class="res-n">15+</p><p class="res-l">games with 10K+ reviews</p></article>
+    <article class="res"><p class="res-n res-n-s">$1 to $1.5</p><p class="res-l">cost per wishlist, paid UA in top markets</p></article>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="why" aria-labelledby="why-h">
+  <header class="sec-head">
+    <h2 id="why-h">Why studios bring us in.</h2>
+  </header>
+  <ul class="why-list">{{WHY}}</ul>
+</section>
+
+<!-- GAMES -->
+<section class="games" id="games" aria-labelledby="games-h">
+  <header class="sec-head">
+    <h2 id="games-h">Games we've worked on.</h2>
+    <p>A few recent and upcoming titles. Art from each game's Steam page.</p>
+  </header>
+  <ul class="game-list">{{GAMES}}</ul>
+</section>
+
+<!-- TALK -->
+<section class="talk" id="talk" aria-labelledby="talk-h">
+  <div class="talk-in">
+    <h2 id="talk-h">Let's plot your&nbsp;launch.</h2>
+    <p>If your game deserves better, book a meeting and bring the build.</p>
+    <div class="ctas">
+      <a class="btn btn-inv" href="{{BOOK}}" target="_blank" rel="noopener"><span>Book a meeting</span></a>
+      <a class="txt txt-inv" href="mailto:contact@methodmagic.is">contact@methodmagic.is</a>
+    </div>
+  </div>
+  <svg class="talk-curve" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 290 C 300 288 420 260 560 220 S 860 60 1200 10"/></svg>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-mark">METHOD<span class="sl">//</span>MAGIC, a game success company</p>
+  <p>© 2026 VELVETSECONDS, UNIPESSOAL LDA. Rua de Alemanha 130, 2775-397 Carcavelos, Lisbon, Portugal.</p>
+  <p>Game art © its publishers, from each game's Steam page. <a href="404.html">Lost page</a></p>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
