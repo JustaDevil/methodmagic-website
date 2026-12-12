@@ -20,7 +20,7 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Funnel+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600;800&family=Funnel+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"METHOD//MAGIC","url":"https://methodmagic.is/","email":"contact@methodmagic.is","description":"Embedded publishing and marketing for PC and console game studios: Steam page conversion, paid UA, creator strategy, asset production and China market entrance.","legalName":"VELVETSECONDS, UNIPESSOAL LDA","address":{"@type":"PostalAddress","streetAddress":"Rua de Alemanha 130","postalCode":"2775-397","addressLocality":"Carcavelos","addressCountry":"PT"}}
@@ -34,9 +34,9 @@
   <nav aria-label="Main">
     <ul>
       <li><a href="#plan">The plan</a></li>
+      <li><a href="#games">Games</a></li>
       <li><a href="#services">Services</a></li>
       <li><a href="#results">Results</a></li>
-      <li><a href="#games">Games</a></li>
     </ul>
   </nav>
   <a class="btn btn-s" href="{{BOOK}}" target="_blank" rel="noopener"><span>Book a meeting</span></a>
@@ -53,6 +53,10 @@
     <div class="ctas">
       <a class="btn" href="{{BOOK}}" target="_blank" rel="noopener"><span>Book a meeting</span></a>
       <a class="txt" href="#plan">See the plan</a>
+    </div>
+    <div class="played">
+      <p>Games we've worked on</p>
+      <ul>{{PLAYED}}</ul>
     </div>
     <div class="trust">
       <p>Trusted by</p>
@@ -110,6 +114,15 @@
   </div>
 </section>
 
+<!-- GAMES -->
+<section class="games" id="games" aria-labelledby="games-h">
+  <header class="sec-head">
+    <h2 id="games-h">Games we've worked on.</h2>
+    <p>A few recent and upcoming titles. Art from each game's Steam page.</p>
+  </header>
+  <ul class="game-list">{{GAMES}}</ul>
+</section>
+
 <!-- SERVICES: line by line, each with its slice of the timeline -->
 <section class="services" id="services" aria-labelledby="svc-h">
   <header class="sec-head">
@@ -157,15 +170,6 @@
   <ul class="why-list">{{WHY}}</ul>
 </section>
 
-<!-- GAMES -->
-<section class="games" id="games" aria-labelledby="games-h">
-  <header class="sec-head">
-    <h2 id="games-h">Games we've worked on.</h2>
-    <p>A few recent and upcoming titles. Art from each game's Steam page.</p>
-  </header>
-  <ul class="game-list">{{GAMES}}</ul>
-</section>
-
 <!-- TALK -->
 <section class="talk" id="talk" aria-labelledby="talk-h">
   <div class="talk-in">
@@ -184,7 +188,7 @@
 <footer class="foot">
   <p class="foot-mark">METHOD<span class="sl">//</span>MAGIC, a game success company</p>
   <p>© 2026 VELVETSECONDS, UNIPESSOAL LDA. Rua de Alemanha 130, 2775-397 Carcavelos, Lisbon, Portugal.</p>
-  <p>Game art © its publishers, from each game's Steam page. <a href="404.html">Lost page</a></p>
+  <p>Game art © its publishers, from each game's Steam page.</p>
 </footer>
 
 <script src="script.js" defer></script>

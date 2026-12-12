@@ -73,8 +73,14 @@ def mini(a, b):
     return f'<span class="mini" aria-hidden="true">{cells}</span><span class="mini-l">{e(PHASES[a][0])} to {e(PHASES[b][0])}</span>'
 
 
+PROOF = {"Steam page conversion": ("2% to 22%", "visit to wishlist, best rebuild"), "Performance marketing": ("$1 to $1.5", "per wishlist in top markets"), "Creator strategy": ("$5 to $7", "CPM, against $80 to $90 direct"), "Steam intelligence": ("6", "games in the Top 100 Most Wishlisted")}
+def proof(n):
+    if n not in PROOF: return ""
+    v, l = PROOF[n]
+    return f'<p class="svc-proof"><b>{e(v)}</b><span>{e(l)}</span></p>'
+
 services = "".join(
-    f'<li class="svc" id="svc-{i}"><h3>{e(n)}</h3><p class="svc-when">{mini(a, b)}</p><p>{e(d)}</p></li>'
+    f'<li class="svc" id="svc-{i}"><h3>{e(n)}</h3><p class="svc-when">{mini(a, b)}</p>{proof(n)}<p>{e(d)}</p></li>'
     for i, (n, a, b, d) in enumerate(SERVICES))
 
 why = "".join(f'<li><h3>{e(t)}</h3><p>{e(d)}</p></li>' for t, d in WHY)
@@ -101,9 +107,11 @@ PINS_D = [(.30, "2% to 22%", "visit to wishlist after a store page rebuild"),
           (.68, "$5 to $7", "CPM on our creator waves"),
           (.93, "#1", "Steam Top Seller, Pathfinder: Wrath of the Righteous")]
 MARKS = "".join(f'<span class="mark-pt" aria-hidden="true" style="--x:{x};--y:{yy(x):.3f}">{i+1}</span>' for i, (x, _, _) in enumerate(PINS_D))
-PINS = "".join(f'<li class="pin{" pin-l" if x > .8 else (" pin-br" if .6 < x < .8 else "")}" style="--x:{x};--y:{yy(x):.3f}"><span class="pin-i" aria-hidden="true">{i+1}</span><b>{e(v)}</b> {e(l)}</li>' for i, (x, v, l) in enumerate(PINS_D))
+PINS = "".join(f'<li class="pin{" pin-l" if x > .8 else (" pin-br" if (.6 < x < .8 or x < .35) else "")}" style="--x:{x};--y:{yy(x):.3f}"><span class="pin-i" aria-hidden="true">{i+1}</span><b>{e(v)}</b> {e(l)}</li>' for i, (x, v, l) in enumerate(PINS_D))
 AXIS = "".join(f'<li style="--x:{x}">{e(n)}</li>' for x, n in [(.04, "Build"), (.24, "Store page"), (.45, "Announce"), (.66, "Next Fest"), (.9, "Launch")])
 DOT = f"--x:1;--y:{yy(1):.3f}"
+
+PLAYED = "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><img src="assets/{k}-capsule.webp" width="460" height="215" alt="{e(n)}"></a></li>' for k, n, d, u in GAMES)
 
 tpl = (ROOT / "template.html").read_text()
 out = (tpl.replace("{{PHASE_HEADS}}", phase_heads)
@@ -115,7 +123,7 @@ out = (tpl.replace("{{PHASE_HEADS}}", phase_heads)
           .replace("{{BOOK}}", BOOK)
           .replace("{{N}}", str(N))
           .replace("{{CURVE}}", CURVE).replace("{{AREA}}", AREA).replace("{{MARKS}}", MARKS)
-          .replace("{{PINS}}", PINS).replace("{{AXIS}}", AXIS).replace("{{DOT}}", DOT))
+          .replace("{{PINS}}", PINS).replace("{{AXIS}}", AXIS).replace("{{DOT}}", DOT).replace("{{PLAYED}}", PLAYED))
 assert "{{" not in out
 (ROOT / "index.html").write_text(out)
 print("wrote", ROOT / "index.html", len(out), "bytes")
