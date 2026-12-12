@@ -16,7 +16,7 @@
   const aperture = stage.querySelector('[data-aperture]');
   const picks = [...stage.querySelectorAll('[data-pick]')];
   let current = 'ef';
-  let cycling = !reduce.matches;
+  let cycling = false; // no auto-advance: the reader picks the world
   let cycles = 0;
   let lastSwap = performance.now();
 
@@ -88,16 +88,16 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   ['worlds', 'results', 'services', 'why', 'clients', 'contact'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 
-  // world tint follows the world on screen
+  // the page accent (bar links, buttons) follows the world on screen
   const worldIO = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) root.style.setProperty('--accent', TINTS[en.target.dataset.world]); });
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const id = en.target.dataset.world || current;
+      root.style.setProperty('--tint', TINTS[id]);
+    });
   }, { rootMargin: '-50% 0px -49% 0px' });
   document.querySelectorAll('[data-world]').forEach((w) => worldIO.observe(w));
-  const resetIO = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) root.style.removeProperty('--accent'); });
-  }, { rootMargin: '-50% 0px -49% 0px' });
-  ['top', 'results', 'contact'].forEach((id) => resetIO.observe(document.getElementById(id)));
-  root.style.setProperty('--on-accent', '#ffffff');
+  worldIO.observe(stage);
 
   // ---------- screenshot swaps ----------
   document.querySelectorAll('.world').forEach((world) => {
@@ -135,9 +135,10 @@
       // hero aperture
       if (motion && cap) {
         const p = clamp((y - stageTop) / stageRange);
-        const e = ease(clamp(p / 0.8));
+        const e = ease(clamp(p / 0.62));
         const k = 1 - e;
         stage.style.setProperty('--p', p.toFixed(4));
+        stage.style.setProperty('--lab', e < 0.04 || e > 0.96 ? '1' : '0');
         aperture.style.setProperty('--ct', `${(cap.t * k).toFixed(1)}px`);
         aperture.style.setProperty('--cr', `${(cap.r * k).toFixed(1)}px`);
         aperture.style.setProperty('--cb', `${(cap.b * k).toFixed(1)}px`);
