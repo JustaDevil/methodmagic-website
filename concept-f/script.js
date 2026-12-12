@@ -12,7 +12,7 @@
   const pins = plot ? [...plot.querySelectorAll('.pins li')] : [];
   const dot = plot && plot.querySelector('.dot');
   const xs = marks.map(m => parseFloat(m.style.getPropertyValue('--x')));
-  const DRAW = 1700;
+  const DRAW = 1200;
   let t0 = null, introDone = reduce || !line;
 
   /* plan: playhead over the Gantt */
@@ -89,6 +89,7 @@
   /* nav: mark the section in view */
   const links = [...document.querySelectorAll('.top nav a')];
   const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  secs.push(document.getElementById('talk'));
   const nio = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return;
     links.forEach((a, i) => a.setAttribute('aria-current', secs[i] === en.target ? 'true' : 'false'));
