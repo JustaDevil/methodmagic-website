@@ -21,3 +21,5 @@ playhead as you scroll, with a caption for what happens in each phase.
 
 Build: `python3 concept-f/build.py` (writes index.html from template.html and the data in build.py).
 Run: any static server in `concept-f/`, open `/`.
+
+Jury passes and open items: [JURY.md](JURY.md).

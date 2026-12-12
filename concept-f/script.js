@@ -80,6 +80,14 @@
     caps.forEach(c => c.classList.add('on'));
   }
 
+  /* phone: the section row tucks away while scrolling down */
+  const top = document.querySelector('.top');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 6) { top.classList.toggle('tuck', y > 160 && y > lastY); lastY = y; }
+  }, { passive: true });
+
   /* result bars grow when they come into view */
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }

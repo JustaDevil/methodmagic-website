@@ -85,8 +85,8 @@ services = "".join(
 why = "".join(f'<li><h3>{e(t)}</h3><p>{e(d)}</p></li>' for t, d in WHY)
 
 games = "".join(
-    f'<li class="game"><a href="{u}" target="_blank" rel="noopener" aria-label="{e(n)} on Steam: {e(d)}"><img src="assets/{k}-capsule.webp" width="460" height="215" alt="{e(n)} Steam capsule art" decoding="async">'
-    f'<span class="game-n">{e(n)}</span><span class="game-d">{e(d)}</span></a></li>'
+    f'<li class="game"><a href="{u}" target="_blank" rel="noopener"><img src="assets/{k}-capsule.webp" width="460" height="215" alt="{e(n)} Steam capsule art" decoding="async">'
+    f'<span class="game-n">{e(n)}</span><span class="game-d">{e(d)}</span><span class="sr"> on Steam (opens in a new tab)</span></a></li>'
     for k, n, d, u in GAMES)
 
 
