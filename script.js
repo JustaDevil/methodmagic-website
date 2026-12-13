@@ -428,192 +428,318 @@ if (!reduced && window.Lenis) {
 
 
 /* ---------- Hero: studio questions ----------
-   Reads the question/answer pairs from #hqSource (the crawlable copy) and
-   renders them two ways; CSS shows the one html[data-hero] names.
-   A (dialog): a 16-bit dialog window. The studio's question types out, shrinks
-   to a log line, then METHOD//MAGIC's answer types out. A menu on desktop
-   (prev/next on phones) picks any question; clicking the window skips/advances.
-   B (runon): every question as one paragraph; the current one lights up and its
-   answer is dealt onto a card.
-   Auto-advances while the hero is on screen; any interaction stops autoplay. */
+   The questions studios always have (#hqSource, the crawlable copy) float up
+   out of a cloud, hang for a few seconds and sink back, endlessly. No answers:
+   the copy carries the one statement, that we have them.
+   "cloud": a 16-bit dusk drawn once per resize on two low-res canvases (sky
+   behind the bubbles, cloud bank in front of them, so each bubble rises out of
+   the cloud). "nebula": soft CSS glows; questions drift out of the glow's
+   center, sharpen, and blur back into it. Only transforms/opacity animate; new
+   questions stop while the hero is off screen. */
 (function initHeroQuestions() {
   const root = document.querySelector('.hq');
   const src = document.getElementById('hqSource');
-  const stage = document.getElementById('hqStage');
   const mode = document.documentElement.dataset.hero;
-  if (!root || !src || !stage || !mode || mode === 'now') return;
-  const items = [...src.querySelectorAll('li')].map((li) => ({
-    topic: li.dataset.topic,
-    q: li.querySelector('.hq-q').textContent.trim(),
-    a: li.querySelector('.hq-a').textContent.trim()
-  }));
-  if (!items.length) return;
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite');
-  stage.appendChild(live);
-  const seen = new Set();
-  let idx = 0, auto = true, onScreen = true, timer = 0, raf = 0;
+  if (!root || !src || !mode || mode === 'now') return;
+  const questions = [...src.querySelectorAll('li')].map((li) => li.textContent.trim());
+  const layer = root.querySelector('.hq-bubbles');
+  const sky = root.querySelector('.hq-sky');
+  const cloud = root.querySelector('.hq-cloud');
+  const neb = root.querySelector('.hq-neb');
+  const logo = root.querySelector('.hq-logo-img');
+  const pixel = mode === 'cloud';
+  let bubbleMax = 0, tops = null, topScale = 4, L = 0, W = 0, H = 0, T = 0, slots = [], center = [0, 0], gen = 0, onScreen = true, next = 0;
+  const onStage = new Set();
 
-  /* ---- A. dialog ---- */
-  const box = el('div', 'dlg-box px-win');
-  const name = el('p', 'dlg-name');
-  const q = el('p', 'dlg-q'), a = el('p', 'dlg-a');
-  q.setAttribute('aria-hidden', 'true'); a.setAttribute('aria-hidden', 'true');
-  const more = el('span', 'dlg-more');
-  const ctrl = el('div', 'dlg-ctrl');
-  const prev = el('button', '', '◀'), next = el('button', '', '▶'), count = el('span');
-  prev.type = next.type = 'button';
-  prev.setAttribute('aria-label', 'Previous question'); next.setAttribute('aria-label', 'Next question');
-  ctrl.append(prev, count, next);
-  box.append(name, q, a, more, ctrl);
-  const menu = el('nav', 'dlg-menu px-win');
-  menu.setAttribute('aria-label', 'Questions studios ask');
-  const mTitle = el('p', 'dlg-menu-title'), mCount = el('span');
-  mTitle.append(el('span', '', 'Ask about'), mCount);
-  menu.appendChild(mTitle);
-  const ol = el('ol');
-  const menuBtns = items.map((it, i) => {
-    const li = el('li'), b = el('button', '', it.topic);
-    b.type = 'button';
-    b.addEventListener('click', (e) => { e.stopPropagation(); stopAuto(); go(i); });
-    li.appendChild(b); ol.appendChild(li);
-    return b;
-  });
-  menu.appendChild(ol);
-  /* phones: the same topics as a row of chips above the window */
-  const chips = el('div', 'dlg-chips');
-  chips.setAttribute('aria-label', 'Pick a question');
-  const chipBtns = items.map((it, i) => {
-    const b = el('button', '', it.topic);
-    b.type = 'button';
-    b.addEventListener('click', () => { stopAuto(); go(i); });
-    chips.appendChild(b);
-    return b;
-  });
-  menu.addEventListener('keydown', (e) => {
-    const k = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-    if (!k) return;
-    e.preventDefault();
-    const at = menuBtns.indexOf(document.activeElement);
-    menuBtns[(Math.max(0, at) + k + items.length) % items.length].focus();
-  });
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  function seeded(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
-  /* ---- B. run-on ---- */
-  const para = el('p', 'ro-para');
-  const qSpans = items.map((it, i) => {
-    const s = el('span', 'ro-q');
-    s.tabIndex = 0;
-    s.setAttribute('role', 'button');
-    s.textContent = it.q;
-    const pick = () => {
-      stopAuto(); go(i);
-      const r = card.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-    };
-    s.addEventListener('click', pick);
-    s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    para.append(s, document.createTextNode(' '));
-    return s;
-  });
-  const card = el('div', 'ro-card px-win');
-  const cTopic = el('p', 'ro-card-topic'), cA = el('p', 'ro-card-a');
-  const cFoot = el('div', 'ro-card-foot'), cCount = el('span'), cNext = el('button', '', 'Next question ▸');
-  cNext.type = 'button';
-  cFoot.append(cCount, cNext);
-  card.append(cTopic, cA, cFoot);
-  cA.setAttribute('aria-hidden', 'true');
-
-  stage.append(chips, box, menu, para, card);
-  if (mode !== 'dialog') chips.remove();
-  root.classList.add('is-ready');
-
-  function stopAuto() { auto = false; clearTimeout(timer); }
-  function schedule(ms) { clearTimeout(timer); if (auto) timer = setTimeout(tick, ms); }
-  function tick() {
-    if (!auto) return;
-    if (!onScreen || document.hidden) { schedule(800); return; }
-    go((idx + 1) % items.length);
-  }
-
-  /* types text into node, keeping the unspoken rest in place but hidden */
-  function type(node, text, msPerChar, done) {
-    cancelAnimationFrame(raf);
-    const shown = el('span'), rest = el('span', 'tw', text);
-    node.replaceChildren(shown, rest);
-    if (reduced) { shown.textContent = text; rest.textContent = ''; done(); return; }
-    const t0 = performance.now();
-    const step = (now) => {
-      const n = Math.min(text.length, Math.floor((now - t0) / msPerChar));
-      if (n !== shown.textContent.length) { shown.textContent = text.slice(0, n); rest.textContent = text.slice(n); }
-      if (n < text.length) raf = requestAnimationFrame(step); else done();
-    };
-    raf = requestAnimationFrame(step);
-    finishNow = () => { cancelAnimationFrame(raf); shown.textContent = text; rest.textContent = ''; done(); };
-  }
-  let finishNow = null, phase = 'idle';
-
-  function speak(i) {
-    const it = items[i];
-    box.classList.remove('is-answer', 'is-done');
-    name.textContent = 'Studio';
-    a.replaceChildren();
-    phase = 'q';
-    type(q, it.q, 30, () => {
-      finishNow = null;
-      phase = 'gap';
-      timer = setTimeout(() => {
-        box.classList.add('is-answer');
-        name.innerHTML = 'METHOD<span class="sl2">//</span>MAGIC';
-        phase = 'a';
-        type(a, it.a, 20, () => {
-          finishNow = null; phase = 'done';
-          box.classList.add('is-done');
-          live.textContent = it.q + ' ' + it.a;
-          schedule(6000);
-        });
-      }, reduced ? 0 : 650);
-    });
-  }
-
-  function go(i) {
-    clearTimeout(timer);
-    idx = i;
-    seen.add(i);
-    count.textContent = mCount.textContent = (i + 1) + ' / ' + items.length;
-    cCount.textContent = (i + 1) + ' / ' + items.length;
-    chipBtns.forEach((b, j) => b.setAttribute('aria-current', j === i ? 'true' : 'false'));
-    if (mode === 'dialog' && chips.scrollWidth > chips.clientWidth) {
-      const c = chipBtns[i];
-      chips.scrollTo({ left: c.offsetLeft - 20, behavior: reduced ? 'auto' : 'smooth' });
+  function layout() {
+    const r = root.getBoundingClientRect();
+    W = r.width; H = r.height;
+    const wide = W >= 1100;
+    /* slots: x, height (pixel: lift above the cloud's local top; nebula: y of
+       the bubble's bottom), tail side, column, and whether it sits above
+       another slot in its column (then it waits for that lane to clear) */
+    if (wide) {
+      L = Math.max(logo.getBoundingClientRect().right - r.left + 72, W * 0.5);
+      T = Math.round(H * 0.64);
+      const R = W - Math.max(40, W * 0.05), colW = Math.min(300, Math.floor((R - L - 24) / 2)), x0 = L, x1 = L + colW + 24;
+      bubbleMax = colW;
+      slots = pixel
+        ? [{ x: x0, lift: 22, flip: 0, col: 0 }, { x: x1, lift: 54, flip: 1, col: 1 },
+           { x: x0, lift: 190, flip: 0, col: 0, high: 1 }, { x: x1, lift: 220, flip: 1, col: 1, high: 1 }]
+        : [{ x: x0, y: T - 40, flip: 0, col: 0, depth: 1 }, { x: x1, y: T - 130, flip: 0, col: 1, depth: 0.86 },
+           { x: x0 + 20, y: T - 250, flip: 0, col: 2, depth: 0.8 }, { x: x1, y: T - 330, flip: 0, col: 3, depth: 0.92 },
+           { x: x1 + 30, y: T + 50, flip: 0, col: 4, depth: 0.82 }];
+      center = [(L + R) / 2, T - 150];
+    } else {
+      L = 0; bubbleMax = 0;
+      T = Math.round(H - (W < 600 ? 190 : 200));
+      const bw = W < 600 ? Math.floor((W - 36) / 2) : 260;
+      slots = pixel
+        ? [{ x: 12, lift: 18, flip: 0, col: 0 }, { x: W - 12 - bw, lift: 70, flip: 1, col: 1 }]
+        : [{ x: 20, y: T - 10, flip: 0, col: 0, depth: 1 }, { x: W - 20 - bw, y: T - 120, flip: 0, col: 1, depth: 0.88 }];
+      if (W >= 600) slots.push(pixel ? { x: W / 2 - bw / 2, lift: 150, flip: 0, col: 2 } : { x: W / 2 - bw / 2, y: T - 220, flip: 0, col: 2, depth: 0.8 });
+      center = [W / 2, T - 90];
     }
-    menuBtns.forEach((b, j) => { b.setAttribute('aria-current', j === i ? 'true' : 'false'); b.classList.toggle('is-seen', seen.has(j) && j !== i); });
-    qSpans.forEach((s, j) => { s.setAttribute('aria-current', j === i ? 'true' : 'false'); s.classList.toggle('is-seen', seen.has(j) && j !== i); });
-    if (mode === 'dialog') speak(i);
-    else {
-      cTopic.textContent = items[i].q;
-      cA.textContent = items[i].a;
-      live.textContent = items[i].q + ' ' + items[i].a;
-      if (!reduced && card.animate) {
-        card.animate([{ transform: 'translateY(10px) rotate(-1.5deg)', opacity: 0.35 }, { transform: 'none', opacity: 1 }],
-          { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    if (neb) { neb.style.setProperty('--cx', center[0] + 'px'); neb.style.setProperty('--cy', center[1] + 'px'); }
+    if (pixel) draw();
+    if (resizeGL) resizeGL();
+  }
+
+  /* ---- the 16-bit dusk: sky behind, cloud bank in front ---- */
+  function draw() {
+    const S = W < 600 ? 3 : 4, w = Math.ceil(W / S), h = Math.ceil(H / S);
+    for (const c of [sky, cloud]) { c.width = w; c.height = h; }
+    const bay = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+    // sky: dusk violet, banded and dithered at the seams
+    const bands = ['#0d0a22', '#120d2c', '#181136', '#1f1542', '#28194f', '#321d5b', '#3d2166', '#4a2670'].map(hex);
+    let img = sky.getContext('2d').createImageData(w, h), d = img.data;
+    const tA = Math.round(T / S);
+    for (let y = 0; y < h; y++) {
+      const t = Math.min(1, y / (tA + 20)) * (bands.length - 1), k = Math.floor(t), f = t - k;
+      for (let x = 0; x < w; x++) {
+        const c = bands[Math.min(bands.length - 1, f > bay(x, y) ? k + 1 : k)], i = (y * w + x) * 4;
+        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       }
-      schedule(6500);
+    }
+    const rs = seeded(9), cr = root.querySelector('.hq-copy').getBoundingClientRect(), rr = root.getBoundingClientRect();
+    const keep = [(cr.left - rr.left) / S - 4, (cr.top - rr.top) / S, (cr.right - rr.left) / S, (cr.bottom - rr.top) / S, (W < 1100 ? 0 : 24)];
+    const hdr = 84 / S;   // and none behind the fixed header
+    for (let n = Math.round(w * h / 900); n--;) {
+      const x = Math.floor(rs() * w), y = Math.floor(rs() * tA * 0.85), b = rs(), i = (y * w + x) * 4;
+      if (y < hdr || (x > keep[0] && x < keep[2] + keep[4] && y > keep[1] && y < keep[3])) continue;
+      const v = 120 + b * 110; d[i] = v; d[i + 1] = v * 0.92; d[i + 2] = 255; d[i + 3] = 255;
+    }
+    sky.getContext('2d').putImageData(img, 0, 0);
+
+    // cloud: puffs painted back to front, each shaded as a ball lit from the
+    // upper left (seven tones, Bayer-dithered seams, a dark rim on its upper
+    // arc). Towers behind, then rows that step down (and out to the left on
+    // wide screens) to the bottom edge, then a low cloud sea along the bottom.
+    const rc = seeded(31), wide = W >= 1100, unit = wide ? 1 : 0.72;
+    const OUT = hex('#2a1650'), TONES = ['#fbf3ff', '#e4d6ff', '#c7b1f4', '#a68ae0', '#866bcb', '#6b53b4', '#553f9c', '#46348a'].map(hex);
+    img = cloud.getContext('2d').createImageData(w, h); d = img.data;
+    const puff = (cx, cy, r, dark, rim) => {
+      for (let y = Math.max(0, cy - r); y < Math.min(h, cy + r + 1); y++) {
+        for (let x = Math.max(0, cx - r); x < Math.min(w, cx + r + 1); x++) {
+          const dx = (x - cx) / r, dy = (y - cy) / r, dist = Math.hypot(dx, dy);
+          if (dist > 1) continue;
+          let c;
+          const i0 = (y * w + x) * 4;
+          if (dist > 1 - 1.1 / r && dy < 0.35 && rim && (rim === 2 || d[i0 + 3] === 0)) c = rim === 2 ? TONES[Math.min(TONES.length - 1, Math.round(2.6 + dark))] : OUT;
+          else {
+            const light = -(dy * 0.82 + dx * 0.4) * Math.min(1, 0.4 + dist);
+            const t = (1 - light) / 2 * 5 + dark + (bay(x, y) - 0.5) * 0.9;
+            c = TONES[Math.max(0, Math.min(TONES.length - 1, Math.round(t)))];
+          }
+          const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+        }
+      }
+    };
+    const a0 = Math.round((wide ? L - 40 : -10) / S), base = tA + Math.round(14 * unit);
+    for (let x = a0 + Math.round(30 * unit); x < w + 20;) {        // towers, behind
+      const r = Math.round((10 + rc() * 12) * unit);
+      if (rc() < 0.8) puff(x, base - Math.round((4 + rc() * 12) * unit), r, -0.3, 1);
+      x += Math.round((r * 1.4 + 8 + rc() * 18) * unit);
+    }
+    const step = Math.round(17 * unit);
+    for (let k = 0, y = base; y < h + 30; k++, y += step) {          // rows, front-most last
+      let x = a0 + (wide ? -k * 9 : 0) + (k % 2 ? Math.round(8 * unit) : 0);
+      while (x < w + 30) {
+        const r = Math.round((14 + rc() * 11) * unit * (k ? 1.3 : 1));
+        puff(x, y + Math.round(rc() * 4), r, Math.min(2, k * 0.5), k === 0 ? 1 : k === 1 ? 2 : 0);
+        x += Math.round(r * 1.2);
+      }
+    }
+    if (wide) {                                                      // low cloud sea, bottom left
+      for (let x = -6; x < a0 + 10;) { const r = Math.round(7 + rc() * 7); puff(x, h - 3 + Math.round(r * 0.35), r, 0.4, 1); x += Math.round(r * 1.3); }
+    }
+    cloud.getContext('2d').putImageData(img, 0, 0);
+    tops = new Float32Array(w);
+    for (let x = 0; x < w; x++) { let y = 0; while (y < h && d[(y * w + x) * 4 + 3] === 0) y++; tops[x] = y * S; }
+    topScale = S;
+    for (const c of [sky, cloud]) { c.style.width = w * S + 'px'; c.style.height = h * S + 'px'; }
+  }
+
+
+  /* ---- nebula: a cloud of points (one three.js draw call, animated in the
+     vertex shader, so the CPU does nothing per frame but set two uniforms) ---- */
+  function particles() {
+    const canvas = root.querySelector('.hq-gl');
+    if (!canvas || !window.THREE) return;
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.set(0, 0, 12);
+      const N = innerWidth < 700 ? 4200 : 9000;
+      const pos = new Float32Array(N * 3), seed = new Float32Array(N);
+      const rnd = seeded(5);
+      // the cloud: points inside a few overlapping, flattened balls
+      const balls = [[0, 0, 0, 2.6], [-2.4, -0.5, 0.3, 2.0], [2.5, -0.4, -0.2, 2.1], [0.9, 1.3, 0, 1.7], [-1.2, 1.0, -0.4, 1.5], [3.9, -1.0, 0.2, 1.3], [-3.9, -1.1, 0, 1.2]];
+      for (let i = 0; i < N; i++) {
+        const b = balls[Math.floor(rnd() * balls.length)];
+        let x, y, z;
+        do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; } while (x * x + y * y + z * z > 1);
+        const k = Math.cbrt(rnd()) * 0.35 + 0.65;   // denser toward the surface
+        pos[i * 3] = b[0] + x * b[3] * k;
+        pos[i * 3 + 1] = b[1] + y * b[3] * k * 0.62;
+        pos[i * 3 + 2] = b[2] + z * b[3] * k * 0.7;
+        seed[i] = rnd();
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+      const mat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { t: { value: 0 }, px: { value: renderer.getPixelRatio() } },
+        vertexShader: `
+          attribute float seed; uniform float t; uniform float px; varying vec3 vC; varying float vA;
+          void main() {
+            vec3 p = position;
+            float s = seed * 6.2831;
+            p += 0.14 * vec3(sin(t * 0.35 + s + p.y), cos(t * 0.3 + s * 1.3 + p.x * 0.5), sin(t * 0.25 + s * 0.7));
+            p.y += 0.12 * sin(t * 0.2 + p.x * 0.6);
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = (1.8 + seed * 2.6) * px * (10.0 / -mv.z);
+            float h = clamp(p.y * 0.32 + 0.5, 0.0, 1.0);
+            vec3 blue = vec3(0.03, 0.36, 1.0), violet = vec3(0.54, 0.16, 1.0), lilac = vec3(0.95, 0.9, 1.0);
+            vC = h < 0.55 ? mix(blue, violet, h / 0.55) : mix(violet, lilac, (h - 0.55) / 0.45);
+            vA = (0.35 + 0.65 * seed) * (0.55 + 0.45 * h);
+          }`,
+        fragmentShader: `
+          varying vec3 vC; varying float vA;
+          void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vC, vA * smoothstep(0.5, 0.1, d)); }`
+      });
+      const pts = new THREE.Points(geo, mat);
+      scene.add(pts);
+      function size() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+        // put the cloud's center on the questions' center
+        const ndcX = center[0] / w * 2 - 1, ndcY = -(center[1] / h * 2 - 1);
+        const v = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera).sub(camera.position).normalize();
+        const dist = 12 / -v.z;
+        pts.position.copy(camera.position).add(v.multiplyScalar(dist));
+        const sc = w < 1100 ? Math.min(1, w / 640) * 0.75 : Math.min(1, (w - L) / 760) * 0.85;
+        pts.scale.setScalar(sc);
+      }
+      size();
+      resizeGL = size;
+      let mx = 0, my = 0;
+      addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+      const t0 = performance.now();
+      (function tick(now) {
+        requestAnimationFrame(tick);
+        if (!onScreen || document.hidden) return;
+        mat.uniforms.t.value = reduced ? 0 : (now - t0) / 1000;
+        pts.rotation.y += ((reduced ? 0 : mx * 0.35) - pts.rotation.y) * 0.04;
+        pts.rotation.x += ((reduced ? 0 : my * 0.15) - pts.rotation.x) * 0.04;
+        renderer.render(scene, camera);
+      })(t0);
+    } catch (e) { canvas.style.display = 'none'; }
+  }
+  let resizeGL = null;
+
+  /* ---- questions in flight ---- */
+  function pick() {
+    for (let k = 0; k < questions.length; k++) {
+      const i = (next + k) % questions.length;
+      if (!onStage.has(i)) { next = i + 1; return i; }
+    }
+    return 0;
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function bubble(slot, i) {
+    const el = document.createElement('p');
+    el.className = 'hq-q' + (slot.flip ? ' is-flip' : '');
+    el.textContent = questions[i];
+    if (bubbleMax) el.style.maxWidth = bubbleMax + 'px';
+    layer.appendChild(el);
+    const bw = el.offsetWidth, bh = el.offsetHeight;
+    const jx = pixel && bubbleMax ? Math.round((Math.random() - 0.5) * Math.max(0, bubbleMax - bw + 40)) : 0;
+    const x = Math.max(slot.x - 10, Math.min(slot.x + jx, W - bw - 16));
+    let y, low = 0;
+    if (pixel) {
+      let top = Infinity;   // the cloud's highest point under this bubble
+      for (let c = Math.floor(x / topScale); c <= Math.ceil((x + bw) / topScale); c++) if (tops && c >= 0 && c < tops.length) top = Math.min(top, tops[c]);
+      if (!isFinite(top)) top = T;
+      y = top - slot.lift - Math.round(Math.random() * 26) - bh - 22;            // 22: room for the tail
+      low = top + 26;                           // fully hidden behind the cloud
+    } else y = slot.y - bh;
+    return { el, x, y, low, bw, bh };
+  }
+  const play = (el, frames, ms) => el.animate(frames, { duration: ms, fill: 'forwards' }).finished.catch(() => {});
+  const until = async (test, g) => { while (!test() && g === gen) await wait(100); };
+  const lanes = {};
+
+  async function run(slot, g, delay) {
+    await wait(delay);
+    const lane = lanes[slot.col] || (lanes[slot.col] = { low: false, transit: false });
+    while (g === gen) {
+      if (!onScreen || document.hidden) { await wait(600); continue; }
+      const i = pick();
+      onStage.add(i);
+      if (pixel) {
+        // a high bubble crosses its lane's low slot on the way up and down, so
+        // it only travels while that slot is empty; a low one waits for it
+        if (slot.high) { await until(() => !lane.low, g); lane.transit = true; }
+        else { await until(() => !lane.transit, g); lane.low = true; }
+        const b = bubble(slot, i), at = `translate(${b.x}px, ${b.y}px)`, down = `translate(${b.x}px, ${b.low}px)`;
+        b.el.style.transform = down;
+        await play(b.el, [{ transform: down, easing: 'steps(7, end)' }, { transform: `translate(${b.x}px, ${b.y - 9}px)`, offset: 0.82, easing: 'steps(2, end)' }, { transform: at }], 620);
+        if (slot.high) lane.transit = false;
+        await wait(3800);
+        if (slot.high) { await until(() => !lane.low, g); lane.transit = true; }
+        await play(b.el, [{ transform: at, easing: 'steps(6, end)' }, { transform: down }], 700);
+        b.el.remove();
+        if (slot.high) lane.transit = false; else lane.low = false;
+      } else {
+        const b = bubble(slot, i), s = slot.depth || 1;
+        const c = `translate(${center[0] - b.bw / 2}px, ${center[1] - b.bh / 2}px) scale(0.4)`, at = `translate(${b.x}px, ${b.y}px) scale(${s})`;
+        const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        b.el.style.transformOrigin = '0 0';
+        await play(b.el, [{ transform: c, opacity: 0, filter: 'blur(12px)', easing: ease }, { transform: at, opacity: 0.55 + s * 0.45, filter: 'blur(0px)' }], 1500);
+        await wait(3600);
+        await play(b.el, [{ transform: at, opacity: 0.55 + s * 0.45, filter: 'blur(0px)', easing: 'cubic-bezier(0.55, 0, 0.8, 0.2)' }, { transform: c, opacity: 0, filter: 'blur(12px)' }], 1300);
+        b.el.remove();
+      }
+      onStage.delete(i);
+      await wait(500 + Math.random() * 1500);
     }
   }
 
-  box.addEventListener('click', () => {
-    stopAuto();
-    if (phase === 'q' || phase === 'a') { if (finishNow) finishNow(); }
-    else if (phase === 'done') go((idx + 1) % items.length);
-  });
-  prev.addEventListener('click', (e) => { e.stopPropagation(); stopAuto(); go((idx - 1 + items.length) % items.length); });
-  next.addEventListener('click', (e) => { e.stopPropagation(); stopAuto(); go((idx + 1) % items.length); });
-  cNext.addEventListener('click', () => { stopAuto(); go((idx + 1) % items.length); });
-  if (reduced) auto = false;
+  function start() {
+    gen++;
+    layer.replaceChildren();
+    onStage.clear();
+    layout();
+    for (const k in lanes) delete lanes[k];
+    if (reduced) {
+      slots.forEach((s, k) => { const b = bubble(s, k); b.el.style.transform = `translate(${b.x}px, ${b.y}px)` + (pixel ? '' : ` scale(${s.depth || 1})`); if (!pixel) b.el.style.opacity = 0.55 + (s.depth || 1) * 0.45; b.el.style.transformOrigin = '0 0'; });
+      return;
+    }
+    slots.forEach((s, k) => run(s, gen, (s.high ? 80 + k * 120 : 900 + k * 350) + Math.random() * 150));
+  }
 
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
-  /* start after the hero's entrance has settled */
-  setTimeout(() => go(0), reduced ? 0 : 900);
+  /* the big logo is on screen: the header's small one steps aside */
+  new IntersectionObserver(([e]) => { document.documentElement.classList.toggle('hq-logo-in', e.isIntersecting); }, { rootMargin: '-72px 0px 0px 0px' }).observe(logo);
+  let rt = 0, lastW = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === lastW && Math.abs(root.offsetHeight - H) < 120) return;   // ignore phone toolbar resizes
+    lastW = innerWidth;
+    clearTimeout(rt); rt = setTimeout(start, 200);
+  });
+  const boot = () => { start(); if (!pixel) particles(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
 })();
 
 /* ---------- GSAP ---------- */
@@ -643,7 +769,7 @@ if (window.gsap) {
        and the gate is released only once the inline opacity:0 is in place. */
     function playHeroIntro() {
       /* One entrance: a short fade and rise, top to bottom */
-      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta, .hq-title, .hq-sub, .hq-cta, .dlg-box, .dlg-menu, .ro-para, .ro-card',
+      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta, .hq-logo-img, .hq-tagline, .hq-sub, .hq-statement, .hq-cta',
         { opacity: 0, y: 12 },
         { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
       gsap.fromTo('.site-header',
