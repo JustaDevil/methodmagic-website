@@ -41,7 +41,7 @@
 
 <title>METHOD//MAGIC - Numbers options</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Preview of the METHOD//MAGIC game marketing studio site with three alternative designs for its Numbers section: rolling digits, pixel stars that gather into each figure, and a scrolling ledger. A switcher at the bottom left flips between them and the current version.">
+<meta name="claude:search" content="Preview of the METHOD//MAGIC game marketing studio site with a reworked Numbers section in which the stars of the pixel-art night sky count out each figure. A switcher at the bottom right flips between it and the current version.">
 <meta name="description" content="Embedded game marketing & publishing solutions for studios of every size, from indie to AAA. Steam, paid UA, creators - under one knowledge framework.">
 <link rel="canonical" href="https://methodmagic.is/">
 <meta name="msvalidate.01" content="637E00CE07CF2AF1A1D56D68F753CAA5">
@@ -75,7 +75,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=55">
 <link rel="stylesheet" href="nums-options.css">
-<script>(function(){var h=location.hash.slice(1);document.documentElement.dataset.nums=["now","roll","pixels","ledger"].indexOf(h)>=0?h:"roll";})();</script>
+<script>(function(){var h=location.hash.slice(1);document.documentElement.dataset.nums=["now","stars"].indexOf(h)>=0?h:"stars";})();</script>
 </head>
 <body>
 
@@ -197,81 +197,47 @@
     </div>
   </section>
 
-  <!-- OPTION A — Roll: one figure at a time, the digits roll into the next -->
-  <section class="nx nx-roll" data-opt="roll" aria-labelledby="rollTitle">
-    <div class="roll-track" id="rollTrack">
-      <div class="roll-pin">
-        <h2 class="nums-kicker" id="rollTitle"><span class="sl">//</span> The numbers</h2>
-        <ul class="sr-only">
-          <li>5M+ wishlists across dozens of games</li>
-          <li>15+ games with 10K+ reviews</li>
-          <li>2% to 22% visit-to-wishlist, a real Steam store-page optimization</li>
-          <li>#1 Steam Top Seller, Pathfinder: Wrath of the Righteous</li>
-          <li>$1–1.5 cost per wishlist, paid UA</li>
-          <li>6 games in Steam's Top 100 Most Wishlisted</li>
-        </ul>
-        <div class="roll-stage" aria-hidden="true">
-          <div class="roll-fig" id="rollFig"></div>
-          <div class="roll-caps" id="rollCaps"></div>
-        </div>
-        <div class="roll-art" aria-hidden="true">
-          <div class="roll-art-item" data-for="0"><div class="roll-collage"></div></div>
-          <div class="roll-art-item" data-for="3"><img src="assets/nums-keyart.jpg" alt="" loading="lazy"></div>
-          <div class="roll-art-item roll-art-logo" data-for="5"><img src="assets/steam-logo.png" alt="" loading="lazy"></div>
-        </div>
-        <div class="roll-progress" aria-hidden="true" id="rollProgress"></div>
+  <!-- OPTION: Star count. The sky counts each figure, one star per unit -->
+  <section class="nx nx-stars" data-opt="stars" aria-labelledby="starsTitle">
+    <div class="st-track" id="stTrack">
+      <div class="st-pin">
+        <h2 class="nums-kicker" id="starsTitle"><span class="sl">//</span> The numbers</h2>
+        <div class="st-field" id="stField" aria-hidden="true"></div>
+        <p class="st-step" id="stStep" aria-hidden="true"></p>
+        <ol class="st-list" id="stList">
+          <li class="st-item" data-lit="100">
+            <p class="st-fig">5M+</p>
+            <p class="st-cap">wishlists across dozens of games</p>
+            <p class="st-key"><i></i>Each star is 50,000 wishlists</p>
+          </li>
+          <li class="st-item" data-lit="15" data-cluster="1">
+            <p class="st-fig">15+</p>
+            <p class="st-cap">games with 10K+ reviews</p>
+            <p class="st-key"><i></i>Each star is a game past 10K reviews</p>
+          </li>
+          <li class="st-item" data-lit="2" data-lit-to="22" data-line="1">
+            <p class="st-fig" aria-label="2% to 22%"><span class="st-from" aria-hidden="true">2% →</span><span aria-hidden="true">22%</span></p>
+            <p class="st-cap">visit-to-wishlist, a real Steam store&#8209;page optimization</p>
+            <p class="st-key"><i></i>Out of 100 visitors, each lit star wishlisted</p>
+          </li>
+          <li class="st-item" data-lit="67" data-half="33">
+            <p class="st-fig">$1–1.5</p>
+            <p class="st-cap">cost per wishlist, paid UA</p>
+            <p class="st-key"><i></i>Each star is a wishlist from $100 of ads: 67 for sure, up to 100</p>
+          </li>
+          <li class="st-item" data-lit="6" data-cluster="1">
+            <p class="st-fig">6</p>
+            <p class="st-cap">games in Steam's Top 100 Most Wishlisted</p>
+            <p class="st-key"><i></i>Each star is a place in that Top 100</p>
+          </li>
+          <li class="st-item" data-lit="1" data-one="1">
+            <p class="st-fig">#1</p>
+            <p class="st-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
+            <p class="st-key"><i></i>One star, the top of Steam's Top Sellers</p>
+          </li>
+        </ol>
       </div>
     </div>
-  </section>
-
-  <!-- OPTION B — Pixels: the sky's stars gather into each figure -->
-  <section class="nx nx-pix" data-opt="pixels" aria-labelledby="pixTitle">
-    <div class="pix-track" id="pixTrack">
-      <div class="pix-pin">
-        <canvas class="pix-canvas" id="pixCanvas" aria-hidden="true"></canvas>
-        <h2 class="nums-kicker" id="pixTitle"><span class="sl">//</span> The numbers</h2>
-        <ul class="sr-only">
-          <li>5M+ wishlists across dozens of games</li>
-          <li>15+ games with 10K+ reviews</li>
-          <li>2% to 22% visit-to-wishlist, a real Steam store-page optimization</li>
-          <li>#1 Steam Top Seller, Pathfinder: Wrath of the Righteous</li>
-          <li>$1–1.5 cost per wishlist, paid UA</li>
-          <li>6 games in Steam's Top 100 Most Wishlisted</li>
-        </ul>
-        <div class="pix-caps" id="pixCaps" aria-hidden="true"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- OPTION C — Ledger: all six on one page, read like a list -->
-  <section class="nx nx-ledger" data-opt="ledger" aria-labelledby="ledgerTitle">
-    <h2 class="nums-kicker" id="ledgerTitle"><span class="sl">//</span> The numbers</h2>
-    <ol class="ledger">
-      <li class="lg-row">
-        <div class="lg-fig"><span class="lg-art-text" data-split>5M+</span></div>
-        <p class="lg-cap">wishlists across dozens of games</p>
-      </li>
-      <li class="lg-row">
-        <div class="lg-fig" data-split>15+</div>
-        <p class="lg-cap">games with 10K+ reviews</p>
-      </li>
-      <li class="lg-row">
-        <div class="lg-fig lg-fig-rise" aria-label="2% to 22%"><span data-split>2%</span><svg class="lg-arrow" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 20 H110 M92 6 L112 20 L92 34"/></svg><span class="lg-to"><span class="lg-count" data-from="2" data-to="22">22</span><span data-split>%</span></span></div>
-        <p class="lg-cap">visit-to-wishlist, a real Steam store-page optimization</p>
-      </li>
-      <li class="lg-row">
-        <div class="lg-fig lg-with"><span data-split>#1</span><img class="lg-keyart" src="assets/nums-keyart.jpg" alt="Pathfinder: Wrath of the Righteous key art" loading="lazy"></div>
-        <p class="lg-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
-      </li>
-      <li class="lg-row">
-        <div class="lg-fig" data-split>$1–1.5</div>
-        <p class="lg-cap">cost per wishlist, paid UA</p>
-      </li>
-      <li class="lg-row">
-        <div class="lg-fig lg-with"><span data-split>6</span><img class="lg-steam" src="assets/steam-logo.png" alt="Steam" loading="lazy"></div>
-        <p class="lg-cap">games in Steam's Top 100 Most Wishlisted</p>
-      </li>
-    </ol>
   </section>
 
   <!-- WHAT WE DO — schematic scroll section -->

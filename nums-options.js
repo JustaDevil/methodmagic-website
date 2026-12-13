@@ -10,9 +10,9 @@
     { t: '6', cap: "games in Steam's Top 100 Most Wishlisted" },
   ];
   const N = STATS.length;
-  const OPTS = ['now', 'roll', 'pixels', 'ledger'];
-  const LABEL = { now: 'Now', roll: 'A Roll', pixels: 'B Pixels', ledger: 'C Ledger' };
-  const SECTION = { now: '.nums', roll: '.nx-roll', pixels: '.nx-pix', ledger: '.nx-ledger' };
+  const OPTS = ['now', 'stars'];
+  const LABEL = { now: 'Now', stars: 'Star count' };
+  const SECTION = { now: '.nums', stars: '.nx-stars' };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const root = document.documentElement;
   const started = {};
@@ -66,482 +66,190 @@
     if (b) show(b.dataset.opt, true);
   });
 
+
+  const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const ioe = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
   /* ======================================================================
-     A — Roll
+     Star count
      ====================================================================== */
-  function initRoll() {
-    const track = document.getElementById('rollTrack');
-    const fig = document.getElementById('rollFig');
-    const capsEl = document.getElementById('rollCaps');
-    const prog = document.getElementById('rollProgress');
-    const arts = [...track.querySelectorAll('.roll-art-item')];
-    const collage = track.querySelector('.roll-collage');
-    if (collage) collage.classList.add('is-loaded');
+  function initStars() {
+    const track = document.getElementById('stTrack');
+    const pin = track.querySelector('.st-pin');
+    const field = document.getElementById('stField');
+    const items = [...track.querySelectorAll('.st-item')];
+    const kicker = track.querySelector('.nums-kicker');
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'st-lines');
+    const path = document.createElementNS(NS, 'path');
+    svg.appendChild(path);
+    field.appendChild(svg);
 
-    prog.innerHTML = STATS.map(() => '<i></i>').join('');
-    const segs = [...prog.children];
-    const caps = STATS.map((s) => {
-      const p = document.createElement('p');
-      p.className = 'roll-cap';
-      p.innerHTML = s.cap.split(' ').map((w) => '<span class="w">' + w + '</span>').join(' ');
-      capsEl.appendChild(p);
-      return [...p.children];
-    });
-
-    const H = 1.12; // em per drum cell
-    const meter = document.createElement('span');
-    meter.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
-    fig.appendChild(meter);
-    const wCache = {};
-    const widthOf = (ch) => {
-      if (!ch) return 0;
-      const k = ch + '|' + getComputedStyle(fig).fontSize;
-      if (!(k in wCache)) { meter.textContent = ch; wCache[k] = meter.getBoundingClientRect().width; }
-      return wCache[k];
-    };
-    const cell = (ch) => '<b' + (ch === '→' ? ' style="color:var(--ink-3)"' : '') + '>' + (ch === ' ' || !ch ? '&nbsp;' : ch) + '</b>';
-    const DIG = '0123456789';
-    const filler = () => DIG[Math.floor(Math.random() * 10)];
-
-    let cols = [];
-    let cur = -1;
-    let running = [];
-
-    function makeCol() {
-      const el = document.createElement('span');
-      el.className = 'roll-col';
-      el.style.width = '0px';
-      const strip = document.createElement('span');
-      strip.className = 'roll-strip';
-      el.appendChild(strip);
-      fig.insertBefore(el, meter);
-      return { el, strip, ch: '' };
+    const stars = [];
+    for (let i = 0; i <= 100; i++) {
+      const el = document.createElement('i');
+      el.className = i === 100 ? 'st-star st-pole' : 'st-star';
+      (i === 100 ? pin : field).appendChild(el); // first place sits above the words' backing
+      stars.push(el);
     }
+    let pos = [];
 
-    function settle() {
-      running.forEach((a) => a.finish());
-      running = [];
-    }
-
-    function setFig(i, dir) {
-      settle();
-      const target = [...STATS[i].t];
-      while (cols.length < target.length) cols.push(makeCol());
-      const instant = reduced || cur < 0;
-      cols.forEach((c, j) => {
-        const to = target[j] || '';
-        const from = c.ch;
-        const w0 = widthOf(from), w1 = widthOf(to);
-        c.ch = to;
-        if (instant) {
-          c.strip.innerHTML = cell(to);
-          c.strip.style.transform = '';
-          c.el.style.width = w1 + 'px';
-          return;
-        }
-        const k = 3 + j * 2;
-        const seq = [from];
-        for (let n = 0; n < k; n++) seq.push(filler());
-        seq.push(to);
-        if (dir < 0) seq.reverse();
-        c.strip.innerHTML = seq.map(cell).join('');
-        const end = -(seq.length - 1) * H;
-        const dur = 640 + j * 70;
-        const delay = j * 35;
-        const ease = 'cubic-bezier(0.2, 1.08, 0.32, 1)';
-        const a = c.strip.animate(
-          [{ transform: 'translateY(' + (dir > 0 ? 0 : end) + 'em)' }, { transform: 'translateY(' + (dir > 0 ? end : 0) + 'em)' }],
-          { duration: dur, delay, easing: ease, fill: 'forwards' }
-        );
-        const b = c.el.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: dur * 0.8, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-        running.push(a, b);
-        a.onfinish = () => {
-          a.cancel();
-          c.strip.innerHTML = cell(c.ch);
-          c.strip.style.transform = '';
-        };
-        b.onfinish = () => { b.cancel(); c.el.style.width = w1 + 'px'; };
+    // Spread 100 stars over the open sky: below the heading, above the hills,
+    // never behind the words. Seeded, so it is the same sky on every visit.
+    function layout() {
+      const W = pin.clientWidth, H = pin.clientHeight;
+      if (!W || !H) return;
+      const S = innerWidth < 700 ? 3 : 4;
+      const pr = pin.getBoundingClientRect();
+      const box = (el) => { const r = el.getBoundingClientRect(); return [r.left - pr.left, r.top - pr.top, r.right - pr.left, r.bottom - pr.top]; };
+      const vis = items.map((it) => { const v = it.style.visibility; it.style.visibility = 'hidden'; return v; });
+      const words = items.map((it) => box(it));
+      const kb = box(kicker);
+      const top = kb[3] + 28, bottom = H * (W > 900 ? 0.7 : 0.74), left = 20, right = W - 20;
+      const pad = 28;
+      const block = (x, y) => y > Math.min(...words.map((w) => w[1])) - pad && x < Math.max(...words.map((w) => w[2])) + pad;
+      const rnd = ((s) => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)(1127);
+      const area = (right - left) * (bottom - top);
+      let dmin = Math.sqrt(area / 100) * 0.62;
+      pos = [];
+      let tries = 0;
+      while (pos.length < 100 && tries < 20000) {
+        tries++;
+        if (tries % 4000 === 0) dmin *= 0.85;
+        const x = left + rnd() * (right - left), y = top + rnd() * (bottom - top);
+        if (block(x, y)) continue;
+        if (pos.some((q) => (q[0] - x) ** 2 + (q[1] - y) ** 2 < dmin * dmin)) continue;
+        pos.push([Math.round(x / S) * S, Math.round(y / S) * S]);
+      }
+      // Clusters: a group of stars right beside its figure, so the count reads at a glance
+      clusterRank = {};
+      items.forEach((it, k) => {
+        if (!it.dataset.cluster) return;
+        const fb = box(it.querySelector('.st-fig'));
+        const c = W > 900
+          ? [Math.min(W - 120, fb[2] + W * 0.14), fb[1] + (fb[3] - fb[1]) * 0.2]
+          : [W * 0.62, top + (bottom - top) * 0.55];
+        const byD = pos.slice(0, 100).map((q, i) => i).sort((a, b) => ((pos[a][0] - c[0]) ** 2 + (pos[a][1] - c[1]) ** 2) - ((pos[b][0] - c[0]) ** 2 + (pos[b][1] - c[1]) ** 2));
+        const rk = new Array(100);
+        byD.forEach((s, r) => { rk[s] = r; });
+        clusterRank[k] = rk;
       });
-    }
-
-    function setCap(i) {
-      caps.forEach((ws, n) => {
-        if (n === i) {
-          ws.forEach((w, k) => {
-            w.getAnimations().forEach((a) => a.cancel());
-            if (reduced) { w.style.opacity = 1; w.style.transform = 'none'; return; }
-            w.animate([{ opacity: 0, transform: 'translateY(0.5em)' }, { opacity: 1, transform: 'translateY(0)' }],
-              { duration: 640, delay: 160 + k * 38, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-          });
-        } else if (n === cur) {
-          ws.forEach((w) => {
-            w.getAnimations().forEach((a) => a.cancel());
-            if (reduced) { w.style.opacity = 0; return; }
-            w.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-0.35em)' }],
-              { duration: 220, easing: 'ease-in', fill: 'forwards' });
-          });
-        } else {
-          ws.forEach((w) => { w.getAnimations().forEach((a) => a.cancel()); });
+      // First place: its own star, beside the #1
+      const one = items.findIndex((it) => it.dataset.one);
+      if (one >= 0) {
+        const fb = box(items[one].querySelector('.st-fig'));
+        pos[100] = [Math.round(Math.min(W - 36, fb[2] + Math.max(40, (fb[3] - fb[1]) * 0.4))), Math.round((fb[1] + fb[3]) / 2)];
+      }
+      // 2% to 22%: the 22 stars nearest a line that climbs from the words to the top right,
+      // lit from the bottom up, so the constellation is the climb
+      const textRight = Math.max(...words.map((w) => w[2]));
+      const ax = textRight > W * 0.7 ? 40 : Math.min(W * 0.5, textRight + 40), ay = bottom - 10; // phone: the words sit under the sky, so climb across all of it
+      const bx = W - 40, by = top + 10;
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      const dist = (q) => { const u = clamp(((q[0] - ax) * dx + (q[1] - ay) * dy) / len2, 0, 1); return (q[0] - ax - u * dx) ** 2 + (q[1] - ay - u * dy) ** 2; };
+      const near = pos.slice(0, 100).map((q, i) => i).sort((a, b) => dist(pos[a]) - dist(pos[b])).slice(0, 22).sort((a, b) => pos[a][0] - pos[b][0]);
+      lineRank = new Array(100);
+      near.forEach((s, r) => { lineRank[s] = r; });
+      let r = 22;
+      ord.forEach((s) => { if (lineRank[s] === undefined) lineRank[s] = r++; });
+      stars.forEach((el, i) => {
+        const q = pos[i] || [-80, -80];
+        el.style.left = q[0] + 'px';
+        el.style.top = q[1] + 'px';
+        el.style.setProperty('--d', (rnd() * -3.4).toFixed(2) + 's');
+        if (i < 100) {
+          const sz = [S, S * 1.5, S * 2][Math.floor(rnd() * 3)];
+          el.style.setProperty('--s', sz + 'px');
+          el.style.setProperty('--grow', (10 / sz - 1).toFixed(2));
         }
       });
+      items.forEach((it, i) => { it.style.visibility = vis[i]; });
+      lastKey = '';
     }
 
-    function setArt(i, dir) {
-      arts.forEach((el) => {
-        const mine = +el.dataset.for === i;
-        const was = +el.dataset.for === cur;
-        el.getAnimations().forEach((a) => a.finish());
-        if (mine) {
-          el.style.visibility = 'visible';
-          if (reduced) { el.style.clipPath = 'inset(0 0 0 0 round 12px)'; return; }
-          el.animate([
-            { clipPath: dir > 0 ? 'inset(100% 0 0 0 round 12px)' : 'inset(0 0 100% 0 round 12px)', transform: 'scale(1.06)' },
-            { clipPath: 'inset(0 0 0 0 round 12px)', transform: 'scale(1)' },
-          ], { duration: 1000, delay: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-        } else if (was) {
-          if (reduced) { el.style.visibility = 'hidden'; return; }
-          const a = el.animate([
-            { clipPath: 'inset(0 0 0 0 round 12px)' },
-            { clipPath: dir > 0 ? 'inset(0 0 100% 0 round 12px)' : 'inset(100% 0 0 0 round 12px)' },
-          ], { duration: 560, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' });
-          a.onfinish = () => { el.style.visibility = 'hidden'; a.cancel(); el.style.clipPath = 'inset(100% 0 0 0 round 12px)'; };
-        }
-      });
+    // The order stars light in: scattered, like a sky at dusk
+    const rnd2 = ((s) => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)(2026);
+    const ord = Array.from({ length: 100 }, (_, i) => i);
+    for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(rnd2() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+    const rank = new Array(101).fill(0);
+    ord.forEach((s, r) => { rank[s] = r; });
+    let lineRank = rank;
+    let clusterRank = {};
+
+    const spec = items.map((it) => ({ lit: +it.dataset.lit, to: +(it.dataset.litTo || it.dataset.lit), half: +(it.dataset.half || 0), one: !!it.dataset.one, line: !!it.dataset.line }));
+    const rankIn = (k, s) => (k >= 0 && spec[k].line ? lineRank[s] : k >= 0 && clusterRank[k] ? clusterRank[k][s] : rank[s]);
+    const step = document.getElementById('stStep');
+    function level(k, s, h) {
+      if (k < 0) return 0;
+      const sp = spec[k];
+      if (s === 100) return sp.one ? 1 : 0;
+      if (sp.one) return 0;
+      const n = Math.round(sp.lit + (sp.to - sp.lit) * h);
+      const r = rankIn(k, s);
+      if (r < n) return 1;
+      if (r < n + sp.half) return 0.42;
+      return 0;
     }
 
-    function go(i) {
-      if (i === cur) return;
-      const dir = i > cur ? 1 : -1;
-      setFig(i, dir);
-      setCap(i);
-      setArt(i, dir);
-      cur = i;
+    // The climb is joined up, left to right, as the stars along it light
+    let lastKey = '';
+    function constellation(lit) {
+      const key = lit.join(',');
+      if (key === lastKey) return;
+      lastKey = key;
+      if (lit.length < 2 || !pos.length) { path.setAttribute('d', ''); return; }
+      const walk = lit.slice().sort((a, b) => pos[a][0] - pos[b][0]);
+      path.setAttribute('d', walk.map((s, i) => (i ? 'L' : 'M') + pos[s][0] + ' ' + pos[s][1]).join(' '));
     }
 
-    addEventListener('resize', () => {
-      cols.forEach((c) => { c.el.style.width = widthOf(c.ch) + 'px'; });
-    });
+    const L = new Float32Array(101).fill(-1);
+    addEventListener('resize', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    layout();
 
     listen(() => {
-      if (root.dataset.nums !== 'roll') return;
+      if (root.dataset.nums !== 'stars') return;
+      if (!pos.length) layout();
       const p = trackProgress(track);
-      const f = p * N;
-      go(clamp(Math.floor(f), 0, N - 1));
-      segs.forEach((s, j) => s.style.setProperty('--f', clamp(f - j, 0, 1).toFixed(3)));
-    });
-    if (document.fonts) document.fonts.ready.then(() => { for (const k in wCache) delete wCache[k]; cols.forEach((c) => { c.el.style.width = widthOf(c.ch) + 'px'; }); });
-  }
-
-  /* ======================================================================
-     B — Pixels
-     ====================================================================== */
-  function initPixels() {
-    const track = document.getElementById('pixTrack');
-    const pin = track.querySelector('.pix-pin');
-    const canvas = document.getElementById('pixCanvas');
-    const ctx = canvas.getContext('2d');
-    const capsEl = document.getElementById('pixCaps');
-    const caps = STATS.map((s) => {
-      const p = document.createElement('p');
-      p.className = 'pix-cap';
-      p.textContent = s.cap;
-      capsEl.appendChild(p);
-      return p;
-    });
-
-    const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
-    const INK = [238, 239, 245], DIM = [122, 129, 148], BLUE = [111, 160, 255];
-    const snap = (c) => c.map((v) => clamp(Math.round(v / 8) * 8, 0, 248));
-
-    // Each figure is a row of parts: text (optionally filled with art) or an image.
-    let IM = {};
-    const PARTS = () => [
-      [{ text: '5M+', fill: IM.collage }],
-      [{ text: '15+' }],
-      [{ text: '2%' }, { text: ' → ', color: DIM }, { text: '22%', color: BLUE }],
-      [{ text: '#1' }, { gap: 0.22 }, { img: IM.keyart, h: 0.82, fine: true }],
-      [{ text: '$1–1.5' }],
-      [{ text: '6' }, { gap: 0.2 }, { img: IM.steam, h: 0.56, fine: true, alpha: true }],
-    ];
-
-    let W = 0, Hh = 0, S = 4, dpr = 1;
-    let P = 0, px, py, states = [], capTops = [], stars, lift, twk;
-
-    function rasterize() {
-      W = pin.clientWidth; Hh = pin.clientHeight;
-      if (!W || !Hh) return false;
-      S = innerWidth < 700 ? 3 : 4;
-      dpr = Math.min(2, devicePixelRatio || 1);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(Hh * dpr);
-      const pad = clamp(W * 0.06, 20, 64);
-      const x0 = Math.round(pad / S) * S;
-      const y0 = W > 900 ? clamp(Hh * 0.26, 184, 256) : 164;
-      const maxW = W - 2 * pad;
-      const Fmax = W > 900 ? clamp(W * 0.17, 84, 250) : clamp(W * 0.26, 72, 150);
-      const font = (F) => '500 ' + F + 'px "Bricolage Grotesque", "Hanken Grotesk", sans-serif';
-      const off = document.createElement('canvas');
-      off.width = W; off.height = Hh;
-      const o = off.getContext('2d', { willReadFrequently: true });
-
-      const parts = PARTS();
-      states = [];
-      capTops = [];
-      parts.forEach((row) => {
-        // measure at 100px, then scale to fit
-        o.font = font(100);
-        let wsum = 0;
-        row.forEach((pt) => {
-          if (pt.text) pt.w = o.measureText(pt.text).width;
-          else if (pt.gap) pt.w = pt.gap * 100;
-          else if (pt.img) pt.w = pt.h * 100 * (pt.img ? pt.img.width / pt.img.height : 2);
-          wsum += pt.w;
-        });
-        const F = Math.min(Fmax, (maxW / wsum) * 100);
-        o.font = font(F);
-        const m = o.measureText('0');
-        const asc = m.actualBoundingBoxAscent, top = y0, base = Math.round(top + asc);
-        const desc = Math.max(0, ...row.filter((pt) => pt.text).map((pt) => o.measureText(pt.text).actualBoundingBoxDescent));
-        const pts = [];
-        let x = x0;
-        row.forEach((pt) => {
-          const w = (pt.w / 100) * F;
-          const c = pt.fine || F < 120 ? S : S * 2;
-          let rx = x, ry, rw = w, rh;
-          o.clearRect(0, 0, W, Hh);
-          o.globalCompositeOperation = 'source-over';
-          if (pt.text) {
-            o.font = font(F);
-            o.textBaseline = 'alphabetic';
-            o.fillStyle = '#fff';
-            o.fillText(pt.text, x, base);
-            ry = top - F * 0.1; rh = F * 1.25;
-            if (pt.fill) {
-              o.globalCompositeOperation = 'source-in';
-              const ar = pt.fill.width / pt.fill.height;
-              const fh = rh * 1.1, fw = Math.max(rw, fh * ar);
-              o.drawImage(pt.fill, rx, ry, fw, fw / ar);
-              o.globalCompositeOperation = 'source-over';
-            }
-          } else if (pt.img) {
-            rh = F * pt.h;
-            ry = base - asc / 2 - rh / 2;
-            o.drawImage(pt.img, rx, ry, rw, rh);
-          }
-          if (!pt.gap) {
-            const d = o.getImageData(0, 0, W, Hh).data;
-            const gx0 = Math.floor(rx / c) * c, gy0 = Math.floor(ry / c) * c;
-            for (let gy = gy0; gy < ry + rh; gy += c) {
-              for (let gx = gx0; gx < rx + rw; gx += c) {
-                const sx = Math.round(gx + c / 2), sy = Math.round(gy + c / 2);
-                if (sx < 0 || sy < 0 || sx >= W || sy >= Hh) continue;
-                const k = (sy * W + sx) * 4;
-                const a = d[k + 3];
-                if (a < (pt.img && pt.alpha ? 150 : 120)) continue;
-                let col;
-                if (pt.fill || pt.img) {
-                  col = [d[k], d[k + 1], d[k + 2]];
-                  if (pt.fill) col = col.map((v) => v * 0.8 + 255 * 0.2); // lift dark art off the night sky
-                } else col = pt.color || INK;
-                pts.push([gx, gy, c, snap(col)]);
-              }
-            }
-          }
-          x += w;
-        });
-        pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-        states.push(pts);
-        capTops.push(top + asc + desc + Math.max(24, F * 0.18));
-      });
-
-      P = Math.max(...states.map((s) => s.length));
-      const rnd = ((s) => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)(2026);
-      stars = Array.from({ length: P }, () => [Math.floor(rnd() * W / S) * S, Math.floor(rnd() * Hh * 0.62 / S) * S, 0.18 + rnd() * 0.5]);
-      lift = Array.from({ length: P }, () => (rnd() - 0.35) * Hh * 0.3);
-      twk = Array.from({ length: P }, () => rnd() * Math.PI * 2);
-
-      caps.forEach((c, i) => {
-        c.style.left = x0 + 'px';
-        c.style.top = capTops[i] + 'px';
-      });
-      return true;
-    }
-
-    // state 0 = scattered stars, 1..N = figures
-    function at(s, i) {
-      if (s === 0) { const st = stars[i]; return [st[0], st[1], S, INK, i % 23 === 0 ? st[2] : 0]; }
-      // spare pixels hide under a pixel of the figure, so they can fly out of it later
-      const L = states[s - 1];
-      const t = L[i < L.length ? i : (i * 7919) % L.length];
-      return [t[0], t[1], t[2], t[3], 1];
-    }
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-
-    let F = 0, time = 0;
-    function draw() {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, Hh);
-      const k = Math.min(Math.floor(F), N - 1);
-      const fr = F - k;
-      const t = reduced ? (fr > 0.5 ? 1 : 0) : sm(0.18, 0.82, fr);
-      for (let i = 0; i < P; i++) {
-        const A = at(k, i), B = at(k + 1, i);
-        let e;
-        if (t <= 0) e = 0; else if (t >= 1) e = 1;
-        else {
-          const rank = (B[4] === 1 ? B[0] : A[0]) / W; // sweep left to right
-          e = ease(clamp(t * 1.6 - rank * 0.6, 0, 1));
-        }
-        let x = A[0] + (B[0] - A[0]) * e;
-        let y = A[1] + (B[1] - A[1]) * e - Math.sin(Math.PI * e) * lift[i];
-        const size = Math.round((A[2] + (B[2] - A[2]) * e) / S) * S || S;
-        let al = A[4] + (B[4] - A[4]) * e;
-        if (al < 1) al *= 0.75 + 0.25 * Math.sin(time * 0.0016 + twk[i]);
-        if (al <= 0.02) continue;
-        x = Math.round(x / S) * S; y = Math.round(y / S) * S;
-        const c = A[3], d = B[3];
-        ctx.globalAlpha = al;
-        ctx.fillStyle = 'rgb(' + Math.round(c[0] + (d[0] - c[0]) * e) + ',' + Math.round(c[1] + (d[1] - c[1]) * e) + ',' + Math.round(c[2] + (d[2] - c[2]) * e) + ')';
-        ctx.fillRect(x, y, size, size);
+      const f = clamp(0.14 + p * (N - 0.7), 0, N - 0.0001);
+      const k = Math.floor(f), fr = f - k;
+      const t = reduced ? 1 : sm(0, 0.22, fr);
+      const h = reduced ? 1 : sm(0.2, 0.72, fr);
+      const lit = [];
+      for (let s = 0; s <= 100; s++) {
+        const a = level(k - 1, s, 1), b = level(k, s, h);
+        const ti = clamp(t * 1.6 - (rankIn(k, s) / 100) * 0.6, 0, 1);
+        const l = a + (b - a) * ioe(ti);
+        const el = stars[s];
+        if (spec[k].line && s < 100 && l > 0.5 && lineRank[s] < 22) lit.push(s);
+        if (Math.abs(L[s] - l) < 0.004) continue;
+        L[s] = l;
+        el.style.setProperty('--l', l.toFixed(3));
+        el.classList.toggle('lit', l > 0.5);
+        el.classList.toggle('half', l > 0.02 && l <= 0.5);
       }
-      ctx.globalAlpha = 1;
-      caps.forEach((c, i) => {
-        const s = i + 1;
-        const o = s === k ? 1 - sm(0, 0.22, t) : s === k + 1 ? sm(0.55, 0.85, t) : 0;
-        c.style.opacity = o.toFixed(3);
-        c.style.transform = 'translateY(' + ((1 - o) * 10).toFixed(1) + 'px)';
+      constellation(lit);
+      svg.style.opacity = spec[k].line ? (reduced ? 1 : sm(0.1, 0.25, fr)).toFixed(3) : '0';
+      items.forEach((it, i) => {
+        let o = 0, y = 0;
+        if (reduced) o = i === k ? 1 : 0;
+        else if (i === k) o = k === 0 ? 1 : sm(0.05, 0.11, fr);
+        else if (i === k - 1) o = 1 - sm(0, 0.05, fr);
+        it.style.opacity = o.toFixed(3);
+        it.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+        it.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : '';
       });
-    }
-
-    let ready = false, visible = false, loop = 0;
-    function frame(ts) {
-      time = ts;
-      if (ready) draw();
-      loop = visible && !reduced ? requestAnimationFrame(frame) : 0;
-    }
-    new IntersectionObserver((en) => {
-      visible = en[0].isIntersecting;
-      if (visible && !loop) loop = requestAnimationFrame(frame);
-    }).observe(track);
-
-    Promise.all([load('assets/nums-collage.jpg'), load('assets/nums-keyart.jpg'), load('assets/steam-logo.png'), document.fonts ? document.fonts.ready : 0])
-      .then(([collage, keyart, steam]) => {
-        IM = { collage, keyart, steam };
-        ready = rasterize();
-        listen(update);
-      });
-
-    function update() {
-      if (root.dataset.nums !== 'pixels') return;
-      if (!ready || pin.clientWidth !== W || pin.clientHeight !== Hh) ready = rasterize();
-      // short lead-in (stars), one stretch per figure, the last one holds
-      F = clamp(trackProgress(track) * (N + 0.35), 0, N);
-      if (ready) draw();
-    }
-  }
-
-  /* ======================================================================
-     C — Ledger
-     ====================================================================== */
-  function initLedger() {
-    const sec = document.querySelector('.nx-ledger');
-    const rows = [...sec.querySelectorAll('.lg-row')];
-    const E = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-    sec.querySelectorAll('[data-split]').forEach((el) => {
-      const txt = el.textContent;
-      el.setAttribute('aria-label', txt);
-      el.innerHTML = '<span class="clip" aria-hidden="true">' + [...txt].map((ch) => '<span class="ch">' + ch + '</span>').join('') + '</span>';
-    });
-
-    if (reduced) return;
-    rows.forEach((r) => {
-      r.style.setProperty('--rule', 0);
-      r.querySelectorAll('.ch, .lg-count, .lg-keyart, .lg-steam, .lg-cap').forEach((el) => { el.style.opacity = 0; });
-      const ar = r.querySelector('.lg-arrow');
-      if (ar) ar.style.setProperty('--draw', 220);
-    });
-
-    function play(r) {
-      const rule = r.animate ? null : null;
-      let v = 0; const t0 = performance.now();
-      (function step(now) {
-        v = clamp((now - t0) / 1100, 0, 1);
-        r.style.setProperty('--rule', (1 - Math.pow(1 - v, 3)).toFixed(4));
-        if (v < 1) requestAnimationFrame(step);
-      })(t0);
-      r.querySelectorAll('.ch').forEach((ch, i) => {
-        ch.style.opacity = '';
-        ch.animate([{ transform: 'translateY(108%)' }, { transform: 'translateY(0)' }], { duration: 900, delay: 120 + i * 50, easing: E, fill: 'both' });
-      });
-      const ka = r.querySelector('.lg-keyart');
-      if (ka) {
-        ka.style.opacity = '';
-        ka.animate([{ opacity: 0, transform: 'translateY(30%) rotate(10deg)' }, { opacity: 1, transform: 'translateY(0) rotate(3deg)' }], { duration: 1100, delay: 260, easing: E, fill: 'both' });
-      }
-      const st = r.querySelector('.lg-steam');
-      if (st) {
-        st.style.opacity = '';
-        st.animate([{ opacity: 0, transform: 'translateX(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 300, easing: E, fill: 'both' });
-      }
-      const ar = r.querySelector('.lg-arrow');
-      const cnt = r.querySelector('.lg-count');
-      if (ar && cnt) {
-        const a0 = performance.now() + 320;
-        (function step(now) {
-          const v = clamp((now - a0) / 650, 0, 1);
-          ar.style.setProperty('--draw', (220 * (1 - (1 - Math.pow(1 - v, 3)))).toFixed(1));
-          if (v < 1) requestAnimationFrame(step);
-        })(performance.now());
-        cnt.style.opacity = '';
-        const from = +cnt.dataset.from, to = +cnt.dataset.to, c0 = performance.now() + 620;
-        cnt.textContent = from;
-        cnt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 600, fill: 'both' });
-        (function step(now) {
-          const v = clamp((now - c0) / 1300, 0, 1);
-          cnt.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - v, 4)));
-          if (v < 1) requestAnimationFrame(step);
-        })(performance.now());
-      }
-      const cap = r.querySelector('.lg-cap');
-      cap.style.opacity = '';
-      cap.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 380, easing: E, fill: 'both' });
-    }
-
-    const io = new IntersectionObserver((en) => {
-      en.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        play(e.target);
-      });
-    }, { rootMargin: '0px 0px -18% 0px', threshold: 0.2 });
-    rows.forEach((r) => io.observe(r));
-
-    // 5M+ is cut from one piece of art: each letter shows its own slice of it,
-    // and the art drifts a little as the row passes
-    const artChars = [...sec.querySelectorAll('.lg-art-text .ch')];
-
-    // A soft spotlight: the row nearest the reading line is at full strength
-    listen(() => {
-      if (root.dataset.nums !== 'ledger') return;
-      const mid = innerHeight * 0.48;
-      if (artChars.length) {
-        const b = artChars[0].parentNode.getBoundingClientRect();
-        const drift = reduced ? 0 : clamp((b.top - mid) / innerHeight, -1, 1) * 80;
-        artChars.forEach((ch) => { const x = (drift - 60 - ch.offsetLeft) + 'px 50%'; ch.style.backgroundPosition = '0 0, ' + x; });
-      }
-      rows.forEach((r) => {
-        const b = r.getBoundingClientRect();
-        const d = Math.abs(b.top + b.height / 2 - mid);
-        r.style.setProperty('--lit', clamp(1 - (d - innerHeight * 0.16) / (innerHeight * 0.3), 0, 1).toFixed(3));
-      });
+      const cur = fr < 0.08 && k > 0 ? k : k + 1;
+      const txt = '<b>' + cur + '</b> of ' + N;
+      if (step.innerHTML !== txt) step.innerHTML = txt;
     });
   }
 
-  const INIT = { now() {}, roll: initRoll, pixels: initPixels, ledger: initLedger };
+  const INIT = { now() {}, stars: initStars };
 
   const h = location.hash.slice(1);
-  const first = OPTS.includes(h) ? h : 'roll';
+  const first = OPTS.includes(h) ? h : 'stars';
   show(first, false);
   if (OPTS.includes(h)) setTimeout(() => show(h, true), 600);
 })();

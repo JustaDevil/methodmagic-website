@@ -1,13 +1,9 @@
 /* The Numbers — three options for review (preview page only).
-   Option shown is html[data-nums]: now (v1 reel), roll, pixels, ledger. */
+   Option shown is html[data-nums]: now (v1 reel), stars. */
 
 .nx { display: none; position: relative; }
-html[data-nums="roll"] .nums,
-html[data-nums="pixels"] .nums,
-html[data-nums="ledger"] .nums { display: none; }
-html[data-nums="roll"] .nx-roll,
-html[data-nums="pixels"] .nx-pix,
-html[data-nums="ledger"] .nx-ledger { display: block; }
+html[data-nums="stars"] .nums { display: none; }
+html[data-nums="stars"] .nx-stars { display: block; }
 
 /* ---------- Option switcher (preview only) ---------- */
 .nx-switch {
@@ -48,241 +44,120 @@ html[data-nums="ledger"] .nx-ledger { display: block; }
 }
 
 /* ======================================================================
-   A — Roll
+   Star count: the sky is the chart. 100 stars spread over the real sky of
+   the page; each figure says what one star is worth, lights that many, and
+   small counts join up into a constellation.
    ====================================================================== */
-.roll-track { position: relative; height: calc(6 * 62svh + 100svh); }
-.roll-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-
-.roll-stage {
+.nx-stars { --gold: #e3a552; }
+.st-track { position: relative; height: calc(6 * 80svh + 100svh); }
+.st-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.nx-stars .nums-kicker { position: absolute; top: 104px; left: clamp(20px, 6vw, 64px); margin: 0; z-index: 3; }
+.st-step {
   position: absolute;
-  left: clamp(20px, 6vw, 64px);
+  top: 116px;
   right: clamp(20px, 6vw, 64px);
-  top: clamp(200px, 30vh, 300px);
-  z-index: 2;
-}
-
-.roll-fig {
-  display: flex;
-  align-items: flex-start;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(72px, 14vw, 216px);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-/* One drum per character. The strip inside rolls; the fade at top and bottom
-   makes it read as a drum rather than a box. */
-.roll-col {
-  position: relative;
-  display: block;
-  height: 1.12em;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent 0, #000 0.14em, #000 0.98em, transparent 1.12em);
-  mask-image: linear-gradient(transparent 0, #000 0.14em, #000 0.98em, transparent 1.12em);
-}
-.roll-strip { display: flex; flex-direction: column; align-items: center; will-change: transform; }
-.roll-strip b { display: block; height: 1.12em; line-height: 1.12em; font-weight: inherit; }
-.roll-strip b.acc { color: var(--accent-ink); }
-
-.roll-caps { position: relative; margin-top: clamp(12px, 2vh, 24px); min-height: 3em; }
-.roll-cap {
-  position: absolute;
-  left: 0;
-  top: 0;
   margin: 0;
-  max-width: 26ch;
-  font-size: clamp(20px, 2.1vw, 30px);
-  line-height: 1.3;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  z-index: 3;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
-.roll-cap .w { display: inline-block; opacity: 0; transform: translateY(0.5em); }
+.st-step b { font-weight: 500; color: var(--ink); }
 
-.roll-art {
+.st-field { position: absolute; inset: 0; z-index: 1; }
+.st-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }
+.st-lines path { fill: none; stroke: var(--gold); stroke-width: 1; stroke-opacity: 0.45; stroke-linejoin: round; }
+.st-star {
   position: absolute;
-  right: clamp(20px, 6vw, 64px);
-  top: clamp(200px, 30vh, 300px);
-  width: min(40vw, 560px);
-  aspect-ratio: 16 / 10;
-  z-index: 1;
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  margin: calc(var(--s, 6px) / -2) 0 0 calc(var(--s, 6px) / -2);
+  background: var(--ink);
+  opacity: calc(0.15 + 0.85 * var(--l, 0));
+  transform: scale(calc(1 + var(--grow, 0.5) * var(--l, 0)));
+}
+.st-star.lit { background: var(--gold); box-shadow: 0 0 calc(18px * var(--l, 0)) rgba(227, 165, 82, 0.6); }
+.st-star.half { background: var(--gold); opacity: calc(0.15 + 0.4 * var(--l, 0)); }
+@keyframes stTwinkle { 50% { filter: brightness(1.4); } }
+.st-star.lit { animation: stTwinkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+/* First place: the brightest star in the sky, a pixel sparkle beside the figure */
+.st-star.st-pole {
+  z-index: 3;
+  --s: 12px;
+  opacity: var(--l, 0);
+  transform: scale(calc(0.3 + 0.7 * var(--l, 0)));
+  box-shadow: 0 0 28px rgba(227, 165, 82, 0.8);
+}
+.st-star.st-pole::before,
+.st-star.st-pole::after {
+  content: "";
+  position: absolute;
+  background: var(--gold);
+}
+.st-star.st-pole::before { left: 4px; width: 4px; top: -16px; bottom: -16px; }
+.st-star.st-pole::after { top: 4px; height: 4px; left: -16px; right: -16px; }
+
+.st-list { list-style: none; margin: 0; padding: 0; }
+.st-item {
+  position: absolute;
+  left: clamp(20px, 6vw, 64px);
+  top: 33svh;
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  isolation: isolate;
+}
+/* A patch of deeper sky behind the words, so the pixel clouds never run through them */
+.st-item::before {
+  content: "";
+  position: absolute;
+  inset: -60px -120px -50px -80px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(12, 16, 36, 0.82), rgba(12, 16, 36, 0.5) 60%, transparent);
   pointer-events: none;
 }
-.roll-art-item {
-  position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  overflow: hidden;
-  clip-path: inset(100% 0 0 0 round 12px);
-  visibility: hidden;
-}
-.roll-art-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.roll-art-logo { border-radius: 0; display: flex; align-items: center; justify-content: center; }
-.roll-art-logo img { width: 80%; height: auto; object-fit: contain; }
-.roll-collage {
-  position: absolute;
-  inset: -4%;
-  background: var(--raised) center / cover no-repeat;
-  animation: numsPan 34s linear infinite alternate;
-  background-size: auto 130%;
-}
-.roll-collage.is-loaded { background-image: url("assets/nums-collage.jpg"); }
-
-.roll-progress {
-  position: absolute;
-  left: clamp(20px, 6vw, 64px);
-  bottom: clamp(32px, 7vh, 64px);
-  display: flex;
-  gap: 8px;
-  z-index: 3;
-}
-.roll-progress i {
-  position: relative;
-  display: block;
-  width: 40px;
-  height: 2px;
-  background: rgba(238, 239, 245, 0.16);
-  overflow: hidden;
-}
-.roll-progress i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--accent-ink);
-  transform-origin: left;
-  transform: scaleX(var(--f, 0));
-}
-
-@media (max-width: 900px) {
-  .roll-track { height: calc(6 * 56svh + 100svh); }
-  .roll-stage { top: 168px; }
-  .roll-fig { font-size: clamp(56px, 17vw, 140px); }
-  .roll-art { left: 20px; right: 20px; top: clamp(380px, 50svh, 440px); width: auto; max-height: 28svh; }
-  .roll-progress { bottom: 72px; }
-}
-
-/* ======================================================================
-   B — Pixels
-   ====================================================================== */
-.pix-track { position: relative; height: calc(6 * 70svh + 120svh); }
-.pix-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.pix-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.nx-pix .nums-kicker { position: absolute; top: 104px; left: clamp(20px, 6vw, 64px); margin: 0; z-index: 3; }
-.pix-caps { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.pix-cap {
-  position: absolute;
-  margin: 0;
-  max-width: 26ch;
-  font-size: clamp(20px, 2.1vw, 30px);
-  line-height: 1.3;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  opacity: 0;
-}
-
-/* ======================================================================
-   C — Ledger
-   ====================================================================== */
-.nx-ledger { padding: clamp(96px, 14vh, 160px) clamp(20px, 6vw, 80px) clamp(64px, 10vh, 120px); }
-.nx-ledger .nums-kicker { position: static; margin-bottom: clamp(32px, 6vh, 64px); }
-
-.ledger { list-style: none; margin: 0; padding: 0; max-width: 1280px; }
-
-.lg-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(16px, 4vw, 64px);
-  padding: clamp(28px, 4.4vh, 48px) 0;
-  --lit: 1;
-}
-/* The rule above each row draws in from the left */
-.lg-row::before {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 1px;
-  background: var(--line-strong);
-  transform-origin: left;
-  transform: scaleX(var(--rule, 1));
-}
-.lg-row:last-child::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: var(--line-strong);
-  transform-origin: left;
-  transform: scaleX(var(--rule, 1));
-}
-
-.lg-fig {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 2.4vw, 40px);
+.st-fig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.12em;
+  margin: 0 0 0 -0.04em;
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(64px, 9.6vw, 150px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-size: clamp(96px, 15vw, 232px);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
   white-space: nowrap;
-  opacity: calc(0.38 + 0.62 * var(--lit));
+  color: var(--ink);
 }
-.lg-fig .ch { display: inline-block; }
-.lg-fig .clip { display: inline-flex; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
-.lg-fig-rise { gap: 0.12em; }
-.lg-count { display: inline-block; color: var(--accent-ink); }
-.lg-arrow { width: 0.62em; height: auto; flex: none; }
-.lg-arrow path { fill: none; stroke: var(--ink-3); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 220; stroke-dashoffset: var(--draw, 0); }
-
-/* 5M+ is cut from the game art, as in v1, but in the same face as the rest */
-.lg-art-text .ch {
-  color: transparent;
-  background-image: linear-gradient(rgba(238, 239, 245, 0.2), rgba(238, 239, 245, 0.2)), url("assets/nums-collage.jpg");
-  background-repeat: no-repeat;
-  background-size: 100% 100%, auto 360%;
-  background-position: var(--pan, 20%) 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
+.st-from { font-size: 0.36em; letter-spacing: -0.02em; color: var(--ink-2); }
+.st-cap {
+  margin: clamp(16px, 2.2vh, 26px) 0 0;
+  max-width: 30ch;
+  font-size: clamp(20px, 1.75vw, 26px);
+  line-height: 1.3;
+  color: var(--ink);
 }
-
-.lg-keyart {
-  width: clamp(120px, 15vw, 220px);
-  aspect-ratio: 340 / 180;
-  object-fit: cover;
-  border-radius: 10px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-  transform: rotate(var(--tilt, 3deg));
-}
-.lg-steam { width: clamp(120px, 14vw, 210px); height: auto; }
-
-.lg-cap {
-  margin: 0 0 0.6em;
-  max-width: 26ch;
-  font-size: clamp(18px, 1.7vw, 24px);
-  line-height: 1.35;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.st-key {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: 17px;
   color: var(--ink-2);
-  opacity: calc(0.3 + 0.7 * var(--lit));
 }
+.st-key i { flex: none; align-self: flex-start; margin-top: 0.45em; width: 8px; height: 8px; background: var(--gold); box-shadow: 0 0 10px rgba(227, 165, 82, 0.6); }
 
 @media (max-width: 900px) {
-  .lg-row { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
-  .lg-fig { font-size: clamp(52px, 16vw, 112px); }
-  .lg-fig-rise { font-size: clamp(44px, 13.4vw, 96px); }
-  .lg-cap { margin: 0; }
+  .st-track { height: calc(6 * 70svh + 100svh); }
+  .st-item { top: 50svh; left: 20px; right: 20px; }
+  .st-item::before { inset: -40px -20px -30px -20px; }
+  .st-fig { font-size: clamp(72px, 24vw, 132px); }
+  .st-cap { font-size: 18px; margin-top: 10px; }
+  .st-key { font-size: 15px; margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roll-collage { animation: none; }
+  .st-star.lit { animation: none; }
 }
-.lg-to { display: inline-flex; align-items: baseline; color: var(--accent-ink); }
