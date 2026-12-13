@@ -211,6 +211,57 @@
 .case-more:hover span { color: #fff; }
 .case-more:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
 
+/* ---- Homepage slide: the art, with the name and the work set on it; the
+   whole slide links to the case page ---- */
+
+.case-link {
+  position: relative;
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 16px;
+}
+.case-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+
+.case-link .case-art img { transition: transform 700ms var(--ease); }
+.case-link:hover .case-art img { transform: scale(1.02); }
+.case-link .case-art::after { inset: 30% 0 0 0; }
+
+.case-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 24px;
+  row-gap: 12px;
+  padding: clamp(20px, 3vw, 40px);
+  pointer-events: none;
+}
+
+.case-cap .case-title {
+  grid-column: 1;
+  font-size: clamp(32px, 4.6vw, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.case-cap .cl-tags {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.case-cap .cl-tags li { color: var(--ink); font-size: clamp(14px, 1.2vw, 17px); }
+
+.case-cap .case-more { grid-column: 2; grid-row: 1 / 3; align-self: end; margin: 0; background: rgba(11, 12, 18, 0.55); }
+.case-link:hover .case-more { background: var(--accent); border-color: var(--accent); gap: 14px; }
+.case-link:hover .case-more span { color: #fff; }
+
 /* Marks every invented figure until the real case material is in */
 .ph-tag {
   font-size: 10px;
@@ -335,48 +386,17 @@
 
 .work.is-pinned .case-art { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; }
 
-.work.is-pinned .case-ledger > * {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 360ms var(--ease), transform 480ms var(--ease);
-}
+.work.is-pinned .case-link { flex: 1 1 auto; display: flex; min-height: 0; }
+.work.is-pinned .case-link .case-art { flex: 1 1 auto; }
 
-.work.is-pinned .case.is-shown .case-ledger > * { opacity: 1; transform: none; }
-.work.is-pinned .case.is-shown .case-ledger > :nth-child(2) { transition-delay: 50ms; }
-.work.is-pinned .case.is-shown .case-ledger > :nth-child(3) { transition-delay: 100ms; }
-.work.is-pinned .case.is-shown .case-ledger > :nth-child(4) { transition-delay: 150ms; }
-
-/* The index already names the case; the ledger keeps the credits line and
-   gives the three columns the room */
-.work.is-pinned .case-ledger { grid-template-columns: 1.4fr 1fr; row-gap: 14px; }
-.work.is-pinned .case-ledger .cl-result { display: none; }
-
-/* The active case's result, large, under the index */
-.work-side { display: none; }
-.work.is-pinned .work-side {
-  display: block;
-  grid-column: 1;
-  grid-row: 3;
-  align-self: start;
-  padding: clamp(24px, 4vh, 40px) 4px 0;
+.work.is-pinned .case-cap > * {
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 360ms var(--ease), transform 480ms var(--ease);
 }
-.work.is-pinned .work-side.on { opacity: 1; transform: none; }
-.work-side .cf-big { font-size: clamp(56px, 5.6vw, 88px); }
-.work-side .cf-lbl { font-size: 17px; color: var(--ink-2); }
-.work.is-pinned .work-index { grid-column: 1; grid-row: 2; }
-.work.is-pinned .case-ledger > :first-child { grid-column: 1 / -1; }
-.work.is-pinned .case-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-.work.is-pinned .cl-meta { margin-top: 0; }
+.work.is-pinned .case.is-shown .case-cap > * { opacity: 1; transform: none; }
+.work.is-pinned .case.is-shown .case-cap > :nth-child(2) { transition-delay: 60ms; }
+.work.is-pinned .case.is-shown .case-cap > :nth-child(3) { transition-delay: 120ms; }
 
 /* ---------- Narrow screens ---------- */
 
@@ -398,6 +418,9 @@
 
 @media (max-width: 640px) {
   .case-art { aspect-ratio: 4 / 3; border-radius: 12px; }
+  .case-link .case-art { aspect-ratio: 4 / 5; }
+  .case-cap { grid-template-columns: 1fr; }
+  .case-cap .case-more { grid-column: 1; grid-row: auto; justify-self: start; }
   .case-chart { height: 46%; }
   .case-ledger { grid-template-columns: 1fr; row-gap: 22px; }
   .case-ev { font-size: 11px; padding: 4px 6px; }

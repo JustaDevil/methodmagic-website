@@ -15,7 +15,6 @@
   const cases = [...section.querySelectorAll('[data-case]')];
   const buttons = [...section.querySelectorAll('[data-case-go]')];
   const nowEl = document.getElementById('workNow');
-  const side = document.getElementById('workSide');
   const N = cases.length;
   if (!N) return;
 
@@ -257,11 +256,6 @@
       if (k !== i) { el.classList.remove('is-shown'); cancelAnimationFrame(charts[k].anim); }
     });
     setButtons(i);
-    const res = c.querySelector('.cl-result');
-    if (side && res) {
-      side.classList.remove('on');
-      setTimeout(() => { side.innerHTML = res.innerHTML; side.classList.add('on'); }, from != null ? 220 : 80);
-    }
     drawChart(ch, 0);
     ch.labels.forEach((l) => l.el.classList.remove('on'));
     const img = c.querySelector('.case-art img');
@@ -360,15 +354,6 @@
   });
 
   setMode();
-
-  /* On the homepage the art opens its case page too */
-  cases.forEach((c) => {
-    const more = c.querySelector('.case-more');
-    const art = c.querySelector('.case-art');
-    if (!more || !art) return;
-    art.classList.add('is-link');
-    art.addEventListener('click', () => { location.href = more.href; });
-  });
 
   /* Scrollspy for the Work link (the main spy in script.js lists its own ids) */
   const navLink = document.querySelector('#siteNav a[href="#work"]');
