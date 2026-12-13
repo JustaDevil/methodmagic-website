@@ -337,8 +337,8 @@
       // progress: one segment per card, filling as it comes up
       segs.forEach((sg, i) => sg.style.setProperty('--f', clamp(a + 1 - i, 0, 1).toFixed(3)));
       prog.setAttribute('aria-valuenow', String(front + 1));
-      // the prompt hands over to the bar once dealing starts
-      const cueO = 1 - sm(0.015, 0.07, p);
+      // the prompt stays up through the deal and leaves once the last card is in
+      const cueO = 1 - sm(0.78, 0.86, p);
       cue.style.setProperty('--cue', cueO.toFixed(3));
       cue.style.setProperty('--cue-vis', cueO < 0.02 ? 'hidden' : 'visible');
       ensureLoop();
