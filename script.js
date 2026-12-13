@@ -589,20 +589,18 @@ addEventListener('scroll', () => {
   run();
   setTimeout(run, 400);
 
-  /* Phones and narrow windows: let What We Do rise into the empty space under
-     the last stat when the reel releases. The CSS fallback is half a screen;
-     here it's measured, so a tall stat on a short screen never gets covered. */
+  /* Let What We Do rise into the empty space under the last stat when the
+     reel releases, instead of scrolling past most of an empty screen. The CSS
+     fallback (phones) is half a screen; here it's measured, so a tall stat on
+     a short screen never gets covered. */
   const nums = track.closest('.nums');
   const pin = track.querySelector('.nums-pin');
   const lastCol = cols[N - 1];
   function fitTail() {
     if (!nums || !pin || !lastCol) return;
-    let m = '';
-    if (innerWidth <= 900) {
-      const H = pin.clientHeight;
-      const bottom = lastCol.offsetTop + lastCol.offsetHeight; /* layout box, ignores the reel transforms */
-      m = -Math.round(clamp(H - bottom - 24, 0, H / 2)) + 'px';
-    }
+    const H = pin.clientHeight;
+    const bottom = lastCol.offsetTop + lastCol.offsetHeight; /* layout box, ignores the reel transforms */
+    const m = -Math.round(clamp(H - bottom - 24, 0, H / 2)) + 'px';
     if (nums.style.marginBottom !== m) {
       nums.style.marginBottom = m;
       if (window.ScrollTrigger) ScrollTrigger.refresh();
@@ -683,55 +681,146 @@ addEventListener('scroll', () => {
   });
 })();
 
-/* ---------- What We Do: active-segment tracking ---------- */
+/* ---------- What We Do: tabs / phone accordion ----------
+   Desktop: exactly one service open; the thumb glides under its tab and the
+   old panel clears before the new one enters (--enter) from the direction you
+   moved along the row (--dir).
+   Arrow keys, Home and End move between tabs. Phones: each item opens and
+   closes on its own. Numbers marked data-count="from-to" count up on open. */
 (function initWWD() {
-  const section = document.querySelector('.wwd');
-  if (!section) return;
-  const segs = [...section.querySelectorAll('[data-seg]')];
-  const anims = [...section.querySelectorAll('[data-anim]')];
-  const caption = section.querySelector('.wwd-caption');
-  const N = segs.length;
-  if (!N) return;
+  const tabs = document.querySelector('.wwd-tabs');
+  if (!tabs) return;
+  const items = [...tabs.querySelectorAll('.wwd-item')];
+  const buttons = items.map((it) => it.querySelector('.wwd-tab'));
+  const thumb = tabs.querySelector('.wwd-thumb');
+  const phone = matchMedia('(max-width: 900px)');
+  let active = Math.max(0, items.findIndex((it) => it.classList.contains('is-open')));
+  let ready = false;
 
-  const titles = segs.map((s) => s.querySelector('.wwd-title').textContent);
-  const kicker = section.querySelector('.wwd-kicker');
-  let active = -1;
-
-  function setActive(i) {
-    if (i === active) return;
-    active = i;
-    for (let k = 0; k < N; k++) segs[k].classList.toggle('active', k === i);
-    for (let k = 0; k < anims.length; k++) anims[k].classList.toggle('active', k === i);
-    if (caption) caption.textContent = titles[i] || '';
-  }
-
-  let raf = 0;
-  function onScroll() {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const mid = innerHeight / 2;
-      let best = -1, bestD = Infinity;
-      for (let k = 0; k < N; k++) {
-        const r = segs[k].getBoundingClientRect();
-        const d = Math.abs((r.top + r.height / 2) - mid);
-        if (d < bestD) { bestD = d; best = k; }
-      }
-      if (best >= 0) setActive(best);
-      // Pinned once the label sits below where it would be in normal flow
-      // (first thing in the section, right after its top padding)
-      if (kicker) {
-        const natural = section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop);
-        kicker.classList.toggle('is-stuck', kicker.getBoundingClientRect().top > natural + 1);
-      }
+  function countUp(item) {
+    item.querySelectorAll('[data-count]').forEach((el) => {
+      const [from, to] = el.dataset.count.split('-').map(Number);
+      const suffix = el.dataset.countSuffix || '';
+      if (reduced) { el.textContent = to + suffix; return; }
+      const delay = (parseFloat(el.style.getPropertyValue('--d')) || 0) +
+        (parseFloat(tabs.style.getPropertyValue('--enter')) || 0);
+      const dur = 1000;
+      let t0 = 0;
+      el.textContent = from + suffix;
+      const step = (now) => {
+        if (!item.classList.contains('is-open')) { el.textContent = to + suffix; return; }
+        if (!t0) t0 = now + delay;
+        const k = Math.min(1, Math.max(0, (now - t0) / dur));
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(from + (to - from) * e) + suffix;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     });
   }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  if (lenis) lenis.on('scroll', onScroll);
-  setActive(0);
-  onScroll();
-  setTimeout(onScroll, 500);
+
+  function setOpen(i, open) {
+    items[i].classList.toggle('is-open', open);
+    buttons[i].setAttribute('aria-expanded', String(open));
+    if (open && ready) countUp(items[i]);
+  }
+
+  function placeThumb() {
+    if (!thumb || phone.matches) return;
+    const b = buttons[active];
+    thumb.style.setProperty('--thumb-x', b.offsetLeft + 'px');
+    thumb.style.setProperty('--thumb-y', (b.offsetTop + b.offsetHeight - 2) + 'px');
+    thumb.style.setProperty('--thumb-w', b.offsetWidth + 'px');
+  }
+
+  function paintHue() {
+    const hue = items[active].dataset.hue;
+    if (hue) tabs.dataset.hue = hue; else delete tabs.dataset.hue;
+  }
+
+  // The old panel plays its 150ms exit (CSS) while the new one waits EXIT ms;
+  // .is-leaving stays a little longer so the exit always finishes faded out
+  const EXIT = reduced ? 0 : 170;
+  const leaving = new Map();
+  function leave(i) {
+    if (!EXIT) return;
+    clearTimeout(leaving.get(i));
+    items[i].classList.add('is-leaving');
+    leaving.set(i, setTimeout(() => items[i].classList.remove('is-leaving'), EXIT + 200));
+  }
+
+  function select(i) {
+    if (i === active) return;
+    tabs.style.setProperty('--dir', i > active ? 1 : -1);
+    tabs.style.setProperty('--enter', EXIT + 'ms');
+    clearTimeout(leaving.get(i));
+    items[i].classList.remove('is-leaving');
+    setOpen(active, false);
+    leave(active);
+    active = i;
+    setOpen(i, true);
+    paintHue();
+    placeThumb();
+  }
+
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => {
+      if (phone.matches) {
+        const open = !items[i].classList.contains('is-open');
+        tabs.style.setProperty('--dir', 1);
+        tabs.style.setProperty('--enter', '0ms');
+        setOpen(i, open);
+        if (open) active = i;
+      } else {
+        select(i);
+      }
+    });
+    b.addEventListener('keydown', (e) => {
+      if (phone.matches) return;
+      const last = buttons.length - 1;
+      const to = {
+        ArrowRight: i === last ? 0 : i + 1, ArrowDown: i === last ? 0 : i + 1,
+        ArrowLeft: i === 0 ? last : i - 1, ArrowUp: i === 0 ? last : i - 1,
+        Home: 0, End: last
+      }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      buttons[to].focus();
+      select(to);
+    });
+  });
+
+  // Back on desktop: keep exactly one open (the last one opened on the phone)
+  phone.addEventListener('change', () => {
+    if (phone.matches) return;
+    items.forEach((_, k) => setOpen(k, k === active));
+    paintHue();
+    placeThumb();
+  });
+
+  addEventListener('resize', placeThumb);
+  if (document.fonts) document.fonts.ready.then(placeThumb);
+  paintHue();
+  placeThumb();
+  // No transition on the very first placement
+  requestAnimationFrame(() => thumb && thumb.classList.add('is-live'));
+
+  // Hold the first panel's entrance until the section is on screen
+  const start = () => {
+    ready = true;
+    tabs.classList.add('is-ready');
+    countUp(items[active]);
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      start();
+      io.disconnect();
+    }, { threshold: 0.25 });
+    io.observe(tabs);
+  } else {
+    start();
+  }
 })();
 
 /* ---------- Park animations while their section is off screen ---------- */
