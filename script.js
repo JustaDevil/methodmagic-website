@@ -461,7 +461,7 @@ if (!reduced && window.Lenis) {
     addEventListener('resize', cue);
     cue();
   }
-  const pixel = mode === 'cloud';
+  const pixel = mode.startsWith('cloud'), warm = mode === 'cloud-sunset';   // two pixel looks: night, and sunset
   let bubbleMax = 0, tops = null, topScale = 4, L = 0, W = 0, H = 0, T = 0, slots = [], center = [0, 0], gen = 0, onScreen = true, next = 0;
   const onStage = new Set();
 
@@ -508,8 +508,11 @@ if (!reduced && window.Lenis) {
     const S = W < 600 ? 3 : 4, w = Math.ceil(W / S), h = Math.ceil(H / S);
     for (const c of [sky, cloud]) { c.width = w; c.height = h; }
     const bay = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-    // sky: neutral night, banded and dithered at the seams, lightest at the cloud line
-    const bands = ['#07080b', '#090a0e', '#0b0c11', '#0e0f14', '#111318', '#14161c', '#181a21', '#1c1e26'].map(hex);
+    // sky: banded and dithered at the seams, lightest at the cloud line
+    // (night: neutral ink; sunset: warm dark brown)
+    const bands = (warm
+      ? ['#0e0707', '#130908', '#180b09', '#1d0d0a', '#230f0b', '#29110c', '#2f130d', '#36150e']
+      : ['#07080b', '#090a0e', '#0b0c11', '#0e0f14', '#111318', '#14161c', '#181a21', '#1c1e26']).map(hex);
     let img = sky.getContext('2d').createImageData(w, h), d = img.data;
     const tA = Math.round(T / S);
     for (let y = 0; y < h; y++) {
@@ -519,13 +522,48 @@ if (!reduced && window.Lenis) {
         d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       }
     }
+    // sunset: a pixel sun sinking behind the cloud bank, inside a ring halo
+    // (gold, amber, orange, red, rust) that steps out into the dark; each ring
+    // dithers into the next only at its outer edge, the way 16-bit skies did
+    let halo = null;
+    if (warm) {
+      const wide = W >= 1100, R = W - Math.max(40, W * 0.05);
+      const sx = (wide ? (L + R) / 2 + 30 : W * 0.6) / S, sy = (T - (wide ? 30 : 22)) / S, sr = (wide ? 76 : 50) / S;
+      // the glow stays clear of the logo (wide) and of the button (stacked)
+      const rr0 = root.getBoundingClientRect(), lr = logo.getBoundingClientRect(), br = root.querySelector('.hq-cta').getBoundingClientRect();
+      let rx = (wide ? Math.min(660, W * 0.46, sx * S - (lr.right - rr0.left) + 30) : W * 0.85) / S, ry = rx * 0.72;
+      if (!wide) ry = Math.min(ry, (sy * S - (br.bottom - rr0.top) + 40) / S);
+      const STOPS = [0, 0.2, 0.3, 0.42, 0.56, 0.7, 0.85, 1];
+      const RING = ['#ffd877', '#ffb24a', '#f7862c', '#de5c1f', '#b43c19', '#852a16', '#5a1d12'].map(hex);
+      const SUN = ['#fff7d9', '#ffeaa6'].map(hex);
+      halo = { sx, sy, rx, ry };
+      for (let y = Math.max(0, Math.floor(sy - ry)); y < Math.min(h, Math.ceil(sy + ry)); y++) {
+        for (let x = Math.max(0, Math.floor(sx - rx)); x < Math.min(w, Math.ceil(sx + rx)); x++) {
+          const dd = Math.hypot((x - sx) / rx, (y - sy) / ry);
+          if (dd >= 1) continue;
+          const i = (y * w + x) * 4, ds = Math.hypot(x - sx, y - sy) / sr;
+          let c;
+          if (ds < 1) c = SUN[ds > 0.72 + (bay(x, y) - 0.5) * 0.16 ? 1 : 0];
+          else {
+            let k = 0;
+            while (dd >= STOPS[k + 1]) k++;
+            const f = (dd - STOPS[k]) / (STOPS[k + 1] - STOPS[k]);
+            const out = (f - 0.6) / 0.4 > bay(x, y);
+            c = out ? (k + 1 < RING.length ? RING[k + 1] : null) : RING[k];
+            if (!c) continue;   // the last ring dithers into the sky itself
+          }
+          d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+        }
+      }
+    }
     const rs = seeded(9), cr = root.querySelector('.hq-copy').getBoundingClientRect(), rr = root.getBoundingClientRect();
     const keep = [(cr.left - rr.left) / S - 4, (cr.top - rr.top) / S, (cr.right - rr.left) / S, (cr.bottom - rr.top) / S, (W < 1100 ? 0 : 24)];
     const hdr = 84 / S;   // and none behind the fixed header
     for (let n = Math.round(w * h / 900); n--;) {
       const x = Math.floor(rs() * w), y = Math.floor(rs() * tA * 0.85), b = rs(), i = (y * w + x) * 4;
       if (y < hdr || (x > keep[0] && x < keep[2] + keep[4] && y > keep[1] && y < keep[3])) continue;
-      const v = 110 + b * 145; d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+      if (halo && (Math.hypot((x - halo.sx) / halo.rx, (y - halo.sy) / halo.ry) < 1.15 || b < 0.4)) continue;   // sunset: fewer, and none in the glow
+      const v = 110 + b * 145; d[i] = v; d[i + 1] = halo ? v * 0.9 : v; d[i + 2] = halo ? v * 0.72 : v; d[i + 3] = 255;
     }
     sky.getContext('2d').putImageData(img, 0, 0);
 
@@ -534,7 +572,9 @@ if (!reduced && window.Lenis) {
     // arc). Towers behind, then rows that step down (and out to the left on
     // wide screens) to the bottom edge, then a low cloud sea along the bottom.
     const rc = seeded(31), wide = W >= 1100, unit = wide ? 1 : 0.72;
-    const OUT = hex('#1a1c24'), TONES = ['#ffffff', '#eceef2', '#d4d7de', '#b6bac4', '#979ba7', '#7a7e8a', '#61646f', '#4b4e58'].map(hex);
+    const OUT = hex(warm ? '#8f3a2a' : '#1a1c24'), TONES = (warm
+      ? ['#fff5e0', '#ffdfb0', '#ffc183', '#f79a62', '#dc744f', '#b65444', '#8a3b37', '#5f282a']   // cream, peach, coral, rust, maroon
+      : ['#ffffff', '#eceef2', '#d4d7de', '#b6bac4', '#979ba7', '#7a7e8a', '#61646f', '#4b4e58']).map(hex);
     img = cloud.getContext('2d').createImageData(w, h); d = img.data;
     const puff = (cx, cy, r, dark, rim) => {
       for (let y = Math.max(0, cy - r); y < Math.min(h, cy + r + 1); y++) {
