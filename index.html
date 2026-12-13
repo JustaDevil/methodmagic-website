@@ -74,6 +74,7 @@
 }
 </script>
 
+<link rel="stylesheet" href="cases.css?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
@@ -93,6 +94,7 @@
     <nav class="site-nav" id="siteNav" aria-label="Main navigation">
       <a href="#results">Results</a>
       <a href="#services">Services</a>
+      <a href="#work">Work</a>
       <a href="#why">Why&nbsp;us</a>
       <a href="#clients">Clients</a>
       <a class="nav-cta-mobile" href="#contact">Let's&nbsp;talk</a>
@@ -444,6 +446,62 @@
     </div>
   </section>
 
+  <!-- SELECTED WORK (case studies): name, the work and the art; each slide
+       opens its case page in work/. The service lists are placeholders until
+       the real case material is in. Art is from each game's official Steam
+       page and is used with the clients' OK. -->
+  <section class="work" id="work" aria-labelledby="workTitle">
+    <div class="work-head">
+      <h2 class="work-kicker" id="workTitle"><span class="sl">//</span> Selected work</h2>
+      <div class="work-nav">
+        <button class="work-arrow" type="button" data-work-prev aria-label="Previous case">←</button>
+        <button class="work-arrow" type="button" data-work-next aria-label="Next case">→</button>
+      </div>
+    </div>
+    <ul class="work-row" id="workRow" aria-label="Case studies">
+        <li class="case" data-case>
+          <a class="case-link" href="work/enginefall.html">
+            <div class="case-art">
+              <img src="assets/cases/enginefall-1920.webp" srcset="assets/cases/enginefall-960.webp 960w, assets/cases/enginefall-1920.webp 1920w" sizes="(max-width: 640px) 170vw, 60vw" width="1920" height="620" alt="Enginefall key art: three armed survivors under a storm sky" loading="lazy" decoding="async" style="--pos: 38% 40%">
+              <span class="case-go" aria-hidden="true">→</span>
+            </div>
+            <h3 class="case-title">Enginefall</h3>
+            <ul class="cl-tags"><li>Steam page conversion</li><li>Creator strategy</li><li>Performance marketing</li></ul>
+          </a>
+        </li>
+        <li class="case" data-case>
+          <a class="case-link" href="work/heat.html">
+            <div class="case-art">
+              <img src="assets/cases/heat-1920.webp" srcset="assets/cases/heat-960.webp 960w, assets/cases/heat-1920.webp 1920w" sizes="(max-width: 640px) 170vw, 60vw" width="1920" height="620" alt="World of Tanks: HEAT key art: a tank firing beside a glass dome" loading="lazy" decoding="async" style="--pos: 22% 50%">
+              <span class="case-go" aria-hidden="true">→</span>
+            </div>
+            <h3 class="case-title">World of Tanks: HEAT</h3>
+            <ul class="cl-tags"><li>Go-to-market planning</li><li>Asset production</li><li>Creator strategy</li></ul>
+          </a>
+        </li>
+        <li class="case" data-case>
+          <a class="case-link" href="work/nightholme.html">
+            <div class="case-art">
+              <img src="assets/cases/nightholme-1920.webp" srcset="assets/cases/nightholme-960.webp 960w, assets/cases/nightholme-1920.webp 1920w" sizes="(max-width: 640px) 170vw, 60vw" width="1920" height="620" alt="Nightholme key art: four hunters and the creatures of a night city" loading="lazy" decoding="async" style="--pos: 48% 50%">
+              <span class="case-go" aria-hidden="true">→</span>
+            </div>
+            <h3 class="case-title">Nightholme</h3>
+            <ul class="cl-tags"><li>Product evaluation</li><li>Steam page conversion</li><li>Steam ops</li></ul>
+          </a>
+        </li>
+        <li class="case" data-case>
+          <a class="case-link" href="work/black-pyramid.html">
+            <div class="case-art">
+              <img src="assets/cases/black-pyramid-1920.webp" srcset="assets/cases/black-pyramid-960.webp 960w, assets/cases/black-pyramid-1920.webp 1920w" sizes="(max-width: 640px) 170vw, 60vw" width="1920" height="800" alt="Conan: The Black Pyramid gameplay: a hero inside a ring of red light" loading="lazy" decoding="async" style="--pos: 40% 50%">
+              <span class="case-go" aria-hidden="true">→</span>
+            </div>
+            <h3 class="case-title">Conan: The Black Pyramid</h3>
+            <ul class="cl-tags"><li>Performance marketing</li><li>China market entrance</li><li>Steam intelligence</li></ul>
+          </a>
+        </li>
+    </ul>
+  </section>
+
   <!-- WHY US -->
   <section class="section why" id="why">
     <h2 class="eyebrow" data-reveal><span class="sl">//</span> Why us</h2>
@@ -553,6 +611,7 @@
   </div>
 </div>
 
+<script defer src="cases.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
