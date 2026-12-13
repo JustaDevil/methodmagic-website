@@ -441,7 +441,7 @@ if (!reduced && window.Lenis) {
   const src = document.getElementById('hqSource');
   const mode = document.documentElement.dataset.hero;
   if (!root || !src || !mode || mode === 'now') return;
-  const questions = [...src.querySelectorAll('li')].map((li) => li.textContent.trim());
+  const questions = [...src.querySelectorAll('li')].map((li) => li.innerHTML.trim());   // our own markup: <b> marks the key words
   const layer = root.querySelector('.hq-bubbles');
   const sky = root.querySelector('.hq-sky');
   const cloud = root.querySelector('.hq-cloud');
@@ -471,8 +471,7 @@ if (!reduced && window.Lenis) {
         ? [{ x: x0, lift: 22, flip: 0, col: 0 }, { x: x1, lift: 54, flip: 1, col: 1 },
            { x: x0, lift: 190, flip: 0, col: 0, high: 1 }, { x: x1, lift: 220, flip: 1, col: 1, high: 1 }]
         : [{ x: x0, y: T - 40, flip: 0, col: 0, depth: 1 }, { x: x1, y: T - 130, flip: 0, col: 1, depth: 0.86 },
-           { x: x0 + 20, y: T - 250, flip: 0, col: 2, depth: 0.8 }, { x: x1, y: T - 330, flip: 0, col: 3, depth: 0.92 },
-           { x: x1 + 30, y: T + 50, flip: 0, col: 4, depth: 0.82 }];
+           { x: x0 + 20, y: T - 250, flip: 0, col: 2, depth: 0.8 }, { x: x1, y: T - 330, flip: 0, col: 3, depth: 0.92 }];
       center = [(L + R) / 2, T - 150];
     } else {
       L = 0; bubbleMax = 0;
@@ -660,7 +659,7 @@ if (!reduced && window.Lenis) {
   function bubble(slot, i) {
     const el = document.createElement('p');
     el.className = 'hq-q' + (slot.flip ? ' is-flip' : '');
-    el.textContent = questions[i];
+    el.innerHTML = questions[i];
     if (bubbleMax) el.style.maxWidth = bubbleMax + 'px';
     layer.appendChild(el);
     const bw = el.offsetWidth, bh = el.offsetHeight;

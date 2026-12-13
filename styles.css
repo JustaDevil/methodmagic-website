@@ -475,17 +475,41 @@ html:not([data-hero="nebula"]) .hq-gl { display: none; }
   text-wrap: pretty;
 }
 
+/* The one statement, on the right, where the questions come from */
 .hq-statement {
-  margin-top: 28px;
+  position: absolute;
+  z-index: 3;
+  right: max(40px, 5vw);
+  bottom: 88px;
+  text-align: right;
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(24px, 2vw, 28px);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   color: var(--ink-2);
-  text-wrap: balance;
 }
 .hq-statement span { display: block; color: var(--ink); }
+/* on the pixel cloud: a dark 16-bit plaque, the answer to the light question bubbles */
+html[data-hero="cloud"] .hq-statement {
+  padding: 10px 18px 12px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAZUlEQVR4nGNkgAIhLrX/DHjAu2+3GBkYGBgYYYofPrmGTz2DvIwWw7tvtxgZkRV7mFdjVbzjZCtcEwtM0MO8muHlhxtYNXiYV8M1MeF1BxYwHDTAQ2nHyVaCwcrAQE7EwQSITRoAv2cpCleXzi4AAAAASUVORK5CYII=") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  color: #c9b8f2;
+}
+html[data-hero="cloud"] .hq-statement span { color: #fff; }
+
+/* Key words in each question */
+.hq-q b { font-weight: 500; }
+html[data-hero="cloud"] .hq-q b { color: #5b1fe0; }
+html[data-hero="nebula"] .hq-q b {
+  background: linear-gradient(90deg, #e46bff, #7fa9ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
 
 .site-header .logo { transition: opacity 300ms var(--ease); }
 html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
@@ -576,14 +600,16 @@ html[data-hero="nebula"] .hq-q {
 @media (max-width: 1099px) {
   .hq { flex-direction: column; align-items: stretch; }
   .hq-copy { padding-bottom: 420px; max-width: none; }
+  .hq-statement { bottom: 48px; }
   html[data-hero="cloud"] .hq-q { font-size: 16px; max-width: 250px; }
   html[data-hero="nebula"] .hq-q { max-width: 260px; }
 }
 @media (max-width: 600px) {
   .hq-copy { padding-top: 104px; padding-bottom: 400px; }
   .hq-tagline { margin-top: 24px; }
-  .hq-statement { margin-top: 20px; }
   .hq-cta { margin-top: 24px; }
+  .hq-statement { right: 16px; bottom: 32px; font-size: 21px; }
+  html[data-hero="cloud"] .hq-statement { padding: 4px 10px 6px; }
   html[data-hero="cloud"] .hq-q { font-size: 15px; max-width: calc(50vw - 18px); padding: 2px 4px 3px; }
   html[data-hero="nebula"] .hq-q { font-size: 17px; max-width: calc(50vw - 18px); }
 }
