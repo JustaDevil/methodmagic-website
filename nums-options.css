@@ -741,3 +741,41 @@ html[data-nums="cards"] .nx-cards { display: block; }
   transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
 }
 .cd-cue:hover span { border-color: var(--accent-ink); background: rgba(7, 91, 255, 0.18); }
+
+/* performance: everything that changes per frame is transform or opacity */
+.cd-face::after { content: none; }
+.cd-shade { position: absolute; inset: 0; z-index: 4; background: #05060c; opacity: 0; pointer-events: none; will-change: opacity; }
+.cd-face .cd-no { z-index: 5; }
+/* the rare card's glow: soft shadows painted once, then only faded */
+.cd-aura {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  background: none;
+  filter: none;
+  transform: none;
+  opacity: 0;
+  will-change: opacity;
+  box-shadow:
+    -18px -22px 70px 6px rgba(240, 0, 255, 0.75),
+    20px 24px 70px 6px rgba(7, 91, 255, 0.8),
+    0 0 46px 10px rgba(138, 40, 255, 0.6),
+    0 0 110px 20px rgba(34, 211, 238, 0.25);
+}
+.cd-cue span { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(11, 12, 18, 0.85); }
+/* idle sway of the front card, on the compositor; pointer tilt composes on top */
+@keyframes cd-sway {
+  0%, 100% { rotate: 0 1 0 -2.6deg; }
+  25% { rotate: 1 0 0 2deg; }
+  50% { rotate: 0 1 0 2.6deg; }
+  75% { rotate: 1 0 0 -2deg; }
+}
+/* only where there is a mouse: phones get the moving foil without the per-frame sway */
+@media (hover: hover) and (pointer: fine) { .cd-face.cd-front { animation: cd-sway 7s linear infinite; } }
+/* a hidden prompt stops hopping, so it costs nothing */
+.cd-cue.is-gone .cd-chev { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cd-face.cd-front { animation: none; } }
+/* glow starts inside the card so its stepped corners never show a gap */
+.cd-aura { left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); border-radius: 0; }

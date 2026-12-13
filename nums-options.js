@@ -235,10 +235,19 @@
     const cards = [...track.querySelectorAll('.cd-card')];
     const flips = cards.map((c) => c.querySelector('.cd-flip'));
     const faces = cards.map((c) => c.querySelector('.cd-face'));
+    // dimming is an overlay's opacity, which the compositor handles on its own
+    const shades = faces.map((f) => { const x = document.createElement('i'); x.className = 'cd-shade'; x.setAttribute('aria-hidden', 'true'); f.appendChild(x); return x; });
     const cue = document.getElementById('cdCue');
     const prog = document.getElementById('cdProgress');
     const segs = [...prog.children];
     const shine = makeShine();
+    // only touch the DOM when a value actually changes, so idle frames cost no style work
+    const put = (el, prop, val) => {
+      const c = el.__nx || (el.__nx = {});
+      if (c[prop] === val) return;
+      c[prop] = val;
+      if (prop.startsWith('--')) el.style.setProperty(prop, val); else el.style[prop] = val;
+    };
     const aura = document.createElement('div');
     aura.className = 'cd-aura';
     aura.setAttribute('aria-hidden', 'true');
@@ -249,8 +258,11 @@
 
     function setFront(f) {
       if (f === st.front) return;
-      if (st.front >= 0) faces[st.front].style.transform = '';
+      if (st.front >= 0) { put(faces[st.front], 'transform', ''); faces[st.front].classList.remove('cd-front'); }
       st.front = f;
+      // the idle sway is a CSS animation, so it runs on the compositor
+      faces[f].classList.add('cd-front');
+      st.sway = reduced ? null : faces[f].getAnimations().find((x) => x.animationName === 'cd-sway') || null;
       cards[f].prepend(aura);
       if (shine) {
         faces[f].appendChild(shine.cv);
@@ -277,18 +289,21 @@
 
     function frame(now) {
       const t = reduced ? 0 : now / 1000;
-      // Balatro-ish: the front card leans toward the pointer and sways a little at rest
-      const wx = reduced ? 0 : Math.sin(t * 0.9) * 0.22;
-      const wy = reduced ? 0 : Math.cos(t * 0.7) * 0.18;
+      // Balatro-ish: the front card leans toward the pointer (JS, only while it moves)
+      // and sways a little at rest (CSS); the foil follows both
+      let wx = 0, wy = 0;
+      if (st.sway && st.sway.currentTime != null) {
+        const ph = (Number(st.sway.currentTime) % 7000) / 7000 * 6.28318;
+        wx = -Math.cos(ph) * 0.22;
+        wy = -Math.sin(ph) * 0.22;
+      }
       tiltX += (ptrX - tiltX) * 0.08;
       tiltY += (ptrY - tiltY) * 0.08;
-      const tx = reduced ? 0 : tiltX + wx, ty = reduced ? 0 : tiltY + wy;
       st.edNow += (st.ed - st.edNow) * (reduced ? 1 : 0.06);
       if (st.front >= 0) {
-        faces[st.front].style.transform = reduced ? '' : 'rotateX(' + (-ty * 9).toFixed(2) + 'deg) rotateY(' + (tx * 12).toFixed(2) + 'deg)';
-        if (shine) shine.draw(t, tx + (st.a - st.front) * 2, ty, st.edNow, st.k);
-        aura.style.setProperty('--ao', (st.k * (0.1 + 0.75 * st.edNow)).toFixed(3));
-        aura.style.setProperty('--ah', (t * 40).toFixed(1) + 'deg');
+        put(faces[st.front], 'transform', reduced ? '' : 'rotateX(' + (-tiltY * 9).toFixed(1) + 'deg) rotateY(' + (tiltX * 12).toFixed(1) + 'deg)');
+        if (shine) shine.draw(t, (reduced ? 0 : tiltX + wx) + (st.a - st.front) * 2, reduced ? 0 : tiltY + wy, st.edNow, st.k);
+        put(aura, 'opacity', (st.k * st.edNow).toFixed(2));
       }
     }
     function loop(now) {
@@ -316,15 +331,13 @@
       const step = (phone ? 7 : 8) * (1 - sq);
       cards.forEach((c, i) => {
         const d = i - a, ad = Math.abs(d);
-        c.style.transform = 'rotate(' + (d * step).toFixed(2) + 'deg) scale(' + (1 - Math.min(ad, 3) * 0.06 * (1 - sq)).toFixed(3) + ')';
-        c.style.zIndex = String(100 - Math.round(ad * 10));
+        put(c, 'transform', 'rotate(' + (d * step).toFixed(2) + 'deg) scale(' + (1 - Math.min(ad, 3) * 0.06 * (1 - sq)).toFixed(3) + ')');
+        put(c, 'zIndex', String(100 - Math.round(ad * 10)));
         // cards still to come are face down; each turns face up as it reaches the front
         const flip = reduced ? (d > 0.5 ? 180 : 0) : clamp(d, 0, 1) * 180;
-        flips[i].style.transform = 'rotateY(' + flip.toFixed(1) + 'deg)';
-        faces[i].style.filter = ad < 0.05 ? 'none' : 'brightness(' + (1 - Math.min(ad, 1.5) * 0.4).toFixed(3) + ')';
+        put(flips[i], 'transform', 'rotateY(' + flip.toFixed(1) + 'deg)');
+        put(shades[i], 'opacity', ad < 0.05 ? '0' : (Math.min(ad, 1.5) * 0.4).toFixed(2));
         c.classList.toggle('cd-dim', ad > 0.5);
-        faces[i].style.setProperty('--sheen', (50 - d * 90).toFixed(1) + '%');
-        faces[i].style.setProperty('--hue', (a * 50 + i * 30).toFixed(1) + 'deg');
       });
 
       // shine follows the card at the front; the last card is the rare one
@@ -335,12 +348,13 @@
       st.ed = front === N - 1 ? 1 : 0;
 
       // progress: one segment per card, filling as it comes up
-      segs.forEach((sg, i) => sg.style.setProperty('--f', clamp(a + 1 - i, 0, 1).toFixed(3)));
-      prog.setAttribute('aria-valuenow', String(front + 1));
+      segs.forEach((sg, i) => put(sg, '--f', clamp(a + 1 - i, 0, 1).toFixed(3)));
+      if (prog.getAttribute('aria-valuenow') !== String(front + 1)) prog.setAttribute('aria-valuenow', String(front + 1));
       // the prompt stays up through the deal and leaves once the last card is in
       const cueO = 1 - sm(0.78, 0.86, p);
-      cue.style.setProperty('--cue', cueO.toFixed(3));
-      cue.style.setProperty('--cue-vis', cueO < 0.02 ? 'hidden' : 'visible');
+      put(cue, '--cue', cueO.toFixed(2));
+      put(cue, '--cue-vis', cueO < 0.02 ? 'hidden' : 'visible');
+      if (cue.classList.contains('is-gone') !== cueO < 0.02) cue.classList.toggle('is-gone', cueO < 0.02);
       ensureLoop();
     });
   }
