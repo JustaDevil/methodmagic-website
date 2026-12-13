@@ -667,11 +667,11 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wv-bar { transform-box: fill-box; transform-origin: bottom; }
 
 /* ---------- What We Do — tabs ----------
-   Desktop: the ten services as a row of tabs across the top of one card, the
-   open one's diagram and copy below. Every panel sits in the same grid cell,
-   so the card never changes height as you switch. Between 901 and 1199px the
-   tabs wrap to two rows of five. Phones (max-width 900px): the same markup
-   reads as an accordion. script.js (initWWD) moves the thumb under the open
+   Desktop: the ten services as tabs across the top of one card, two rows of
+   five so every name stays on one line, the open one's diagram and copy
+   below. Every panel sits in the same grid cell, so the card never changes
+   height as you switch. Phones (max-width 900px): the same markup reads as an
+   accordion. script.js (initWWD) moves the thumb under the open
    tab, sets .is-open and the travel direction (--dir). */
 
 /* Registered so the hue can ease from one service color to the next */
@@ -680,7 +680,7 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd {
   max-width: 1440px;
   margin: 0 auto;
-  padding: clamp(72px, 10vh, 120px) clamp(20px, 6vw, 64px) clamp(48px, 8vh, 96px);
+  padding: clamp(56px, 8vh, 96px) clamp(20px, 6vw, 64px) clamp(48px, 8vh, 96px);
 }
 
 .wwd-kicker { margin-bottom: clamp(32px, 5vh, 56px); }
@@ -696,8 +696,8 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr;
   /* One surface for the whole component, so the copy never sits on the dawn */
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -718,23 +718,20 @@ body.consent-open .scroll-cue { opacity: 0; }
   border-bottom: 1px solid var(--line);
 }
 
-.wwd-head + .wwd-panel,
-.wwd-item:not(:first-child) .wwd-head { box-shadow: inset 1px 0 0 var(--line); }
+.wwd-item:not(:first-of-type) .wwd-head { box-shadow: inset 1px 0 0 var(--line); }
 
 .wwd-tab {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 14px;
   width: 100%;
   height: 100%;
-  padding: 20px 16px 22px;
+  padding: 20px clamp(16px, 1.6vw, 24px);
   border: 0;
   background: none;
   color: var(--ink-3);
   font-family: var(--display);
-  font-size: clamp(15px, 1.1vw, 17px);
+  font-size: clamp(16px, 1.35vw, 19px);
   font-weight: 500;
   line-height: 1.2;
   text-align: left;
@@ -746,17 +743,22 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd-item.is-open .wwd-tab { color: var(--ink); background: rgba(238, 239, 245, 0.035); cursor: default; }
 .wwd-tab:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -4px; border-radius: 8px; }
 
-.wwd-num {
+.wwd-ico {
   flex: none;
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  display: block;
+  width: 24px;
+  height: 24px;
   color: var(--ink-3);
   transition: color 240ms var(--ease);
 }
 
-.wwd-item.is-open .wwd-num { color: var(--hue); }
+.wwd-tab:hover .wwd-ico { color: var(--ink-2); }
+.wwd-item.is-open .wwd-ico { color: var(--hue); }
+
+/* The open tab's icon draws itself in as the thumb arrives */
+.wwd-ico * { stroke-dasharray: 100; stroke-dashoffset: 0; }
+@keyframes wwdIcoDraw { from { stroke-dashoffset: 100; } }
+.wwd-item.is-open .wwd-ico * { animation: wwdIcoDraw 700ms var(--ease) 80ms both; }
 
 .wwd-name {
   display: block;
@@ -764,7 +766,7 @@ body.consent-open .scroll-cue { opacity: 0; }
   transition: transform 450ms var(--ease);
 }
 
-.wwd-item.is-open .wwd-name { transform: translateY(-2px); }
+.wwd-item.is-open .wwd-name { transform: translateX(2px); }
 
 .wwd-name .nw { white-space: nowrap; }
 
@@ -789,20 +791,32 @@ body.consent-open .scroll-cue { opacity: 0; }
   transition: transform 520ms var(--ease), width 520ms var(--ease);
 }
 
+/* The dotted board and the divider stay put while panels change over them,
+   so a switch only moves the content, never the furniture */
+.wwd-board {
+  grid-column: 1 / -1;
+  grid-row: -2 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  pointer-events: none;
+}
+
+.wwd-board::before {
+  content: "";
+  border-right: 1px solid var(--line);
+  background-image: radial-gradient(rgba(238, 239, 245, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+}
+
 .wwd-panel {
   grid-column: 1 / -1;
   grid-row: -2 / -1;
   min-width: 0;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 120ms var(--ease), visibility 0s linear 120ms;
 }
 
-.wwd-item.is-open .wwd-panel {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 200ms var(--ease), visibility 0s;
-}
+.wwd-item:is(.is-open, .is-leaving) .wwd-panel { visibility: visible; }
 
 .wwd-panel-inner {
   display: grid;
@@ -810,7 +824,6 @@ body.consent-open .scroll-cue { opacity: 0; }
   height: 100%;
 }
 
-/* The diagram's dotted board fills its side of the card edge to edge */
 .wwd-stage {
   position: relative;
   display: flex;
@@ -818,9 +831,6 @@ body.consent-open .scroll-cue { opacity: 0; }
   justify-content: center;
   min-height: clamp(380px, 48vh, 480px);
   padding: 48px 0;
-  background-image: radial-gradient(rgba(238, 239, 245, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: center;
   overflow: hidden;
 }
 
@@ -828,16 +838,15 @@ body.consent-open .scroll-cue { opacity: 0; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
   padding: clamp(32px, 4vw, 64px);
-  border-left: 1px solid var(--line);
 }
 
 .wwd-title {
   margin: 0;
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(26px, 2.6vw, 38px);
+  font-size: clamp(28px, 2.8vw, 42px);
   line-height: 1.05;
   text-transform: uppercase;
   color: var(--ink);
@@ -845,33 +854,43 @@ body.consent-open .scroll-cue { opacity: 0; }
 
 .wwd-body {
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.65;
   color: var(--ink-2);
   max-width: 52ch;
   text-wrap: pretty;
 }
 
-@media (max-width: 1199px) and (min-width: 901px) {
-  .wwd-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
-  .wwd-item:nth-child(7) .wwd-head { box-shadow: none; }
-}
+.wwd-item:nth-of-type(6) .wwd-head { box-shadow: none; }
 
-/* Arrival: the copy slides in from the side of the row you travelled from
-   (--dir is 1 moving right, -1 moving left), title first; the board slides a
-   little less, so the two layers part slightly. Each diagram then plays its
-   own entrance (What We Do: entrances, below). */
+/* Switching tabs is two clean beats, never a crossfade of two panels:
+   1. out: the old panel (.is-leaving) slips its diagram and copy 16px the
+      other way and fades them in 150ms, while its diagram holds still;
+   2. in:  once they're gone (--enter, set by script.js), the new ones arrive
+      from the side you moved toward (--dir is 1 moving right, -1 left),
+      diagram, title, then body, and the diagram plays its own entrance
+      (What We Do: entrances, below). */
 @keyframes wwdIn {
-  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 20px)); }
 }
 
-@keyframes wwdStageIn {
-  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 14px)); }
+@keyframes wwdOut {
+  to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -16px)); }
 }
 
-.wwd-item.is-open .wwd-stage { animation: wwdStageIn 560ms var(--ease) both; }
-.wwd-item.is-open .wwd-title { animation: wwdIn 560ms var(--ease) 40ms both; }
-.wwd-item.is-open .wwd-body { animation: wwdIn 560ms var(--ease) 110ms both; }
+@keyframes wwdFadeOut { to { opacity: 0; } }
+
+.wwd-tabs .wwd-item.is-leaving :is(.wwd-stage > .dg, .wwd-copy > *) {
+  animation: wwdOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.wwd-tabs .wwd-item.is-leaving .wwd-stage > .dg-logo {
+  animation: wwdFadeOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.wwd-item.is-open .wwd-stage > .dg { animation: wwdIn 520ms var(--ease) var(--enter, 0ms) both; }
+.wwd-item.is-open .wwd-title { animation: wwdIn 520ms var(--ease) calc(var(--enter, 0ms) + 50ms) both; }
+.wwd-item.is-open .wwd-body { animation: wwdIn 520ms var(--ease) calc(var(--enter, 0ms) + 100ms) both; }
 
 /* First paint: no entrance until the section is actually on screen */
 .wwd-tabs:not(.is-ready) .wwd-item.is-open * { animation-play-state: paused; }
@@ -886,16 +905,16 @@ body.consent-open .scroll-cue { opacity: 0; }
   .wwd-item { display: block; }
   .wwd-item + .wwd-item { border-top: 1px solid var(--line); }
 
-  .wwd-thumb { display: none; }
+  .wwd-thumb, .wwd-board { display: none; }
   .wwd-head { border-bottom: 0; }
-  .wwd-item:not(:first-child) .wwd-head { box-shadow: none; }
+  .wwd-item:not(:first-of-type) .wwd-head { box-shadow: none; }
 
   .wwd-tab {
     flex-direction: row;
     align-items: center;
     gap: 16px;
     padding: 20px;
-    font-size: 19px;
+    font-size: 20px;
     color: var(--ink-2);
     background: none;
   }
@@ -958,22 +977,26 @@ body.consent-open .scroll-cue { opacity: 0; }
     gap: 24px;
   }
 
-  .wwd-copy { order: -1; padding: 0 20px 0 calc(20px + 2ch + 16px); border: 0; }
-  .wwd-item.is-open .wwd-title, .wwd-item.is-open .wwd-body { animation-name: dgFade; }
+  .wwd-copy { order: -1; padding: 0 20px 0 60px; }
+  .wwd-item.is-open .wwd-title,
+  .wwd-item.is-open .wwd-body,
+  .wwd-item.is-open .wwd-stage > .dg { animation-name: dgFade; }
   .wwd-title { display: none; }
-  .wwd-body { font-size: 17px; }
+  .wwd-body { font-size: 18px; }
 
   .wwd-stage {
     min-height: 0;
     height: 280px;
     padding: 0;
     margin-bottom: 8px;
+    background-image: radial-gradient(rgba(238, 239, 245, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center;
   }
 
   .wwd-stage .dg { gap: 24px; }
   .wwd-stage .dg-logo { width: 96px; top: 6%; }
 
-  .wwd-item.is-open .wwd-stage { animation-name: dgFade; }
 }
 
 /* ---------- What We Do — diagrams ----------
@@ -1092,7 +1115,8 @@ body.consent-open .scroll-cue { opacity: 0; }
      a-travel  02  a playhead runs the timeline, beats pop as it passes
      data-count 03 the result counts up from 2% to 22% (script.js)
      a-pulse   04  traffic runs in to one cost point, then out to the cohorts
-     a-flip    05  the video tile flips round, its outline draws, edits render
+     a-flip    05  the video tile turns to face you, its outline draws, the
+               playhead scrubs and the edits render
      a-stage   06  creators rise onto the stage, a spotlight finds the pick
      a-left    07  the checklist fills top to bottom, ticks follow the line
      a-drop, a-fall 08  the funnel drops into place, one visitor falls through
@@ -1137,8 +1161,7 @@ body.consent-open .scroll-cue { opacity: 0; }
   to { transform: translateY(-10px); box-shadow: 0 18px 36px -12px color-mix(in srgb, var(--hue) 55%, transparent); }
 }
 @keyframes dgFlip {
-  0% { opacity: 0; transform: scaleX(0.05) skewY(8deg); }
-  60% { opacity: 1; transform: scaleX(1.06) skewY(-2deg); }
+  0% { opacity: 0; transform: scaleX(0); }
   100% { opacity: 1; transform: none; }
 }
 @keyframes dgStage { from { transform: translateY(105%); } }
@@ -1172,34 +1195,34 @@ body.consent-open .scroll-cue { opacity: 0; }
   100% { opacity: 1; transform: none; }
 }
 
-.wwd-item.is-open .a-fade { animation: dgFade 500ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-up { animation: dgUp 500ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-left { animation: dgLeft 420ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-draw { animation: dgDraw var(--dur, 900ms) var(--ease-d, var(--ease)) var(--d, 0ms) both; }
-.wwd-item.is-open .a-pop { transform-box: fill-box; transform-origin: center; animation: dgPop 460ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-ring { transform-box: fill-box; transform-origin: center; animation: dgRing 700ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-pulse { animation: dgPulse 520ms cubic-bezier(0.45, 0, 0.55, 1) var(--d, 0ms) both; }
-.wwd-item.is-open .a-travel { animation: dgTravel var(--dur, 1000ms) linear var(--d, 0ms) both; }
-.wwd-item.is-open .a-rise { transform-box: fill-box; transform-origin: bottom; animation: dgRise 800ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-rise.a-slow { animation-duration: 1100ms; }
-.wwd-item.is-open .a-growx { transform-box: fill-box; transform-origin: left; animation: dgGrowX 700ms var(--ease) var(--d, 0ms) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-fade { animation: dgFade 500ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-up { animation: dgUp 500ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-left { animation: dgLeft 420ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-draw { animation: dgDraw var(--dur, 900ms) var(--ease-d, var(--ease)) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-pop { transform-box: fill-box; transform-origin: center; animation: dgPop 460ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-ring { transform-box: fill-box; transform-origin: center; animation: dgRing 700ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-pulse { animation: dgPulse 520ms cubic-bezier(0.45, 0, 0.55, 1) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-travel { animation: dgTravel var(--dur, 1000ms) linear calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-rise { transform-box: fill-box; transform-origin: bottom; animation: dgRise 800ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-rise.a-slow { animation-duration: 1100ms; }
+.wwd-item:is(.is-open, .is-leaving) .a-growx { transform-box: fill-box; transform-origin: left; animation: dgGrowX 700ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
 
 /* 01: dealt from the deck, then the pick lifts and takes the hue */
-.wwd-item.is-open .a-deal { animation: dgDeal 620ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-deal.is-pick {
-  animation: dgDeal 620ms var(--ease) var(--d, 0ms) both, dgLift 420ms var(--ease) 720ms forwards, dgPickBorder 420ms var(--ease) 720ms both;
+.wwd-item:is(.is-open, .is-leaving) .a-deal { animation: dgDeal 620ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick {
+  animation: dgDeal 620ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both, dgLift 420ms var(--ease) calc(var(--enter, 0ms) + 720ms) forwards, dgPickBorder 420ms var(--ease) calc(var(--enter, 0ms) + 720ms) both;
 }
-.wwd-item.is-open .a-deal.is-pick .dg-ico { animation: dgPick 420ms var(--ease) 720ms both; }
-.wwd-item.is-open .a-deal.is-pick .dg-card-label { animation: dgFade 420ms var(--ease) 720ms both; }
+.wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick .dg-ico { animation: dgPick 420ms var(--ease) calc(var(--enter, 0ms) + 720ms) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick .dg-card-label { animation: dgFade 420ms var(--ease) calc(var(--enter, 0ms) + 720ms) both; }
 
 /* 05: the tile flips round on its centre */
-.wwd-item.is-open .a-flip { transform-box: fill-box; transform-origin: center; animation: dgFlip 560ms var(--ease) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-flip { transform-box: fill-box; transform-origin: center; animation: dgFlip 520ms var(--ease) var(--enter, 0ms) both; }
 
 /* 06: creators step up from below the card edge; a spotlight finds the pick */
 .dg-creator { overflow: hidden; }
-.wwd-item.is-open .a-stage { animation: dgStage 620ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .dg-creator.is-pick { animation: dgPickBorder 400ms var(--ease) 620ms both; }
-.wwd-item.is-open .dg-creator.is-pick .dg-sil { animation: dgStage 620ms var(--ease) both, dgPick 400ms var(--ease) 620ms both; }
+.wwd-item:is(.is-open, .is-leaving) .a-stage { animation: dgStage 620ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .dg-creator.is-pick { animation: dgPickBorder 400ms var(--ease) calc(var(--enter, 0ms) + 620ms) both; }
+.wwd-item:is(.is-open, .is-leaving) .dg-creator.is-pick .dg-sil { animation: dgStage 620ms var(--ease) var(--enter, 0ms) both, dgPick 400ms var(--ease) calc(var(--enter, 0ms) + 620ms) both; }
 .dg-spot {
   position: absolute;
   top: 0;
@@ -1210,17 +1233,17 @@ body.consent-open .scroll-cue { opacity: 0; }
   transform: translateX(-50%);
   pointer-events: none;
 }
-.wwd-item.is-open .dg-spot { transform-origin: top center; animation: dgSpot 600ms var(--ease) 560ms both; }
+.wwd-item:is(.is-open, .is-leaving) .dg-spot { transform-origin: top center; animation: dgSpot 600ms var(--ease) calc(var(--enter, 0ms) + 560ms) both; }
 
 /* 08: the funnel drops into place, then one visitor falls through it */
-.wwd-item.is-open .a-drop { animation: dgDrop 560ms var(--ease) var(--d, 0ms) both; }
-.wwd-item.is-open .a-fall { animation: dgFall 760ms cubic-bezier(0.5, 0, 0.75, 0) var(--d, 0ms) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-drop { animation: dgDrop 560ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-fall { animation: dgFall 760ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
 
 /* 09: the flag swings open like a door */
-.wwd-item.is-open .a-unfurl { transform-origin: left center; animation: dgUnfurl 800ms var(--ease) var(--d, 0ms) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-unfurl { transform-origin: left center; animation: dgUnfurl 800ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
 
 /* 10: the layers land on one another, bottom first */
-.wwd-item.is-open .a-stack { animation: dgStack 620ms var(--ease) var(--d, 0ms) both; }
+.wwd-item:is(.is-open, .is-leaving) .a-stack { animation: dgStack 620ms var(--ease) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
 
 /* ---------- Clients ---------- */
 
@@ -1323,7 +1346,7 @@ body.consent-open .scroll-cue { opacity: 0; }
    away (.is-offscreen, set by script.js), the closed What We Do panels,
    and Numbers slides that are out of the reel. */
 .is-offscreen, .is-offscreen *,
-.wwd-item:not(.is-open) *,
+.wwd-item:not(.is-open):not(.is-leaving) *,
 .nums-slide.is-out * { animation-play-state: paused !important; }
 
 /* ---------- Responsive ---------- */
@@ -1335,7 +1358,8 @@ body.consent-open .scroll-cue { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .nums-mask-img, .wwd-panel * { animation: none !important; }
-  .wwd-name, .wwd-thumb, .wwd-plus::after, .wwd-panel { transition: none !important; }
+  .wwd-name, .wwd-thumb, .wwd-plus::after, .wwd-panel, .wwd-panel * { transition: none !important; }
+  .wwd-ico * { animation: none !important; }
   .a-pulse, .a-ring, .a-travel, .a-fall, .dg-spot { display: none; }
   .a-draw { stroke-dashoffset: 0; }
   html { scroll-behavior: auto; }

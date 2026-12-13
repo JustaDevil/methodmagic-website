@@ -589,20 +589,18 @@ addEventListener('scroll', () => {
   run();
   setTimeout(run, 400);
 
-  /* Phones and narrow windows: let What We Do rise into the empty space under
-     the last stat when the reel releases. The CSS fallback is half a screen;
-     here it's measured, so a tall stat on a short screen never gets covered. */
+  /* Let What We Do rise into the empty space under the last stat when the
+     reel releases, instead of scrolling past most of an empty screen. The CSS
+     fallback (phones) is half a screen; here it's measured, so a tall stat on
+     a short screen never gets covered. */
   const nums = track.closest('.nums');
   const pin = track.querySelector('.nums-pin');
   const lastCol = cols[N - 1];
   function fitTail() {
     if (!nums || !pin || !lastCol) return;
-    let m = '';
-    if (innerWidth <= 900) {
-      const H = pin.clientHeight;
-      const bottom = lastCol.offsetTop + lastCol.offsetHeight; /* layout box, ignores the reel transforms */
-      m = -Math.round(clamp(H - bottom - 24, 0, H / 2)) + 'px';
-    }
+    const H = pin.clientHeight;
+    const bottom = lastCol.offsetTop + lastCol.offsetHeight; /* layout box, ignores the reel transforms */
+    const m = -Math.round(clamp(H - bottom - 24, 0, H / 2)) + 'px';
     if (nums.style.marginBottom !== m) {
       nums.style.marginBottom = m;
       if (window.ScrollTrigger) ScrollTrigger.refresh();
@@ -685,7 +683,8 @@ addEventListener('scroll', () => {
 
 /* ---------- What We Do: tabs / phone accordion ----------
    Desktop: exactly one service open; the thumb glides under its tab and the
-   panel's entrance runs in the direction you moved along the row (--dir).
+   old panel clears before the new one enters (--enter) from the direction you
+   moved along the row (--dir).
    Arrow keys, Home and End move between tabs. Phones: each item opens and
    closes on its own. Numbers marked data-count="from-to" count up on open. */
 (function initWWD() {
@@ -703,7 +702,8 @@ addEventListener('scroll', () => {
       const [from, to] = el.dataset.count.split('-').map(Number);
       const suffix = el.dataset.countSuffix || '';
       if (reduced) { el.textContent = to + suffix; return; }
-      const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
+      const delay = (parseFloat(el.style.getPropertyValue('--d')) || 0) +
+        (parseFloat(tabs.style.getPropertyValue('--enter')) || 0);
       const dur = 1000;
       let t0 = 0;
       el.textContent = from + suffix;
@@ -738,10 +738,25 @@ addEventListener('scroll', () => {
     if (hue) tabs.dataset.hue = hue; else delete tabs.dataset.hue;
   }
 
+  // The old panel plays its 150ms exit (CSS) while the new one waits EXIT ms;
+  // .is-leaving stays a little longer so the exit always finishes faded out
+  const EXIT = reduced ? 0 : 170;
+  const leaving = new Map();
+  function leave(i) {
+    if (!EXIT) return;
+    clearTimeout(leaving.get(i));
+    items[i].classList.add('is-leaving');
+    leaving.set(i, setTimeout(() => items[i].classList.remove('is-leaving'), EXIT + 200));
+  }
+
   function select(i) {
     if (i === active) return;
     tabs.style.setProperty('--dir', i > active ? 1 : -1);
+    tabs.style.setProperty('--enter', EXIT + 'ms');
+    clearTimeout(leaving.get(i));
+    items[i].classList.remove('is-leaving');
     setOpen(active, false);
+    leave(active);
     active = i;
     setOpen(i, true);
     paintHue();
@@ -753,6 +768,7 @@ addEventListener('scroll', () => {
       if (phone.matches) {
         const open = !items[i].classList.contains('is-open');
         tabs.style.setProperty('--dir', 1);
+        tabs.style.setProperty('--enter', '0ms');
         setOpen(i, open);
         if (open) active = i;
       } else {
