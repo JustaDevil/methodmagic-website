@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Consent Mode v2: default to denied until the visitor opts in via the cookie banner -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+  try {
+    if (localStorage.getItem('mm_cookie_consent') === 'granted') {
+      gtag('consent', 'update', {
+        'ad_storage': 'granted',
+        'ad_user_data': 'granted',
+        'ad_personalization': 'granted',
+        'analytics_storage': 'granted'
+      });
+    }
+  } catch (e) {}
+</script>
+
+
+<!-- Hold the hero hidden until the intro animation is ready (prevents a
+     flash of the un-animated hero). Failsafe clears it if scripts never run. -->
+<script>
+  (function () {
+    var d = document.documentElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    d.classList.add('pre-anim');
+    setTimeout(function () { d.classList.remove('pre-anim'); }, 2500);
+  })();
+</script>
+
+<title>METHOD//MAGIC - Numbers options</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Preview of the METHOD//MAGIC game marketing studio site with three alternative designs for its Numbers section: rolling digits, pixel stars that gather into each figure, and a scrolling ledger. A switcher at the bottom left flips between them and the current version.">
+<meta name="description" content="Embedded game marketing & publishing solutions for studios of every size, from indie to AAA. Steam, paid UA, creators - under one knowledge framework.">
+<link rel="canonical" href="https://methodmagic.is/">
+<meta name="msvalidate.01" content="637E00CE07CF2AF1A1D56D68F753CAA5">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="METHOD//MAGIC">
+<meta property="og:title" content="METHOD//MAGIC - A Game Success Company">
+<meta property="og:description" content="Embedded game marketing & publishing solutions for studios of every size, from indie to AAA. Steam, paid UA, creators - under one knowledge framework.">
+<meta property="og:url" content="https://methodmagic.is/">
+<meta property="og:image" content="https://methodmagic.is/assets/hero-bg.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="METHOD//MAGIC - A Game Success Company">
+<meta name="twitter:description" content="Embedded game marketing & publishing solutions for studios of every size, from indie to AAA. Steam, paid UA, creators - under one knowledge framework.">
+<meta name="twitter:image" content="https://methodmagic.is/assets/hero-bg.jpg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "METHOD//MAGIC",
+  "url": "https://methodmagic.is/",
+  "logo": "https://methodmagic.is/assets/logo.svg",
+  "description": "Embedded game marketing & publishing solutions for studios of every size, from indie to AAA. Steam, paid UA, creators - under one knowledge framework.",
+  "email": "contact@methodmagic.is"
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=55">
+<link rel="stylesheet" href="nums-options.css">
+<script>(function(){var h=location.hash.slice(1);document.documentElement.dataset.nums=["now","roll","pixels","ledger"].indexOf(h)>=0?h:"roll";})();</script>
+</head>
+<body>
+
+<div class="site-bg" aria-hidden="true">
+  <canvas class="sky-pixels" id="skyPixels"></canvas>
+</div>
+
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="logo" href="#top" data-hover aria-label="METHOD//MAGIC home">
+      <img class="logo-img" src="assets/logo.svg" alt="METHOD//MAGIC">
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+      <a href="#results">Results</a>
+      <a href="#services">Services</a>
+      <a href="#why">Why&nbsp;us</a>
+      <a href="#clients">Clients</a>
+      <a class="nav-cta-mobile" href="#contact">Let's&nbsp;talk</a>
+    </nav>
+    <a class="btn btn-sm header-cta" href="#contact">Let's talk</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="webgl" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <h1 class="hero-logo">
+        <span class="sr-only">METHOD//MAGIC - Game Marketing &amp; Publishing Agency: Steam, Paid UA, Creator Strategy</span>
+        <img class="hero-logo-img" src="assets/logo.svg" alt="METHOD//MAGIC" aria-hidden="true">
+      </h1>
+      <p class="hero-tagline">A game success company</p>
+      <p class="hero-sub">Embedded publishing and marketing for PC and console studios that need measurable growth</p>
+      <div class="hero-cta">
+        <a class="btn btn-big" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH" target="_blank" rel="noopener">Book a meeting</a>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">
+      <span class="scroll-cue-label">Scroll</span>
+      <span class="scroll-cue-arrow">↓</span>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <p class="sr-only" id="marqueeText">Quality communications // Impactful marketing // Wishlist growth</p>
+    <div class="marquee-track" id="marqueeTrack" aria-hidden="true"></div>
+  </div>
+
+  <!-- THE NUMBERS — zigzag slot reel -->
+  <section class="nums" id="results">
+    <div class="nums-track" id="numsTrack">
+      <div class="nums-pin">
+        <h2 class="nums-kicker"><span class="sl">//</span> The numbers</h2>
+
+        <div class="nums-slide nums-right" data-slide>
+          <div class="nums-col">
+            <div class="nums-mask" aria-hidden="true">
+              <div class="nums-mask-img"></div>
+            </div>
+            <p class="nums-cap">5M+ wishlists across dozens of games</p>
+          </div>
+        </div>
+
+        <div class="nums-slide nums-left" data-slide>
+          <div class="nums-col">
+            <div class="nums-big">15+</div>
+            <p class="nums-cap">games with 10K+ reviews</p>
+          </div>
+        </div>
+
+        <div class="nums-slide nums-right" data-slide>
+          <div class="nums-col">
+            <div class="nums-big nums-nowrap">2% → 22%</div>
+            <p class="nums-cap">visit-to-wishlist, a real Steam store-page optimization</p>
+          </div>
+        </div>
+
+        <div class="nums-slide nums-left" data-slide>
+          <div class="nums-col">
+            <div class="nums-row">
+              <div class="nums-big">#1</div>
+              <img class="nums-keyart" src="assets/nums-keyart.jpg" alt="Steam Top Seller key art" loading="lazy">
+            </div>
+            <p class="nums-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
+          </div>
+        </div>
+
+        <div class="nums-slide nums-right" data-slide>
+          <div class="nums-col">
+            <div class="nums-big nums-nowrap nums-money">$1–1.5</div>
+            <p class="nums-cap">cost per wishlist, paid UA</p>
+          </div>
+        </div>
+
+        <div class="nums-slide nums-left" data-slide>
+          <div class="nums-col">
+            <div class="nums-row">
+              <div class="nums-big">6</div>
+              <img class="nums-steam-logo" src="assets/steam-logo.png" alt="Steam logo" loading="lazy">
+            </div>
+            <p class="nums-cap">games in Steam's Top 100 Most Wishlisted</p>
+          </div>
+        </div>
+
+        <div class="nums-rail" aria-hidden="true">
+          <span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span>
+        </div>
+        <div class="nums-hint" data-hint aria-hidden="true">
+          <span>Scroll</span>
+          <span class="nums-hint-arrow">↓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION A — Roll: one figure at a time, the digits roll into the next -->
+  <section class="nx nx-roll" data-opt="roll" aria-labelledby="rollTitle">
+    <div class="roll-track" id="rollTrack">
+      <div class="roll-pin">
+        <h2 class="nums-kicker" id="rollTitle"><span class="sl">//</span> The numbers</h2>
+        <ul class="sr-only">
+          <li>5M+ wishlists across dozens of games</li>
+          <li>15+ games with 10K+ reviews</li>
+          <li>2% to 22% visit-to-wishlist, a real Steam store-page optimization</li>
+          <li>#1 Steam Top Seller, Pathfinder: Wrath of the Righteous</li>
+          <li>$1–1.5 cost per wishlist, paid UA</li>
+          <li>6 games in Steam's Top 100 Most Wishlisted</li>
+        </ul>
+        <div class="roll-stage" aria-hidden="true">
+          <div class="roll-fig" id="rollFig"></div>
+          <div class="roll-caps" id="rollCaps"></div>
+        </div>
+        <div class="roll-art" aria-hidden="true">
+          <div class="roll-art-item" data-for="0"><div class="roll-collage"></div></div>
+          <div class="roll-art-item" data-for="3"><img src="assets/nums-keyart.jpg" alt="" loading="lazy"></div>
+          <div class="roll-art-item roll-art-logo" data-for="5"><img src="assets/steam-logo.png" alt="" loading="lazy"></div>
+        </div>
+        <div class="roll-progress" aria-hidden="true" id="rollProgress"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION B — Pixels: the sky's stars gather into each figure -->
+  <section class="nx nx-pix" data-opt="pixels" aria-labelledby="pixTitle">
+    <div class="pix-track" id="pixTrack">
+      <div class="pix-pin">
+        <canvas class="pix-canvas" id="pixCanvas" aria-hidden="true"></canvas>
+        <h2 class="nums-kicker" id="pixTitle"><span class="sl">//</span> The numbers</h2>
+        <ul class="sr-only">
+          <li>5M+ wishlists across dozens of games</li>
+          <li>15+ games with 10K+ reviews</li>
+          <li>2% to 22% visit-to-wishlist, a real Steam store-page optimization</li>
+          <li>#1 Steam Top Seller, Pathfinder: Wrath of the Righteous</li>
+          <li>$1–1.5 cost per wishlist, paid UA</li>
+          <li>6 games in Steam's Top 100 Most Wishlisted</li>
+        </ul>
+        <div class="pix-caps" id="pixCaps" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION C — Ledger: all six on one page, read like a list -->
+  <section class="nx nx-ledger" data-opt="ledger" aria-labelledby="ledgerTitle">
+    <h2 class="nums-kicker" id="ledgerTitle"><span class="sl">//</span> The numbers</h2>
+    <ol class="ledger">
+      <li class="lg-row">
+        <div class="lg-fig"><span class="lg-art-text" data-split>5M+</span></div>
+        <p class="lg-cap">wishlists across dozens of games</p>
+      </li>
+      <li class="lg-row">
+        <div class="lg-fig" data-split>15+</div>
+        <p class="lg-cap">games with 10K+ reviews</p>
+      </li>
+      <li class="lg-row">
+        <div class="lg-fig lg-fig-rise" aria-label="2% to 22%"><span data-split>2%</span><svg class="lg-arrow" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 20 H110 M92 6 L112 20 L92 34"/></svg><span class="lg-to"><span class="lg-count" data-from="2" data-to="22">22</span><span data-split>%</span></span></div>
+        <p class="lg-cap">visit-to-wishlist, a real Steam store-page optimization</p>
+      </li>
+      <li class="lg-row">
+        <div class="lg-fig lg-with"><span data-split>#1</span><img class="lg-keyart" src="assets/nums-keyart.jpg" alt="Pathfinder: Wrath of the Righteous key art" loading="lazy"></div>
+        <p class="lg-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
+      </li>
+      <li class="lg-row">
+        <div class="lg-fig" data-split>$1–1.5</div>
+        <p class="lg-cap">cost per wishlist, paid UA</p>
+      </li>
+      <li class="lg-row">
+        <div class="lg-fig lg-with"><span data-split>6</span><img class="lg-steam" src="assets/steam-logo.png" alt="Steam" loading="lazy"></div>
+        <p class="lg-cap">games in Steam's Top 100 Most Wishlisted</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- WHAT WE DO — schematic scroll section -->
+  <section class="wwd" id="services">
+    <h2 class="wwd-kicker"><span class="sl">//</span> What we do</h2>
+    <div class="wwd-grid">
+
+      <!-- LEFT: sticky schematic panel -->
+      <div class="wwd-left">
+        <div class="wwd-panel">
+          <div class="wwd-caption-wrap"><div class="wwd-caption">Product evaluation</div></div>
+
+          <!-- 0 · Product Evaluation -->
+          <div class="wwd-anim active" data-anim="0">
+            <div class="dg">
+              <div class="dg-cards">
+                <div class="dg-card a-up"><span class="dg-ico" style="--ico: url('assets/icon-swords.png');"></span><span class="dg-card-label">Action</span></div>
+                <div class="dg-card is-pick a-up" style="--d: 80ms;"><span class="dg-ico" style="--ico: url('assets/icon-shield.png');"></span><span class="dg-card-label">RPG</span></div>
+                <div class="dg-card a-up" style="--d: 160ms;"><span class="dg-ico" style="--ico: url('assets/icon-knight.png');"></span><span class="dg-card-label">Strategy</span></div>
+              </div>
+              <div class="dg-cap">fit · positioning · approach</div>
+            </div>
+          </div>
+
+          <!-- 1 · GTM Planning -->
+          <div class="wwd-anim" data-anim="1">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+                <line x1="40" y1="88" x2="320" y2="88" class="s-base" stroke-width="2" stroke-linecap="round"/>
+                <line x1="40" y1="88" x2="320" y2="88" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" style="--len: 280;"/>
+                <line x1="190" y1="76" x2="190" y2="48" class="s-mid a-fade" stroke-width="1.5" style="--d: 360ms;"/>
+                <text x="190" y="36" text-anchor="middle" class="a-fade" style="--d: 360ms;">demo</text>
+                <circle cx="60" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2"/>
+                <circle cx="125" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 180ms;"/>
+                <circle cx="190" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 360ms;"/>
+                <circle cx="255" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 540ms;"/>
+                <circle cx="320" cy="88" r="8" class="f-acc a-fade" style="--d: 720ms;"/>
+                <text x="60" y="124" text-anchor="middle">announce</text>
+                <text x="320" y="124" text-anchor="middle" class="t-acc">launch</text>
+              </svg>
+              <div class="dg-cap">one timeline · every beat</div>
+            </div>
+          </div>
+
+          <!-- 2 · Steam Page Conversion -->
+          <div class="wwd-anim" data-anim="2" data-hue="steam">
+            <img class="dg-logo" src="assets/steam-logo.png" alt="">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 240" fill="none" aria-hidden="true">
+                <line x1="60" y1="200" x2="300" y2="200" class="s-base" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="96" y="186" width="48" height="14" rx="4" class="f-mid a-rise"/>
+                <text x="120" y="172" text-anchor="middle" class="t-big">2%</text>
+                <path d="M152,176 C184,176 184,120 204,120" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                <path d="M202,114 L212,120 L202,126 Z" class="f-mid"/>
+                <rect x="216" y="46" width="48" height="154" rx="4" class="f-brand a-rise" style="--d: 200ms;"/>
+                <text x="240" y="32" text-anchor="middle" class="t-acc t-big a-fade" style="--d: 600ms;">22%</text>
+                <text x="120" y="224" text-anchor="middle">before</text>
+                <text x="240" y="224" text-anchor="middle">after</text>
+              </svg>
+              <div class="dg-cap">visit → wishlist</div>
+            </div>
+          </div>
+
+          <!-- 3 · Performance Marketing -->
+          <div class="wwd-anim" data-anim="3" data-hue="reach">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 260" fill="none" aria-hidden="true">
+                <g class="a-fade">
+                  <path d="M48,64 C110,64 120,140 160,140" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M48,140 L160,140" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M48,216 C110,216 120,140 160,140" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <circle cx="40" cy="64" r="5" class="f-mid"/>
+                  <circle cx="40" cy="140" r="5" class="f-mid"/>
+                  <circle cx="40" cy="216" r="5" class="f-mid"/>
+                </g>
+                <g class="a-up" style="--d: 160ms;">
+                  <text x="180" y="100" text-anchor="middle" class="t-acc t-big">$1–1.5 / wishlist</text>
+                  <circle cx="180" cy="140" r="16" class="f-bg s-acc" stroke-width="2"/>
+                  <circle cx="180" cy="140" r="6" class="f-acc"/>
+                </g>
+                <g class="a-fade" style="--d: 360ms;">
+                  <path d="M198,132 C236,116 252,72 292,68" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M198,140 L292,140" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <path d="M198,148 C236,164 252,208 292,212" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
+                  <circle cx="300" cy="68" r="5" class="f-mid"/>
+                  <circle cx="300" cy="140" r="5" class="f-mid"/>
+                  <circle cx="300" cy="212" r="5" class="f-mid"/>
+                  <text x="300" y="48" text-anchor="middle">playtests</text>
+                  <text x="300" y="120" text-anchor="middle">demos</text>
+                  <text x="300" y="240" text-anchor="middle">launch</text>
+                </g>
+              </svg>
+              <div class="dg-cap">cohorts that compound</div>
+            </div>
+          </div>
+
+          <!-- 4 · Asset Production -->
+          <div class="wwd-anim" data-anim="4" data-hue="reach">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 228" fill="none" aria-hidden="true">
+                <g class="a-up">
+                  <rect x="120" y="8" width="120" height="120" rx="24" class="f-base s-mid" stroke-width="1.5"/>
+                  <path d="M168,48 L200,68 L168,88 Z" class="f-acc"/>
+                </g>
+                <rect x="92" y="164" width="176" height="8" rx="4" fill="rgba(238,239,245,0.36)" class="a-growx" style="--d: 200ms;"/>
+                <rect x="92" y="188" width="124" height="8" rx="4" fill="rgba(238,239,245,0.22)" class="a-growx" style="--d: 300ms;"/>
+                <rect x="92" y="212" width="84" height="8" rx="4" fill="rgba(238,239,245,0.12)" class="a-growx" style="--d: 400ms;"/>
+              </svg>
+              <div class="dg-cap">trailers · cutdowns · shorts</div>
+            </div>
+          </div>
+
+          <!-- 5 · Creator Strategy -->
+          <div class="wwd-anim" data-anim="5" data-hue="reach">
+            <div class="dg">
+              <div class="dg-cards">
+                <div class="dg-card dg-creator a-up" style="height: 140px;"><span class="dg-sil" style="--sil: url('assets/silhouette_left.png'); height: 100px;"></span></div>
+                <div class="dg-card dg-creator is-pick a-up" style="--d: 80ms; height: 156px;"><span class="dg-sil" style="--sil: url('assets/silhouette_center.png'); height: 112px;"></span></div>
+                <div class="dg-card dg-creator a-up" style="--d: 160ms; height: 132px;"><span class="dg-sil" style="--sil: url('assets/silhouette_right.png'); height: 96px;"></span></div>
+              </div>
+              <div class="dg-cap"><span class="acc">~$5–7 CPM</span> vs $80–90 direct</div>
+            </div>
+          </div>
+
+          <!-- 6 · Steam Ops -->
+          <div class="wwd-anim" data-anim="6" data-hue="steam">
+            <img class="dg-logo" src="assets/steam-logo.png" alt="">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 232" fill="none" aria-hidden="true">
+                <line x1="96" y1="32" x2="96" y2="200" class="s-base" stroke-width="1.5"/>
+                <circle cx="96" cy="32" r="12" class="f-bg s-mid" stroke-width="1.5"/>
+                <path d="M90,32 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20;"/>
+                <circle cx="96" cy="88" r="12" class="f-bg s-mid" stroke-width="1.5"/>
+                <path d="M90,88 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 200ms;"/>
+                <circle cx="96" cy="144" r="12" class="f-bg s-mid" stroke-width="1.5"/>
+                <path d="M90,144 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 400ms;"/>
+                <circle cx="96" cy="200" r="12" class="f-bg s-acc" stroke-width="1.5"/>
+                <path d="M90,200 l4.5,5 l8,-10" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 600ms;"/>
+                <text x="124" y="36">next fest</text>
+                <text x="124" y="92">playtest</text>
+                <text x="124" y="148">approvals</text>
+                <text x="124" y="204" class="t-acc">launch · live</text>
+              </svg>
+              <div class="dg-cap">submission → live</div>
+            </div>
+          </div>
+
+          <!-- 7 · Steam Intelligence -->
+          <div class="wwd-anim" data-anim="7" data-hue="steam">
+            <img class="dg-logo" src="assets/steam-logo.png" alt="">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <path d="M84,20 L276,20 L246,68 L114,68 Z" class="f-base s-mid" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M118,86 L242,86 L220,134 L140,134 Z" class="f-base s-mid" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M144,152 L216,152 L202,200 L158,200 Z" class="f-acc-soft s-acc" stroke-width="2" stroke-linejoin="round"/>
+                <g class="a-fade">
+                  <circle cx="140" cy="44" r="3" class="f-mid"/>
+                  <circle cx="160" cy="44" r="3" class="f-mid"/>
+                  <circle cx="180" cy="44" r="3" class="f-mid"/>
+                  <circle cx="200" cy="44" r="3" class="f-mid"/>
+                  <circle cx="220" cy="44" r="3" class="f-mid"/>
+                </g>
+                <g class="a-fade" style="--d: 200ms;">
+                  <circle cx="164" cy="110" r="3" class="f-mid"/>
+                  <circle cx="180" cy="110" r="3" class="f-mid"/>
+                  <circle cx="196" cy="110" r="3" class="f-mid"/>
+                </g>
+                <circle cx="180" cy="176" r="4" class="f-acc a-fade" style="--d: 400ms;"/>
+                <text x="292" y="48">visit</text>
+                <text x="292" y="114">wishlist</text>
+                <text x="292" y="180" class="t-acc">purchase</text>
+              </svg>
+              <div class="dg-cap">what's actually affecting it</div>
+            </div>
+          </div>
+
+          <!-- 8 · China Market Engine -->
+          <div class="wwd-anim" data-anim="8" data-hue="china">
+            <div class="dg">
+              <img class="dg-flag a-up" src="assets/flag-china.png" alt="Flag of China">
+              <div class="dg-tags a-up" style="--d: 120ms;"><span class="dg-tag">Bilibili</span><span class="dg-tag">Douyin</span><span class="dg-tag">KOL waves</span></div>
+              <div class="dg-cap">timed to your beats</div>
+            </div>
+          </div>
+
+          <!-- 9 · The Full Stack -->
+          <div class="wwd-anim" data-anim="9">
+            <div class="dg">
+              <svg class="dg-svg" viewBox="0 0 360 280" fill="none" aria-hidden="true">
+                <path d="M180,176 L272,222 L180,268 L88,222 Z" data-hue="china" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M180,124 L272,170 L180,216 L88,170 Z" data-hue="reach" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round" style="--d: 120ms;"/>
+                <path d="M180,72 L272,118 L180,164 L88,118 Z" data-hue="steam" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round" style="--d: 240ms;"/>
+                <path d="M180,20 L272,66 L180,112 L88,66 Z" class="f-bg s-acc a-up" stroke-width="2" stroke-linejoin="round" style="--d: 360ms;"/>
+              </svg>
+              <div class="dg-cap">All Services at Publisher scale</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: scrolling service segments -->
+      <div class="wwd-segs">
+        <div class="wwd-seg active" data-seg="0">
+          <h3 class="wwd-title">Product evaluation</h3>
+          <p class="wwd-body">We do the work ourselves initially: read the docs, play the build and compare it against the actual competing titles. That gives us the basis for positioning, audience fit and launch strategy. We know what works for the players.</p>
+        </div>
+        <div class="wwd-seg" data-seg="1">
+          <h3 class="wwd-title">Go-to-market planning</h3>
+          <p class="wwd-body">We turn the campaign into one operating plan: positioning, beat calendar, asset needs, budget, owners and KPIs. Every major milestone has a job to do. We know the events that work the best, how to get there, and how to support it with creator campaigns and paid traffic.</p>
+        </div>
+        <div class="wwd-seg" data-seg="2" data-hue="steam">
+          <h3 class="wwd-title">Steam page conversion</h3>
+          <p class="wwd-body">Steam is almost consistently the first conversion problem. We'll rebuild the capsule set, tags, copy, screenshots and page flow and then test the changes against wishlist behavior. We've gone from pages in the low single digits up to 22% conversion when the product, the traffic and the offer are all aligned.</p>
+        </div>
+        <div class="wwd-seg" data-seg="3" data-hue="reach">
+          <h3 class="wwd-title">Performance marketing</h3>
+          <p class="wwd-body">Media buying is still very much strategy-driven. We set the targets, we run the logic and we measure results daily. All ad creative is brand consistent. On the strong-fit campaigns, we're getting $1 to $1.5 per wishlist in the top markets, and we're able to build cohorts that we can then retarget via playtests, demos, festivals, and launches.</p>
+        </div>
+        <div class="wwd-seg" data-seg="4" data-hue="reach">
+          <h3 class="wwd-title">Asset production</h3>
+          <p class="wwd-body">We produce our trailers, cutdowns, B-rolls, shorts and social assets on a very fast internal loop. For our hero trailers, 3D key art and any specialist work we bring in the appropriate external partners, write the briefs, negotiate the budgets and then get the production going.</p>
+        </div>
+        <div class="wwd-seg" data-seg="5" data-hue="reach">
+          <h3 class="wwd-title">Creator strategy</h3>
+          <p class="wwd-body">We do the creator selection, the briefs, the outreach, the pricing, the delivery and the reporting. Our campaigns are typically running around $5–7 CPM, direct deals are often in the $80–90 CPM range.</p>
+        </div>
+        <div class="wwd-seg" data-seg="6" data-hue="steam">
+          <h3 class="wwd-title">Steam ops</h3>
+          <p class="wwd-body">We manage the entire Steam operating cycle from page updates through to playtests, demos, Next Fest, our various themed festivals, submission timing and launch. We know where to escalate when timing is critical and where the risks generally are.</p>
+        </div>
+        <div class="wwd-seg" data-seg="7" data-hue="steam">
+          <h3 class="wwd-title">Steam intelligence</h3>
+          <p class="wwd-body">Our Steam know-how comes from running dozens of real campaigns. We know how traffic behaves, where conversions are weak, which store parameters matter, and what changes actually move the funnel.</p>
+        </div>
+        <div class="wwd-seg" data-seg="8" data-hue="china">
+          <h3 class="wwd-title">China market entrance</h3>
+          <p class="wwd-body">For China you get native language execution, cultural adaptation and Bilibili/Douyin creator waves timed to your campaign beats. The plan starts with how players in China discover games.</p>
+        </div>
+        <div class="wwd-seg" data-seg="9">
+          <h3 class="wwd-title">The full stack</h3>
+          <p class="wwd-body">We also cover localization, PR, regional strategy, partner coordination and launch support. One team is accountable for the commercial outcome, so decisions are made quickly and nothing gets left between vendors.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="section why" id="why">
+    <h2 class="eyebrow" data-reveal><span class="sl">//</span> Why us</h2>
+    <div class="why-inner">
+      <ul class="strength-list">
+        <li data-reveal>
+          <div class="str-text">
+            <h3>Decades of experience</h3>
+            <p>AAA to indie. Hands-on, practical experience.</p>
+          </div>
+        </li>
+        <li data-reveal>
+          <div class="str-text">
+            <h3>Data driven</h3>
+            <p>We know what good KPIs look like, and every decision follows the numbers</p>
+          </div>
+        </li>
+        <li data-reveal>
+          <div class="str-text">
+            <h3>Built for today</h3>
+            <p>Platforms and trends change. We change faster.</p>
+          </div>
+        </li>
+        <li data-reveal>
+          <div class="str-text">
+            <h3>A technology company</h3>
+            <p>We build proprietary tools we work with.</p>
+          </div>
+        </li>
+        <li data-reveal>
+          <div class="str-text">
+            <h3>Always launching</h3>
+            <p>We launch new games all the time, so we know today's market first-hand</p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="why-viz" data-reveal>
+        <div class="why-viz-inner">
+          <svg class="wv-chart" viewBox="0 0 440 380" role="img" aria-label="Steam page conversion, visit to wishlist: 2% before, 22% after" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.5" y="0.5" width="439" height="379" rx="16" fill="rgba(238,239,245,0.02)" stroke="rgba(238,239,245,0.08)"/>
+            <text class="wv-title" x="32" y="52">Steam page conversion</text>
+            <text x="32" y="76">visit → wishlist</text>
+            <g stroke="rgba(238,239,245,0.08)" stroke-width="1">
+              <line x1="72" y1="156" x2="408" y2="156"/>
+              <line x1="72" y1="236" x2="408" y2="236"/>
+            </g>
+            <line x1="72" y1="316" x2="408" y2="316" stroke="rgba(238,239,245,0.2)" stroke-width="1"/>
+            <text class="wv-axis" x="32" y="160">20%</text>
+            <text class="wv-axis" x="32" y="240">10%</text>
+            <text class="wv-axis" x="32" y="320">0%</text>
+            <rect class="wv-bar" x="128" y="300" width="72" height="16" rx="4" fill="rgba(238,239,245,0.22)"/>
+            <rect class="wv-bar" x="280" y="140" width="72" height="176" rx="4" fill="#075BFF"/>
+            <text class="wv-val" x="164" y="288" text-anchor="middle">2%</text>
+            <text class="wv-val wv-val-hi" x="316" y="124" text-anchor="middle">22%</text>
+            <text x="164" y="348" text-anchor="middle">Before</text>
+            <text x="316" y="348" text-anchor="middle">After</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="section clients" id="clients">
+    <h2 class="eyebrow" data-reveal><span class="sl">//</span> Trusted by</h2>
+    <div class="client-row">
+      <figure class="client">
+        <img src="assets/client-tencent.png" alt="Tencent">
+        <figcaption>Portfolio studios</figcaption>
+      </figure>
+      <figure class="client">
+        <img src="assets/client-funplus.png" alt="FunPlus">
+      </figure>
+      <figure class="client">
+        <img src="assets/client-krafton.png" alt="Krafton">
+        <figcaption>Portfolio studios</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
+    <h2 class="contact-title split">LET'S TALK</h2>
+    <p class="contact-sub" data-reveal>If your game deserves better</p>
+    <div class="contact-actions" data-reveal>
+      <a class="btn btn-big" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH" target="_blank" rel="noopener">Book a meeting</a>
+      <a class="btn btn-big btn-ghost" href="mailto:contact@methodmagic.is">contact@methodmagic.is</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <a class="logo" href="#top" data-hover>
+    <img class="logo-img logo-img-footer" src="assets/logo.svg" alt="METHOD//MAGIC">
+  </a>
+  <p>© 2026 · A game success company</p>
+  <address class="footer-legal">VELVETSECONDS - UNIPESSOAL LDA · Rua de Alemanha 130, 2775-397 Carcavelos, Lisboa, Portugal</address>
+</footer>
+
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
+  <p class="cookie-banner-text">We use cookies to understand how visitors use this site. No data is sold or shared with third parties.</p>
+  <div class="cookie-banner-actions">
+    <button class="btn btn-sm btn-ghost" id="cookieDecline" type="button">Decline</button>
+    <button class="btn btn-sm" id="cookieAccept" type="button">Accept</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="script.js?v=35"></script>
+<script src="nums-options.js"></script>
+</body>
+</html>
