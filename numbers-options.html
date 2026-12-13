@@ -41,7 +41,7 @@
 
 <title>METHOD//MAGIC - Numbers options</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Preview of the METHOD//MAGIC game marketing studio site with a reworked Numbers section in which the stars of the pixel-art night sky count out each figure. A switcher at the bottom right flips between it and the current version.">
+<meta name="claude:search" content="Preview of the METHOD//MAGIC game marketing studio site with three alternative designs for its Numbers section: an editorial spread, a pop-art comic page, and a hand of collectible cards. A switcher at the bottom right flips between them and the current version.">
 <meta name="description" content="Embedded game marketing & publishing solutions for studios of every size, from indie to AAA. Steam, paid UA, creators - under one knowledge framework.">
 <link rel="canonical" href="https://methodmagic.is/">
 <meta name="msvalidate.01" content="637E00CE07CF2AF1A1D56D68F753CAA5">
@@ -74,8 +74,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=55">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="nums-options.css">
-<script>(function(){var h=location.hash.slice(1);document.documentElement.dataset.nums=["now","stars"].indexOf(h)>=0?h:"stars";})();</script>
+<script>(function(){var h=location.hash.slice(1);document.documentElement.dataset.nums=["now","editorial","pop","cards"].indexOf(h)>=0?h:"editorial";})();</script>
 </head>
 <body>
 
@@ -197,45 +198,131 @@
     </div>
   </section>
 
-  <!-- OPTION: Star count. The sky counts each figure, one star per unit -->
-  <section class="nx nx-stars" data-opt="stars" aria-labelledby="starsTitle">
-    <div class="st-track" id="stTrack">
-      <div class="st-pin">
-        <h2 class="nums-kicker" id="starsTitle"><span class="sl">//</span> The numbers</h2>
-        <div class="st-field" id="stField" aria-hidden="true"></div>
-        <p class="st-step" id="stStep" aria-hidden="true"></p>
-        <ol class="st-list" id="stList">
-          <li class="st-item" data-lit="100">
-            <p class="st-fig">5M+</p>
-            <p class="st-cap">wishlists across dozens of games</p>
-            <p class="st-key"><i></i>Each star is 50,000 wishlists</p>
-          </li>
-          <li class="st-item" data-lit="15" data-cluster="1">
-            <p class="st-fig">15+</p>
-            <p class="st-cap">games with 10K+ reviews</p>
-            <p class="st-key"><i></i>Each star is a game past 10K reviews</p>
-          </li>
-          <li class="st-item" data-lit="2" data-lit-to="22" data-line="1">
-            <p class="st-fig" aria-label="2% to 22%"><span class="st-from" aria-hidden="true">2% →</span><span aria-hidden="true">22%</span></p>
-            <p class="st-cap">visit-to-wishlist, a real Steam store&#8209;page optimization</p>
-            <p class="st-key"><i></i>Out of 100 visitors, each lit star wishlisted</p>
-          </li>
-          <li class="st-item" data-lit="67" data-half="33">
-            <p class="st-fig">$1–1.5</p>
-            <p class="st-cap">cost per wishlist, paid UA</p>
-            <p class="st-key"><i></i>Each star is a wishlist from $100 of ads: 67 for sure, up to 100</p>
-          </li>
-          <li class="st-item" data-lit="6" data-cluster="1">
-            <p class="st-fig">6</p>
-            <p class="st-cap">games in Steam's Top 100 Most Wishlisted</p>
-            <p class="st-key"><i></i>Each star is a place in that Top 100</p>
-          </li>
-          <li class="st-item" data-lit="1" data-one="1">
-            <p class="st-fig">#1</p>
-            <p class="st-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
-            <p class="st-key"><i></i>One star, the top of Steam's Top Sellers</p>
-          </li>
-        </ol>
+  <!-- OPTION: Editorial. The numbers set as a printed spread -->
+  <section class="nx nx-ed" data-opt="editorial" aria-labelledby="edTitle">
+    <div class="ed-inner">
+      <header class="ed-head" data-ed>
+        <h2 class="nums-kicker" id="edTitle"><span class="sl">//</span> The numbers</h2>
+        <p class="ed-folio">Six figures from the work</p>
+      </header>
+
+      <article class="ed-lead" data-ed>
+        <p class="ed-fig ed-xl" data-ed-lines>5M+</p>
+        <div class="ed-side">
+          <p class="ed-deck">Wishlists across dozens of games.</p>
+          <figure class="ed-photo"><img src="assets/nums-collage.jpg" alt="Key art from games we have worked on" loading="lazy" data-ed-par></figure>
+          <p class="ed-credit">Key art from games we have worked on</p>
+        </div>
+      </article>
+
+      <div class="ed-pair">
+        <article class="ed-b" data-ed>
+          <p class="ed-fig ed-l" data-ed-lines>15+</p>
+          <p class="ed-deck">Games with 10K+ reviews.</p>
+        </article>
+        <article class="ed-c" data-ed>
+          <p class="ed-fig ed-l" aria-label="2% to 22%">
+            <span class="ed-was" aria-hidden="true">2%<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M2 26 C 30 18, 60 30, 98 12"/></svg></span>
+            <span class="ed-now" aria-hidden="true">22%</span>
+          </p>
+          <p class="ed-deck">Visit-to-wishlist, after a real Steam store-page optimization.</p>
+        </article>
+      </div>
+
+      <article class="ed-feature" data-ed>
+        <figure class="ed-photo ed-wide"><img src="assets/nums-keyart.jpg" alt="Pathfinder: Wrath of the Righteous key art" loading="lazy" data-ed-par></figure>
+        <p class="ed-credit ed-credit-r">Pathfinder: Wrath of the Righteous, #1 on Steam's Top Sellers</p>
+        <div class="ed-over">
+          <p class="ed-fig ed-xl" data-ed-lines>#1</p>
+          <p class="ed-deck">Steam Top Seller: Pathfinder: Wrath of the Righteous.</p>
+        </div>
+      </article>
+
+      <div class="ed-foot">
+        <article data-ed>
+          <p class="ed-fig ed-l" data-ed-lines>$1–1.5</p>
+          <p class="ed-deck">Cost per wishlist, paid user acquisition.</p>
+        </article>
+        <article data-ed>
+          <p class="ed-fig ed-l" data-ed-lines>6</p>
+          <p class="ed-deck">Games in Steam's Top 100 Most Wishlisted.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION: Pop. A comic page in the logo's own magenta and blue -->
+  <section class="nx nx-pop" data-opt="pop" aria-labelledby="popTitle">
+    <div class="pop-page">
+      <h2 class="nums-kicker pop-mast" id="popTitle"><span class="sl">//</span> The numbers</h2>
+      <div class="pop-grid">
+        <article class="pop-panel p1 tone-m">
+          <p class="pop-box pop-strip">Wishlists across dozens of games</p>
+          <p class="pop-fig">5M+</p>
+        </article>
+        <article class="pop-panel p2 tone-b">
+          <p class="pop-balloon">Games with 10K+ reviews</p>
+          <p class="pop-fig">15+</p>
+        </article>
+        <article class="pop-panel p3">
+          <div class="pop-before"><span class="pop-tag">Before</span><p class="pop-fig pop-dim">2%</p></div>
+          <div class="pop-after"><span class="pop-tag">After</span><p class="pop-fig">22%</p></div>
+          <p class="pop-box pop-box-low">Visit-to-wishlist, a real Steam store-page optimization</p>
+        </article>
+        <article class="pop-panel p4">
+          <div class="pop-art"><img src="assets/nums-keyart.jpg" alt="Pathfinder: Wrath of the Righteous key art" loading="lazy"></div>
+          <p class="pop-burst"><span>#1</span><small>Steam Top Seller</small></p>
+        </article>
+        <article class="pop-panel p5 tone-y">
+          <p class="pop-price"><span>$1–1.5</span></p>
+          <p class="pop-box pop-box-low">Cost per wishlist, paid UA</p>
+        </article>
+        <article class="pop-panel p6 tone-m">
+          <p class="pop-fig">6</p>
+          <img class="pop-steam" src="assets/steam-logo.png" alt="Steam" loading="lazy">
+          <p class="pop-box pop-box-low">Games in Steam's Top 100 Most Wishlisted</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION: Cards. Six results dealt as a hand of collectible cards -->
+  <section class="nx nx-cards" data-opt="cards" aria-labelledby="cardsTitle">
+    <div class="cd-track" id="cdTrack">
+      <div class="cd-pin">
+        <h2 class="nums-kicker" id="cardsTitle"><span class="sl">//</span> The numbers</h2>
+        <div class="cd-hand" id="cdHand">
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art"><img src="assets/nums-collage.jpg" alt="" loading="lazy"></div>
+            <div class="cd-body"><p class="cd-fig">5M+</p><p class="cd-cap">Wishlists across dozens of games</p></div>
+            <span class="cd-no">1/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil"><span class="cd-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="cd-pip-more"></i></span></div>
+            <div class="cd-body"><p class="cd-fig">15+</p><p class="cd-cap">Games with 10K+ reviews</p></div>
+            <span class="cd-no">2/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil cd-bars" aria-hidden="true"><i style="--h:2"></i><i style="--h:22"></i></div>
+            <div class="cd-body"><p class="cd-fig cd-fig-s">2% → 22%</p><p class="cd-cap">Visit-to-wishlist, a real Steam store-page optimization</p></div>
+            <span class="cd-no">3/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art"><img src="assets/nums-keyart.jpg" alt="Pathfinder: Wrath of the Righteous key art" loading="lazy"></div>
+            <div class="cd-body"><p class="cd-fig">#1</p><p class="cd-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p></div>
+            <span class="cd-no">4/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil"><span class="cd-glyph">$</span></div>
+            <div class="cd-body"><p class="cd-fig cd-fig-s">$1–1.5</p><p class="cd-cap">Cost per wishlist, paid UA</p></div>
+            <span class="cd-no">5/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil"><img class="cd-steam" src="assets/steam-logo.png" alt="Steam" loading="lazy"></div>
+            <div class="cd-body"><p class="cd-fig">6</p><p class="cd-cap">Games in Steam's Top 100 Most Wishlisted</p></div>
+            <span class="cd-no">6/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+        </div>
       </div>
     </div>
   </section>
