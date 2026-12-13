@@ -278,6 +278,8 @@ if (!reduced && window.Lenis) {
    button lead. The cursor only lifts nearby dots a little. */
 (function initWebGL() {
   const canvas = document.getElementById('webgl');
+  /* The studio-questions hero sits on the pixel sky instead: no field, no WebGL context */
+  if (document.documentElement.dataset.hero && document.documentElement.dataset.hero !== 'now') return;
   if (!canvas || !window.THREE || reduced) { if (canvas && reduced) canvas.style.opacity = 0.35; if (!window.THREE) return; }
   try {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
@@ -424,6 +426,196 @@ if (!reduced && window.Lenis) {
   }
 })();
 
+
+/* ---------- Hero: studio questions ----------
+   Reads the question/answer pairs from #hqSource (the crawlable copy) and
+   renders them two ways; CSS shows the one html[data-hero] names.
+   A (dialog): a 16-bit dialog window. The studio's question types out, shrinks
+   to a log line, then METHOD//MAGIC's answer types out. A menu on desktop
+   (prev/next on phones) picks any question; clicking the window skips/advances.
+   B (runon): every question as one paragraph; the current one lights up and its
+   answer is dealt onto a card.
+   Auto-advances while the hero is on screen; any interaction stops autoplay. */
+(function initHeroQuestions() {
+  const root = document.querySelector('.hq');
+  const src = document.getElementById('hqSource');
+  const stage = document.getElementById('hqStage');
+  const mode = document.documentElement.dataset.hero;
+  if (!root || !src || !stage || !mode || mode === 'now') return;
+  const items = [...src.querySelectorAll('li')].map((li) => ({
+    topic: li.dataset.topic,
+    q: li.querySelector('.hq-q').textContent.trim(),
+    a: li.querySelector('.hq-a').textContent.trim()
+  }));
+  if (!items.length) return;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const live = el('p', 'sr-only'); live.setAttribute('aria-live', 'polite');
+  stage.appendChild(live);
+  const seen = new Set();
+  let idx = 0, auto = true, onScreen = true, timer = 0, raf = 0;
+
+  /* ---- A. dialog ---- */
+  const box = el('div', 'dlg-box px-win');
+  const name = el('p', 'dlg-name');
+  const q = el('p', 'dlg-q'), a = el('p', 'dlg-a');
+  q.setAttribute('aria-hidden', 'true'); a.setAttribute('aria-hidden', 'true');
+  const more = el('span', 'dlg-more');
+  const ctrl = el('div', 'dlg-ctrl');
+  const prev = el('button', '', '◀'), next = el('button', '', '▶'), count = el('span');
+  prev.type = next.type = 'button';
+  prev.setAttribute('aria-label', 'Previous question'); next.setAttribute('aria-label', 'Next question');
+  ctrl.append(prev, count, next);
+  box.append(name, q, a, more, ctrl);
+  const menu = el('nav', 'dlg-menu px-win');
+  menu.setAttribute('aria-label', 'Questions studios ask');
+  const mTitle = el('p', 'dlg-menu-title'), mCount = el('span');
+  mTitle.append(el('span', '', 'Ask about'), mCount);
+  menu.appendChild(mTitle);
+  const ol = el('ol');
+  const menuBtns = items.map((it, i) => {
+    const li = el('li'), b = el('button', '', it.topic);
+    b.type = 'button';
+    b.addEventListener('click', (e) => { e.stopPropagation(); stopAuto(); go(i); });
+    li.appendChild(b); ol.appendChild(li);
+    return b;
+  });
+  menu.appendChild(ol);
+  /* phones: the same topics as a row of chips above the window */
+  const chips = el('div', 'dlg-chips');
+  chips.setAttribute('aria-label', 'Pick a question');
+  const chipBtns = items.map((it, i) => {
+    const b = el('button', '', it.topic);
+    b.type = 'button';
+    b.addEventListener('click', () => { stopAuto(); go(i); });
+    chips.appendChild(b);
+    return b;
+  });
+  menu.addEventListener('keydown', (e) => {
+    const k = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!k) return;
+    e.preventDefault();
+    const at = menuBtns.indexOf(document.activeElement);
+    menuBtns[(Math.max(0, at) + k + items.length) % items.length].focus();
+  });
+
+  /* ---- B. run-on ---- */
+  const para = el('p', 'ro-para');
+  const qSpans = items.map((it, i) => {
+    const s = el('span', 'ro-q');
+    s.tabIndex = 0;
+    s.setAttribute('role', 'button');
+    s.textContent = it.q;
+    const pick = () => {
+      stopAuto(); go(i);
+      const r = card.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    };
+    s.addEventListener('click', pick);
+    s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    para.append(s, document.createTextNode(' '));
+    return s;
+  });
+  const card = el('div', 'ro-card px-win');
+  const cTopic = el('p', 'ro-card-topic'), cA = el('p', 'ro-card-a');
+  const cFoot = el('div', 'ro-card-foot'), cCount = el('span'), cNext = el('button', '', 'Next question ▸');
+  cNext.type = 'button';
+  cFoot.append(cCount, cNext);
+  card.append(cTopic, cA, cFoot);
+  cA.setAttribute('aria-hidden', 'true');
+
+  stage.append(chips, box, menu, para, card);
+  if (mode !== 'dialog') chips.remove();
+  root.classList.add('is-ready');
+
+  function stopAuto() { auto = false; clearTimeout(timer); }
+  function schedule(ms) { clearTimeout(timer); if (auto) timer = setTimeout(tick, ms); }
+  function tick() {
+    if (!auto) return;
+    if (!onScreen || document.hidden) { schedule(800); return; }
+    go((idx + 1) % items.length);
+  }
+
+  /* types text into node, keeping the unspoken rest in place but hidden */
+  function type(node, text, msPerChar, done) {
+    cancelAnimationFrame(raf);
+    const shown = el('span'), rest = el('span', 'tw', text);
+    node.replaceChildren(shown, rest);
+    if (reduced) { shown.textContent = text; rest.textContent = ''; done(); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const n = Math.min(text.length, Math.floor((now - t0) / msPerChar));
+      if (n !== shown.textContent.length) { shown.textContent = text.slice(0, n); rest.textContent = text.slice(n); }
+      if (n < text.length) raf = requestAnimationFrame(step); else done();
+    };
+    raf = requestAnimationFrame(step);
+    finishNow = () => { cancelAnimationFrame(raf); shown.textContent = text; rest.textContent = ''; done(); };
+  }
+  let finishNow = null, phase = 'idle';
+
+  function speak(i) {
+    const it = items[i];
+    box.classList.remove('is-answer', 'is-done');
+    name.textContent = 'Studio';
+    a.replaceChildren();
+    phase = 'q';
+    type(q, it.q, 30, () => {
+      finishNow = null;
+      phase = 'gap';
+      timer = setTimeout(() => {
+        box.classList.add('is-answer');
+        name.innerHTML = 'METHOD<span class="sl2">//</span>MAGIC';
+        phase = 'a';
+        type(a, it.a, 20, () => {
+          finishNow = null; phase = 'done';
+          box.classList.add('is-done');
+          live.textContent = it.q + ' ' + it.a;
+          schedule(6000);
+        });
+      }, reduced ? 0 : 650);
+    });
+  }
+
+  function go(i) {
+    clearTimeout(timer);
+    idx = i;
+    seen.add(i);
+    count.textContent = mCount.textContent = (i + 1) + ' / ' + items.length;
+    cCount.textContent = (i + 1) + ' / ' + items.length;
+    chipBtns.forEach((b, j) => b.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (mode === 'dialog' && chips.scrollWidth > chips.clientWidth) {
+      const c = chipBtns[i];
+      chips.scrollTo({ left: c.offsetLeft - 20, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    menuBtns.forEach((b, j) => { b.setAttribute('aria-current', j === i ? 'true' : 'false'); b.classList.toggle('is-seen', seen.has(j) && j !== i); });
+    qSpans.forEach((s, j) => { s.setAttribute('aria-current', j === i ? 'true' : 'false'); s.classList.toggle('is-seen', seen.has(j) && j !== i); });
+    if (mode === 'dialog') speak(i);
+    else {
+      cTopic.textContent = items[i].q;
+      cA.textContent = items[i].a;
+      live.textContent = items[i].q + ' ' + items[i].a;
+      if (!reduced && card.animate) {
+        card.animate([{ transform: 'translateY(10px) rotate(-1.5deg)', opacity: 0.35 }, { transform: 'none', opacity: 1 }],
+          { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
+      schedule(6500);
+    }
+  }
+
+  box.addEventListener('click', () => {
+    stopAuto();
+    if (phase === 'q' || phase === 'a') { if (finishNow) finishNow(); }
+    else if (phase === 'done') go((idx + 1) % items.length);
+  });
+  prev.addEventListener('click', (e) => { e.stopPropagation(); stopAuto(); go((idx - 1 + items.length) % items.length); });
+  next.addEventListener('click', (e) => { e.stopPropagation(); stopAuto(); go((idx + 1) % items.length); });
+  cNext.addEventListener('click', () => { stopAuto(); go((idx + 1) % items.length); });
+  if (reduced) auto = false;
+
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
+  /* start after the hero's entrance has settled */
+  setTimeout(() => go(0), reduced ? 0 : 900);
+})();
+
 /* ---------- GSAP ---------- */
 if (window.gsap) {
   gsap.registerPlugin(ScrollTrigger);
@@ -451,7 +643,7 @@ if (window.gsap) {
        and the gate is released only once the inline opacity:0 is in place. */
     function playHeroIntro() {
       /* One entrance: a short fade and rise, top to bottom */
-      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta',
+      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta, .hq-title, .hq-sub, .hq-cta, .dlg-box, .dlg-menu, .ro-para, .ro-card',
         { opacity: 0, y: 12 },
         { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
       gsap.fromTo('.site-header',
