@@ -1,26 +1,19 @@
 /* Selected work (case studies)
-   - Each case draws its result as a 16-bit stepped line over the art, with a
-     Bayer-dithered fill, in the same crisp pixels as the dawn behind the page.
-   - Wide screens with motion: the section pins for one screen per case and the
-     art changes through a pixel dissolve (the old art breaks into blocks, the
-     new one resolves out of them). The index on the left follows the scroll
-     and jumps to a case on click.
-   - Phones and reduced motion: a plain stack; each art resolves once as it
-     enters (no motion at all when reduced). */
+   - Homepage: a sideways row of game cards; the arrows and a mouse drag move
+     it card by card (touch and trackpads scroll it natively).
+   - Each art resolves out of 16-bit blocks once as it comes into view, the
+     same crisp pixels as the dawn behind the page (no motion when reduced).
+   - Case pages: the result is drawn as a 16-bit stepped line over the art,
+     with a Bayer-dithered fill and the campaign beats marked on it. */
 (function initWork() {
   /* The homepage section, or a case page's result block ([data-cases]) */
   const section = document.getElementById('work') || document.querySelector('[data-cases]');
   if (!section) return;
-  const track = document.getElementById('workTrack');
   const cases = [...section.querySelectorAll('[data-case]')];
-  const buttons = [...section.querySelectorAll('[data-case-go]')];
-  const nowEl = document.getElementById('workNow');
   const N = cases.length;
   if (!N) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)');
-  const smooth = () => (typeof lenis !== 'undefined' && lenis) ? lenis : null;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ease = (t) => 1 - Math.pow(1 - t, 3);
 
@@ -236,67 +229,6 @@
     }));
   }
 
-  /* ---------- Pinned stage ---------- */
-
-  let pinned = false;
-  let active = 0;
-  let started = false;
-
-  function setButtons(i) {
-    buttons.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
-    if (nowEl) nowEl.textContent = String(i + 1).padStart(2, '0');
-  }
-
-  function show(i, from) {
-    const c = cases[i];
-    const ch = charts[i];
-    const prevImg = from != null ? cases[from].querySelector('.case-art img') : null;
-    cases.forEach((el, k) => {
-      el.classList.toggle('is-active', k === i);
-      if (k !== i) { el.classList.remove('is-shown'); cancelAnimationFrame(charts[k].anim); }
-    });
-    setButtons(i);
-    drawChart(ch, 0);
-    ch.labels.forEach((l) => l.el.classList.remove('on'));
-    const img = c.querySelector('.case-art img');
-    if (img) img.loading = 'eager';
-    setTimeout(() => c.classList.add('is-shown'), from != null ? 260 : 120);
-    dissolve(ch.art, prevImg, img).then(() => { if (active === i) playChart(ch, 0); });
-  }
-
-  function trackProgress() {
-    const r = track.getBoundingClientRect();
-    const max = r.height - innerHeight;
-    return max > 0 ? clamp(-r.top / max, 0, 1) : 0;
-  }
-
-  function onScroll() {
-    if (!pinned) return;
-    const r = track.getBoundingClientRect();
-    if (!started && r.top < innerHeight * 0.55 && r.bottom > 0) {
-      started = true;
-      show(active, null);
-    }
-    const i = clamp(Math.floor(trackProgress() * N * 0.9999), 0, N - 1);
-    if (i !== active) {
-      const from = active;
-      active = i;
-      if (started) show(i, from); else setButtons(i);
-    }
-  }
-
-  function goTo(i) {
-    const r = track.getBoundingClientRect();
-    const top = r.top + scrollY;
-    const max = r.height - innerHeight;
-    const y = top + max * ((i + 0.08) / N);
-    const l = smooth();
-    if (l) l.scrollTo(y, { duration: 1.1 });
-    else scrollTo({ top: y, behavior: 'smooth' });
-  }
-
-  buttons.forEach((b) => b.addEventListener('click', () => goTo(+b.dataset.caseGo)));
-
   /* ---------- Stacked (phones, reduced motion) ---------- */
 
   let io = null;
@@ -318,42 +250,64 @@
     charts.forEach((ch) => { drawChart(ch, 0); io.observe(ch.art); });
   }
 
-  function setMode() {
-    const want = !reduced && wide.matches && !!track;
-    if (want === pinned && (pinned || io || reduced)) return;
-    pinned = want;
-    section.classList.toggle('is-pinned', pinned);
-    section.style.setProperty('--cases', N);
-    if (pinned) {
-      if (io) { io.disconnect(); io = null; }
-      cases.forEach((c) => c.classList.remove('is-shown'));
-      active = clamp(Math.floor(trackProgress() * N * 0.9999), 0, N - 1);
-      cases.forEach((c, k) => c.classList.toggle('is-active', k === active));
-      setButtons(active);
-      started = false;
-      onScroll();
-    } else {
-      stackMode();
-    }
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  }
-
-  let raf = 0;
-  const queue = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; onScroll(); }); };
-  addEventListener('scroll', queue, { passive: true });
-  const l = smooth();
-  if (l) l.on('scroll', queue);
+  stackMode();
 
   let rz = 0;
   addEventListener('resize', () => {
     clearTimeout(rz);
-    rz = setTimeout(() => {
-      setMode();
-      charts.forEach((ch) => drawChart(ch, ch.progress));
-    }, 150);
+    rz = setTimeout(() => charts.forEach((ch) => drawChart(ch, ch.progress)), 150);
   });
 
-  setMode();
+  /* ---------- The row: arrows and mouse drag ---------- */
+
+  const row = document.getElementById('workRow');
+  const prev = section.querySelector('[data-work-prev]');
+  const next = section.querySelector('[data-work-next]');
+  if (row) {
+    const stepSize = () => {
+      const card = row.querySelector('.case');
+      return card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || 0) : row.clientWidth;
+    };
+    const go = (dir) => row.scrollBy({ left: dir * stepSize(), behavior: reduced ? 'auto' : 'smooth' });
+    if (prev) prev.addEventListener('click', () => go(-1));
+    if (next) next.addEventListener('click', () => go(1));
+    const sync = () => {
+      const max = row.scrollWidth - row.clientWidth - 2;
+      if (prev) prev.disabled = row.scrollLeft <= 2;
+      if (next) next.disabled = row.scrollLeft >= max;
+    };
+    row.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+
+    /* Mouse drag; a drag of more than a few pixels never counts as a click */
+    let down = false, startX = 0, startLeft = 0, moved = false;
+    row.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; startX = e.clientX; startLeft = row.scrollLeft;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) { moved = true; row.classList.add('is-dragging'); }
+      if (moved) row.scrollLeft = startLeft - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (moved) {
+        row.classList.remove('is-dragging');
+        const w = stepSize();
+        row.scrollTo({ left: Math.round(row.scrollLeft / w) * w, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    });
+    row.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    row.addEventListener('dragstart', (e) => e.preventDefault());
+  }
 
   /* Scrollspy for the Work link (the main spy in script.js lists its own ids) */
   const navLink = document.querySelector('#siteNav a[href="#work"]');
