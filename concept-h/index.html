@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>METHOD//MAGIC, concept H</title>
+<meta name="claude:search" content="A prototype homepage for a games marketing and publishing studio. It opens on a lighthouse at night from a client game, then shows the studio's work as blue-pencil notes sketched over a Steam store page, a gallery of game worlds and its results written as prose. Editorial serif type on white paper and night blue.">
+<meta name="description" content="Marketing and publishing for PC and console games: Steam store pages, trailers, creators, paid ads, festivals, launch and China.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/art/signal-1920.webp" as="image" imagesrcset="assets/art/signal-960.webp 960w, assets/art/signal-1920.webp 1920w" imagesizes="100vw">
+<style>
+/* Hallmark · v2.0.0 · direction: custom ("the lighthouse") · genre: editorial · hero: full-bleed client art, head and one sentence in the dark sky · nav: wordmark, three links, one action · footer: the close band carries it · signature: blue-pencil notes drawn over a store page · posture: committed */
+/* Hallmark · critique: earlier rounds explained with diagrams; this one shows the craft by hand, on real client art, in a studio voice */
+/* Hallmark · waive 38iii · the second line is a whole line at a second size, not a coloured word · it is the answer to the first line, set the way a reply is said */
+/* Hallmark · waive 24b · fluid clamp() spacing and optical tweaks · editorial rhythm is set by eye, not a 4px grid */
+
+@font-face{font-family:"Newsreader";src:url(assets/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(assets/fonts/newsreader-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(assets/fonts/hanken.woff2) format("woff2");font-weight:300 700;font-display:swap}
+
+:root{
+  color-scheme:light;
+  --paper:#fbfaf7;
+  --ink:#1b1916;
+  --soft:#5d5953;
+  --rule:#e4e0d8;
+  --pencil:#2456f0;
+  --night:#08131e;
+  --night-ink:#e9eef2;
+  --night-soft:#9fb0bd;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wrap:min(1240px,100% - 2*clamp(20px,5vw,64px));
+  --plate:#0f1d29;
+  --wish-ink:#173a9e;
+  --body:#3d3a35;
+  --focus-night:#9ec2ff;
+  --mist:#cfd9e0;
+  --line:#e9e6df;
+  --wish:#e9eefc;
+  --track:#ece9e2;
+  --tag:#efece5;
+  --glow:#fff3c8;
+  --card:#fffefb;
+  --black:#000;
+  --beam:#fff0b4;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:var(--wrap);margin-inline:auto}
+:focus-visible{outline:2px solid var(--pencil);outline-offset:3px;border-radius:2px}
+.night :focus-visible{outline-color:var(--focus-night)}
+
+/* paper grain, so white reads as paper and not as a screen */
+.paper{position:relative;isolation:isolate}
+.paper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- top ---------- */
+.top{position:absolute;inset:0 0 auto;z-index:5;padding-block:22px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.top img{width:112px}
+.top nav{display:flex;gap:clamp(14px,2.4vw,30px);align-items:center;font-size:15px}
+.top nav a{text-decoration:none;color:var(--night-ink);opacity:.86}
+.top nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.top nav .talk{opacity:1;border:1px solid color-mix(in srgb,var(--night-ink) 45%,transparent);padding:9px 16px;border-radius:999px}
+.top nav .talk:hover{background:var(--night-ink);color:var(--night);text-decoration:none}
+@media(max-width:720px){.top nav a:not(.talk){display:none}}
+
+/* ---------- hero ---------- */
+.night{background:var(--night);color:var(--night-ink)}
+.hero{position:relative;min-height:max(640px,100svh);display:grid;align-items:end;overflow:hidden}
+.hero-art{position:absolute;inset:0}
+.hero-art img{width:100%;height:100%;object-fit:cover;object-position:30% 30%;transform:scale(1.04);animation:settle 2.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes settle{from{transform:scale(1.1);filter:brightness(.4)}to{transform:scale(1.04);filter:none}}
+.hero-art::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,color-mix(in srgb,var(--night) 55%,transparent) 0,color-mix(in srgb,var(--night) 0%,transparent) 22%),
+  linear-gradient(90deg,color-mix(in srgb,var(--night) 0%,transparent) 34%,color-mix(in srgb,var(--night) 70%,transparent) 70%),
+  linear-gradient(0deg,color-mix(in srgb,var(--night) 95%,transparent) 0,color-mix(in srgb,var(--night) 0%,transparent) 46%)}
+/* the lamp keeps turning: a slow sweep laid over the painted beam */
+.beam{position:absolute;left:31%;top:19%;width:170vmax;height:170vmax;translate:-50% -50%;pointer-events:none;mix-blend-mode:screen;
+  background:conic-gradient(from 72deg,transparent 0deg,color-mix(in srgb,var(--beam) 0%,transparent) 2deg,color-mix(in srgb,var(--beam) 22%,transparent) 9deg,color-mix(in srgb,var(--beam) 6%,transparent) 17deg,transparent 22deg);
+  -webkit-mask:radial-gradient(circle,var(--black) 0,var(--black) 12%,color-mix(in srgb,var(--black) 50%,transparent) 30%,transparent 50%);mask:radial-gradient(circle,var(--black) 0,var(--black) 12%,color-mix(in srgb,var(--black) 50%,transparent) 30%,transparent 50%);
+  animation:sweep 14s ease-in-out infinite alternate}
+@keyframes sweep{from{rotate:-14deg;opacity:.55}50%{opacity:1}to{rotate:12deg;opacity:.7}}
+.lamp{position:absolute;left:31%;top:19%;width:16vmin;height:16vmin;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,color-mix(in srgb,var(--beam) 55%,transparent),color-mix(in srgb,var(--beam) 0%,transparent) 65%);animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+.hero-copy{position:relative;z-index:2;padding-block:120px clamp(40px,7vh,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:40px}
+.hero-copy>div{grid-column:2}
+.kicker{font-size:15px;color:var(--night-soft);margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.9vw,84px);line-height:1;letter-spacing:-.025em;margin:0 0 26px;font-variation-settings:"opsz" 72;text-wrap:balance}
+h1 span{display:block;color:var(--glow);font-size:.62em;line-height:1.1;margin-top:.35em;letter-spacing:-.015em}
+.hero p.lede{font-size:clamp(17px,1.45vw,19px);line-height:1.6;color:var(--mist);max-width:34em;margin:0 0 30px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.btn:active{transform:translateY(1px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;transition:background .25s,color .25s,transform .25s}
+.btn.light{background:var(--glow);color:var(--night)}
+.btn.light:hover{background:var(--card)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.ink:hover{background:var(--pencil)}
+.quiet{font-size:15px;color:var(--night-soft)}
+.quiet a{color:var(--night-ink)}
+.credit{position:absolute;z-index:2;left:clamp(20px,5vw,64px);bottom:22px;font:italic 14px/1.3 var(--serif);color:var(--night-soft);max-width:22em}
+@media(max-width:900px){
+  .hero{display:block;min-height:0}
+  .hero-art{position:relative;height:62svh;min-height:380px}
+  .hero-art img{object-position:28% 30%}
+  .hero-art::after{background:linear-gradient(180deg,color-mix(in srgb,var(--night) 60%,transparent) 0,color-mix(in srgb,var(--night) 0%,transparent) 30%),linear-gradient(0deg,var(--night) 0,color-mix(in srgb,var(--night) 0%,transparent) 40%)}
+  .beam,.lamp{left:28%;top:12%}
+  .hero-copy{display:block;padding-block:0 56px;margin-top:-90px}
+  .credit{position:static;margin:0 auto 0;width:var(--wrap);padding-bottom:30px}
+}
+
+/* ---------- letter ---------- */
+section{position:relative}
+.letter{padding-block:clamp(84px,12vw,160px)}
+.letter .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.2vw,56px);line-height:1.04;letter-spacing:-.02em;margin:0;font-variation-settings:"opsz" 60;text-wrap:balance}
+.letter-body{font-family:var(--serif);font-size:clamp(20px,1.9vw,25px);line-height:1.5;max-width:30em;font-variation-settings:"opsz" 20}
+.letter-body p{margin:0 0 1em}
+.sign{font-style:italic;color:var(--soft);font-size:.9em;margin-top:1.6em!important}
+@media(max-width:800px){.letter .wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* pencil marks, drawn by script */
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.marks path{fill:none;stroke:var(--pencil);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:url(#graphite)}
+.mark{position:relative;white-space:nowrap}
+
+/* ---------- store page sketch ---------- */
+.page{padding-block:0 clamp(90px,12vw,170px)}
+.page-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;margin-bottom:clamp(40px,6vw,80px)}
+.page-head p{margin:0;max-width:34em;color:var(--soft);font-size:18px;align-self:end}
+.sheet{position:relative}
+.row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(40px,8vw,130px);align-items:center;padding-block:clamp(22px,3vw,36px)}
+.note{font:italic 400 clamp(20px,1.8vw,24px)/1.35 var(--serif);color:var(--pencil);max-width:19em;margin:0;font-variation-settings:"opsz" 24}
+.note b{font-weight:500;font-style:normal}
+.note.low{align-self:end;margin-bottom:-6px}
+.note small{display:block;margin-top:10px;font:400 15px/1.5 var(--sans);color:var(--soft);font-style:normal}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:6px;box-shadow:0 1px 0 color-mix(in srgb,var(--black) 3%,transparent),0 18px 40px -28px color-mix(in srgb,var(--ink) 35%,transparent);padding:14px}
+.store-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.cap img{border-radius:3px;aspect-ratio:460/215;object-fit:cover}
+.lines i{display:block;height:7px;border-radius:4px;background:var(--line);margin:9px 0}
+.lines i:nth-child(2){width:86%}.lines i:nth-child(3){width:92%}.lines i:nth-child(4){width:60%}
+.vid{position:relative;border-radius:4px;overflow:hidden}
+.vid img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.vid::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--card) 88%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%231b1916'/%3E%3C/svg%3E") center/30px no-repeat}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shots img{aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags i{display:block;height:30px;border-radius:4px;background:var(--tag);width:var(--w)}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.buy .lines{flex:1 1 180px}
+.buy .lines i{width:70%}
+.track{height:4px;border-radius:2px;background:var(--track);margin-top:12px}.track i{display:block;width:9%;height:100%;border-radius:2px;background:var(--ink)}
+.wish{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;background:var(--wish);color:var(--wish-ink);font:600 15px var(--sans);white-space:nowrap}
+.fine{margin-top:26px;font-size:14px;color:var(--soft)}
+@media(max-width:800px){
+  .page-head{grid-template-columns:minmax(0,1fr);gap:18px}
+  .row{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:20px}
+  .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shots img:nth-child(n+3){display:none}
+}
+
+/* ---------- services ---------- */
+.work{padding-block:clamp(90px,12vw,160px);border-top:1px solid var(--rule)}
+.work-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;margin-bottom:clamp(40px,6vw,72px)}
+.work-head p{margin:0;color:var(--soft);font-size:18px;max-width:32em;align-self:end}
+.jobs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(40px,7vw,110px)}
+.jobs li{padding:26px 0 28px;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:24px}
+.jobs h3{margin:0;font:400 23px/1.2 var(--serif);letter-spacing:-.01em;font-variation-settings:"opsz" 30}
+.jobs p{margin:0;color:var(--body);font-size:16px;line-height:1.6}
+.jobs strong{font-weight:600;color:var(--ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--pencil) 16%,transparent) 62%)}
+@media(max-width:1000px){.jobs{grid-template-columns:1fr}}
+@media(max-width:560px){.jobs li{grid-template-columns:minmax(0,1fr);gap:8px}.work-head{grid-template-columns:minmax(0,1fr);gap:18px}}
+
+/* ---------- worlds ---------- */
+.worlds{padding-block:clamp(90px,12vw,160px)}
+.worlds h2{max-width:13em;margin-bottom:clamp(40px,6vw,70px)}
+.plates{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(16px,2vw,28px);row-gap:clamp(36px,5vw,60px)}
+.plate{margin:0}
+.plate .art{overflow:hidden;border-radius:4px;background:var(--plate)}
+.plate img{width:100%;aspect-ratio:var(--r,16/10);object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter .8s;filter:saturate(.92)}
+.plate:hover img{transform:scale(1.035);filter:saturate(1.05)}
+.plate figcaption{display:flex;justify-content:space-between;gap:16px;align-items:baseline;margin-top:14px;flex-wrap:wrap}
+.plate b{font:400 22px/1.2 var(--serif);letter-spacing:-.01em}
+.plate span{font-size:14px;color:var(--night-soft)}
+.p1{grid-column:1/8;--r:16/10}
+.p2{grid-column:8/13;--r:4/5;align-self:end}
+.p3{grid-column:2/7;--r:4/5}
+.p4{grid-column:7/13;--r:16/11;align-self:center}
+@media(max-width:800px){.p1,.p2,.p3,.p4{grid-column:1/-1;--r:16/10}}
+
+/* ---------- so far ---------- */
+.sofar{padding-block:clamp(90px,12vw,170px)}
+.sofar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+.prose{font-family:var(--serif);font-size:clamp(28px,3.4vw,46px);line-height:1.22;letter-spacing:-.015em;margin:0;max-width:21em;font-variation-settings:"opsz" 48;text-wrap:pretty}
+.prose .mark{white-space:normal}
+.clients{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:20px 44px;margin-top:24px;padding-top:28px;border-top:1px solid var(--rule)}
+.clients span{font-size:15px;color:var(--soft);flex-basis:100%}
+.clients img{height:30px;width:auto;filter:brightness(0);opacity:.72}
+.clients img.sq{height:40px}
+@media(max-width:800px){.sofar .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.clients{grid-column:1}}
+
+/* ---------- close ---------- */
+.close{position:relative;overflow:hidden;padding-block:clamp(120px,16vw,220px) 0}
+.close-art{position:absolute;inset:0}
+.close-art img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.5}
+.close-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--night) 0,color-mix(in srgb,var(--night) 35%,transparent) 40%,color-mix(in srgb,var(--night) 85%,transparent) 100%)}
+.close .wrap{position:relative}
+.close h2{font-size:clamp(46px,7.4vw,110px);line-height:.98;max-width:9.5em;margin-bottom:34px}
+.close h2 span{display:block;color:var(--glow)}
+.close p{color:var(--mist);max-width:32em;font-size:18px;margin:0 0 32px}
+footer{position:relative;margin-top:clamp(90px,12vw,160px);padding-block:28px 34px;border-top:1px solid color-mix(in srgb,var(--night-ink) 14%,transparent);font-size:13.5px;color:var(--night-soft);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+footer p{margin:0}
+footer img{width:96px;margin-bottom:12px}
+@media(max-width:800px){footer{grid-template-columns:1fr}}
+
+/* reveal: quiet, once */
+.js .rise{opacity:0;translate:0 18px;transition:opacity 1s cubic-bezier(.2,.7,.2,1),translate 1s cubic-bezier(.2,.7,.2,1)}
+.js .rise.in{opacity:1;translate:0 0}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .beam,.lamp,.hero-art img{animation:none}
+  .rise{opacity:1;translate:none;transition:none}
+  .plate img{transition:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="graphite" x="-5%" y="-20%" width="110%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+  </filter>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#" aria-label="METHOD//MAGIC home"><img src="assets/logo.svg" alt="METHOD//MAGIC" width="1028" height="435"></a>
+    <nav aria-label="Main">
+      <a href="#page">What we do</a>
+      <a href="#worlds">Games</a>
+      <a href="#sofar">Results</a>
+      <a class="talk" href="#talk">Talk to us</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero night" aria-labelledby="h1">
+  <div class="hero-art">
+    <img src="assets/art/signal-1920.webp" srcset="assets/art/signal-960.webp 960w, assets/art/signal-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A lighthouse on a cliff at night, its beam crossing the sky over a dark town.">
+  </div>
+  <div class="beam" aria-hidden="true"></div>
+  <div class="lamp" aria-hidden="true"></div>
+  <div class="hero-copy wrap">
+    <div>
+            <h1 id="h1">Every game is somebody’s favorite.<span>We go and find them.</span></h1>
+      <p class="lede">METHOD//MAGIC markets and publishes PC and console games on Steam, from the first build you show us to launch day and beyond.</p>
+      <div class="actions">
+        <a class="btn light" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH">Tell us about your game</a>
+        <span class="quiet">or write to <a href="mailto:contact@methodmagic.is">contact@methodmagic.is</a></span>
+      </div>
+    </div>
+  </div>
+  <p class="credit" lang="en">Nightholme, by Studio Ellipsis. One of the games we’ve worked on.</p>
+</section>
+
+<section class="letter paper" aria-labelledby="letter-h">
+  <div class="wrap">
+    <h2 id="letter-h" class="rise">One second on a crowded shelf</h2>
+    <div class="letter-body rise">
+      <p>You spent years making it. A player will decide in about a second, from a picture the size of a stamp, whether to look any closer.</p>
+      <p>Most good games don’t struggle because they’re bad. They struggle because <span class="mark" data-mark="under">the right people never saw them</span>, or saw them and didn’t get it.</p>
+      <p>That second is our job. So is everything that leads up to it, and everything after: the plan, the page, the trailer, the creators, the festival slot, launch week and the first sale.</p>
+      <p class="sign">The people at METHOD//MAGIC</p>
+    </div>
+  </div>
+</section>
+
+<section id="page" class="page paper" aria-labelledby="page-h">
+  <div class="wrap">
+    <div class="page-head">
+      <h2 id="page-h" class="rise">We start where players start: your store page</h2>
+      <p class="rise">This is how we read one. Blue pencil first, the way animators rough a scene before anyone inks it. Every note below is something we change, test and measure.</p>
+    </div>
+
+    <div class="sheet">
+      <svg class="marks" aria-hidden="true"></svg>
+
+      <div class="row">
+        <div class="box store-top">
+          <div class="cap" data-mark="loop"><img src="assets/art/nh-capsule.webp" alt="Nightholme store capsule" width="460" height="215" loading="lazy"></div>
+          <div class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <p class="note">Readable at the size of a stamp. If the name and the promise don’t land here, nothing else on the page gets a chance.</p>
+      </div>
+
+      <div class="row">
+        <div class="box">
+          <div class="vid"><img src="assets/art/nh-1-960.webp" alt="Nightholme gameplay: three survivors run through a burning street" width="960" height="540" loading="lazy"></div>
+          <div class="track" aria-hidden="true"><i data-mark="loop"></i></div>
+        </div>
+        <p class="note low">For most people the first five seconds <b>are</b> the trailer. We cut for them, then for everyone who stays.</p>
+      </div>
+
+      <div class="row">
+        <div class="box shots" data-mark="swap">
+          <img src="assets/art/nh-2-960.webp" alt="" width="960" height="540" loading="lazy">
+          <img src="assets/art/nh-3-960.webp" alt="" width="960" height="540" loading="lazy">
+          <img src="assets/art/lost-960.webp" alt="" width="960" height="540" loading="lazy">
+          <img src="assets/art/signal-960.webp" alt="" width="960" height="540" loading="lazy">
+        </div>
+        <p class="note">Show playing, not menus. The order of these four matters more than anyone expects.</p>
+      </div>
+
+      <div class="row">
+        <div class="box tags" data-mark="ticks" aria-hidden="true">
+          <i style="--w:84px"></i><i style="--w:62px"></i><i style="--w:110px"></i><i style="--w:74px"></i><i style="--w:96px"></i><i style="--w:58px"></i>
+        </div>
+        <p class="note">Tags decide who Steam shows you to. We choose them the way we’d choose who to buy ads for.</p>
+      </div>
+
+      <div class="row">
+        <div class="box buy">
+          <div class="lines" aria-hidden="true"><i></i></div>
+          <span class="wish" data-mark="double">Add to your wishlist</span>
+        </div>
+        <p class="note">On one page we rebuilt, the share of visitors who wishlisted went from <b>2%</b> to <b>22%</b>.<small>When the game, the traffic and the offer line up. Not every page moves that much.</small></p>
+      </div>
+    </div>
+    <p class="fine">A sketch, not a real store page. Art from Nightholme.</p>
+  </div>
+</section>
+
+<section class="work paper" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="work-head">
+      <h2 id="work-h" class="rise">And the rest of the job</h2>
+      <p class="rise">One team, accountable for how the game sells. We do most of it ourselves and bring in specialists where they’re better.</p>
+    </div>
+    <ul class="jobs">
+      <li class="rise"><h3>We play it first</h3><p>Before any plan, we play the build, read the docs and put the game next to the ones it will really compete with.</p></li>
+      <li class="rise"><h3>One plan</h3><p>Positioning, beats, assets, budget, owners and targets, in a single plan everyone works from.</p></li>
+      <li class="rise"><h3>Store page</h3><p>Capsules, tags, copy, screenshots and page flow, tested against what wishlists actually do.</p></li>
+      <li class="rise"><h3>Paid ads</h3><p>Media buying led by strategy and checked daily. On strong-fit games, <strong>$1 to $1.5 a wishlist</strong> in top markets.</p></li>
+      <li class="rise"><h3>Trailers and assets</h3><p>Trailers, cutdowns, shorts and social on a fast in-house loop. For hero trailers and key art we brief and run the right partners.</p></li>
+      <li class="rise"><h3>Creators</h3><p>Selection, briefs, outreach, pricing and reporting. Our campaigns run around <strong>$5 to $7 CPM</strong>; direct deals are often $80 to $90.</p></li>
+      <li class="rise"><h3>Steam, week to week</h3><p>Page updates, playtests, demos, Next Fest, themed festivals, submission timing and launch, and knowing who to call when timing is tight.</p></li>
+      <li class="rise"><h3>Steam know-how</h3><p>Dozens of real campaigns’ worth of how traffic behaves, where pages leak and which changes actually move the numbers.</p></li>
+      <li class="rise"><h3>China</h3><p>Native-language execution, cultural adaptation, and Bilibili and Douyin creator waves timed to your beats.</p></li>
+      <li class="rise"><h3>Everything around it</h3><p>Localization, PR, regional strategy and partners, so nothing falls between vendors.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="worlds" class="worlds night" aria-labelledby="worlds-h">
+  <div class="wrap">
+    <h2 id="worlds-h" class="rise">Some of the worlds we’ve helped bring out</h2>
+    <div class="plates">
+      <figure class="plate p1 rise"><div class="art"><img src="assets/art/ef-1-1920.webp" srcset="assets/art/ef-1-960.webp 960w, assets/art/ef-1-1920.webp 1920w" sizes="(max-width:800px) 100vw, 60vw" width="1920" height="1080" alt="Enginefall: two fighters hold a corridor under a stream of tracer fire" loading="lazy"></div><figcaption><b>Enginefall</b><span>Red Rover Interactive</span></figcaption></figure>
+      <figure class="plate p2 rise"><div class="art"><img src="assets/art/cbp-0-1920.webp" srcset="assets/art/cbp-0-960.webp 960w, assets/art/cbp-0-1920.webp 1920w" sizes="(max-width:800px) 100vw, 42vw" width="1920" height="1080" alt="Conan: The Black Pyramid: a lone warrior in a sunlit stone arena" loading="lazy" style="object-position:42% 50%"></div><figcaption><b>Conan: The Black Pyramid</b><span>Games Farm and Grindstone</span></figcaption></figure>
+      <figure class="plate p3 rise"><div class="art"><img src="assets/art/nh-2-1920.webp" srcset="assets/art/nh-2-960.webp 960w, assets/art/nh-2-1920.webp 1920w" sizes="(max-width:800px) 100vw, 42vw" width="1920" height="1080" alt="Nightholme: a mutated creature lurches out of the dark" loading="lazy" style="object-position:58% 50%"></div><figcaption><b>Nightholme</b><span>Studio Ellipsis</span></figcaption></figure>
+      <figure class="plate p4 rise"><div class="art"><img src="assets/art/heat-1-1920.webp" srcset="assets/art/heat-1-960.webp 960w, assets/art/heat-1-1920.webp 1920w" sizes="(max-width:800px) 100vw, 50vw" width="1920" height="1080" alt="World of Tanks: HEAT: a tank fires as it pushes through a river" loading="lazy"></div><figcaption><b>World of Tanks: HEAT</b><span>Wargaming</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="sofar" class="sofar paper" aria-labelledby="sofar-h">
+  <div class="wrap">
+    <h2 id="sofar-h" class="rise">So far</h2>
+    <div>
+      <p class="prose rise">The games we’ve worked on have collected <span class="mark" data-mark="under">more than 5 million wishlists</span>. Fifteen of them passed 10,000 reviews. Six made Steam’s Top 100 most wishlisted, and <span class="mark" data-mark="circle">Pathfinder: Wrath of the Righteous</span> went to number one on Top Sellers.</p>
+    </div>
+    <div class="clients rise">
+      <span>Studios and publishers we’ve worked with include</span>
+      <img src="assets/client-tencent.png" alt="Tencent" width="672" height="214" loading="lazy">
+      <img src="assets/client-funplus.png" alt="FunPlus" width="662" height="214" loading="lazy">
+      <img class="sq" src="assets/client-krafton.png" alt="Krafton" width="209" height="214" loading="lazy">
+    </div>
+    <svg class="marks" aria-hidden="true"></svg>
+  </div>
+</section>
+
+<section id="talk" class="close night" aria-labelledby="talk-h">
+  <div class="close-art"><img src="assets/art/heat-3-1920.webp" srcset="assets/art/heat-3-960.webp 960w, assets/art/heat-3-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" loading="lazy"></div>
+  <div class="wrap">
+    <h2 id="talk-h" class="rise">If your game deserves better,<span>tell us about it.</span></h2>
+    <p class="rise">Half an hour, no deck needed. Bring a build or a store page link if you have one, and we’ll tell you honestly what we’d do.</p>
+    <div class="actions rise">
+      <a class="btn light" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH">Book a call</a>
+      <span class="quiet">or <a href="mailto:contact@methodmagic.is">contact@methodmagic.is</a></span>
+    </div>
+    <footer>
+      <div><img src="assets/logo.svg" alt="METHOD//MAGIC" width="1028" height="435"><p>© 2026 METHOD//MAGIC. A game success company.</p></div>
+      <div>
+        <p>VELVETSECONDS, UNIPESSOAL LDA · Rua de Alemanha 130, 2775-397 Carcavelos, Lisboa, Portugal</p>
+        <p style="margin-top:10px">Game art from official Steam pages: Nightholme © Studio Ellipsis, Enginefall © Red Rover Interactive, World of Tanks: HEAT © Wargaming, Conan: The Black Pyramid © Games Farm and Grindstone. All marks belong to their owners. Prototype, not the live site.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+</main>
+
+<script>
+{
+  document.documentElement.className = 'js';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // quiet reveals
+  const revealer = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rise').forEach(el => reduce ? el.classList.add('in') : revealer.observe(el));
+
+  // a seeded wobble, so every mark is hand-drawn but the same on each visit
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const f = n => n.toFixed(1);
+
+  function smooth(pts) {
+    let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i], [nx, ny] = pts[i + 1];
+      d += ` Q${f(x)} ${f(y)} ${f((x + nx) / 2)} ${f((y + ny) / 2)}`;
+    }
+    const l = pts[pts.length - 1];
+    return d + ` L${f(l[0])} ${f(l[1])}`;
+  }
+  // a loop that overshoots its start, like a quick circle around something
+  function loop(cx, cy, rx, ry) {
+    const pts = [], start = -2.3 + rnd() * .4, turn = Math.PI * 2 * 1.04, n = 30;
+    for (let i = 0; i <= n; i++) {
+      const t = start + turn * i / n, k = 1 + (rnd() - .5) * .04 + i / n * .035;
+      pts.push([cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k]);
+    }
+    return smooth(pts);
+  }
+  function under(x1, x2, y) {
+    const pts = [], n = 8;
+    for (let i = 0; i <= n; i++) pts.push([x1 + (x2 - x1) * i / n, y + Math.sin(i * 1.3) * 1.6 + (i / n) * 2.4]);
+    return smooth(pts);
+  }
+  // a loose curve from the note to the thing it talks about, with an arrowhead
+  function arrow(x1, y1, x2, y2) {
+    const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 26 - rnd() * 18;
+    const a = Math.atan2(y2 - my, x2 - mx), h = 11;
+    return `M${f(x1)} ${f(y1)} Q${f(mx)} ${f(my)} ${f(x2)} ${f(y2)}` +
+      ` M${f(x2 - h * Math.cos(a - .45))} ${f(y2 - h * Math.sin(a - .45))} L${f(x2)} ${f(y2)} L${f(x2 - h * Math.cos(a + .45))} ${f(y2 - h * Math.sin(a + .45))}`;
+  }
+
+  function draw(svg, items) {
+    seed = 7;
+    const o = svg.getBoundingClientRect();
+    svg.innerHTML = items.map(it => it(o)).flat().map(d => `<path d="${d}"/>`).join('');
+    svg.querySelectorAll('path').forEach((p, i) => {
+      const L = p.getTotalLength();
+      p.style.strokeDasharray = L;
+      p.style.strokeDashoffset = svg.dataset.drawn || reduce ? 0 : L;
+      p.style.transition = `stroke-dashoffset ${Math.min(1.5, .5 + L / 900)}s cubic-bezier(.5,0,.2,1) ${i % 2 ? .45 : 0}s`;
+    });
+  }
+  const rel = (o, r) => ({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height });
+
+  // the store page sketch: a loop around each part, an arrow from each note
+  const sheet = document.querySelector('.sheet .marks');
+  const ticks = (x, y) => `M${f(x - 7)} ${f(y - 1)} L${f(x - 2)} ${f(y + 6)} L${f(x + 10)} ${f(y - 10)}`;
+  const kinds = {
+    loop: (t, pad) => [loop(t.x + t.w / 2, t.y + t.h / 2, t.w / 2 + pad + 4, t.h / 2 + pad)],
+    double: t => [loop(t.x + t.w / 2, t.y + t.h / 2, t.w / 2 + 14, t.h / 2 + 10), loop(t.x + t.w / 2 + 2, t.y + t.h / 2 - 1, t.w / 2 + 19, t.h / 2 + 14)],
+    // swap the first two screenshots: an arc over the top, arrowheads at both ends
+    swap: (t, pad, el, o) => {
+      const [a, b] = [...el.children].slice(0, 2).map(c => rel(o, c.getBoundingClientRect()));
+      const x1 = a.x + a.w / 2, x2 = b.x + b.w / 2, y = t.y - 6, h = 9;
+      return [`M${f(x1)} ${f(y)} Q${f((x1 + x2) / 2)} ${f(y - 44)} ${f(x2)} ${f(y)}`,
+        `M${f(x2 - h)} ${f(y - h * .9)} L${f(x2)} ${f(y)} L${f(x2 + 4)} ${f(y - h * 1.2)}`,
+        `M${f(x1 - 4)} ${f(y - h * 1.2)} L${f(x1)} ${f(y)} L${f(x1 + h)} ${f(y - h * .9)}`];
+    },
+    // tick the tags we'd keep, strike the one we wouldn't
+    ticks: (t, pad, el, o) => [...el.children].flatMap((c, i) => {
+      const r = rel(o, c.getBoundingClientRect());
+      if (i === 2) return [under(r.x - 4, r.x + r.w + 4, r.y + r.h / 2 - 2)];
+      return i < 5 && i !== 3 ? [ticks(r.x + r.w - 4, r.y - 4)] : [];
+    })
+  };
+  const sheetItems = [...document.querySelectorAll('.sheet .row')].map(row => o => {
+    const els = [...row.querySelectorAll('[data-mark]')];
+    const n = rel(o, row.querySelector('.note').getBoundingClientRect());
+    const box = rel(o, row.querySelector('.box').getBoundingClientRect());
+    const paths = els.flatMap(el => kinds[el.dataset.mark](rel(o, el.getBoundingClientRect()), 12, el, o));
+    if (innerWidth > 800) {
+      const t = rel(o, els[0].getBoundingClientRect());
+      const tx = box.x + box.w + 18, ty = Math.max(box.y + 10, Math.min(box.y + box.h - 10, t.y + t.h / 2));
+      paths.push(arrow(n.x - 14, n.y + 14, tx, ty));
+    }
+    return paths;
+  });
+
+  // marks in running text
+  const textMarks = svg => o => [...svg.parentElement.querySelectorAll('.mark')].flatMap(m => {
+    const rects = [...m.getClientRects()];
+    if (m.dataset.mark === 'circle' && rects.length === 1) {
+      const r = rel(o, rects[0]);
+      return [loop(r.x + r.w / 2, r.y + r.h / 2 + 2, r.w / 2 + 16, r.h / 2 + 8)];
+    }
+    return rects.map(rc => { const r = rel(o, rc); return under(r.x, r.x + r.w, r.y + r.h - 1); });
+  });
+
+  // the letter's marks live in its own svg
+  const letter = document.querySelector('.letter .wrap');
+  const lsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  lsvg.setAttribute('class', 'marks'); lsvg.setAttribute('aria-hidden', 'true');
+  letter.style.position = 'relative'; letter.append(lsvg);
+  const sofar = document.querySelector('.sofar .marks');
+  document.querySelector('.sofar .wrap').style.position = 'relative';
+
+  const sets = [[sheet, sheetItems], [lsvg, [textMarks(lsvg)]], [sofar, [textMarks(sofar)]]];
+  const redraw = () => sets.forEach(([s, it]) => draw(s, it));
+
+  const pencil = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      const s = e.target, items = sets.find(x => x[0] === s)[1];
+      setTimeout(() => {
+        draw(s, items); s.getBoundingClientRect(); s.dataset.drawn = 1;
+        requestAnimationFrame(() => s.querySelectorAll('path').forEach(p => p.style.strokeDashoffset = 0));
+      }, 900);
+      pencil.unobserve(s);
+    }
+  }, { threshold: .35 });
+
+  document.fonts.ready.then(() => {
+    redraw();
+    sets.forEach(([s]) => reduce ? s.dataset.drawn = 1 : pencil.observe(s));
+    let t; const sizer = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(redraw, 120); });
+    sizer.observe(document.body);
+  });
+}
+</script>
+</body>
+</html>
