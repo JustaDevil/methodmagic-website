@@ -683,55 +683,95 @@ addEventListener('scroll', () => {
   });
 })();
 
-/* ---------- What We Do: active-segment tracking ---------- */
+/* ---------- What We Do: vertical tabs / phone accordion ----------
+   Desktop: exactly one service open; the rail thumb glides to its tab and the
+   panel's entrance runs in the direction you moved through the list (--dir).
+   Arrow keys, Home and End move between tabs. Phones: each item opens and
+   closes on its own. */
 (function initWWD() {
-  const section = document.querySelector('.wwd');
-  if (!section) return;
-  const segs = [...section.querySelectorAll('[data-seg]')];
-  const anims = [...section.querySelectorAll('[data-anim]')];
-  const caption = section.querySelector('.wwd-caption');
-  const N = segs.length;
-  if (!N) return;
+  const tabs = document.querySelector('.wwd-tabs');
+  if (!tabs) return;
+  const items = [...tabs.querySelectorAll('.wwd-item')];
+  const buttons = items.map((it) => it.querySelector('.wwd-tab'));
+  const thumb = tabs.querySelector('.wwd-thumb');
+  const phone = matchMedia('(max-width: 900px)');
+  let active = Math.max(0, items.findIndex((it) => it.classList.contains('is-open')));
 
-  const titles = segs.map((s) => s.querySelector('.wwd-title').textContent);
-  const kicker = section.querySelector('.wwd-kicker');
-  let active = -1;
-
-  function setActive(i) {
-    if (i === active) return;
-    active = i;
-    for (let k = 0; k < N; k++) segs[k].classList.toggle('active', k === i);
-    for (let k = 0; k < anims.length; k++) anims[k].classList.toggle('active', k === i);
-    if (caption) caption.textContent = titles[i] || '';
+  function setOpen(i, open) {
+    items[i].classList.toggle('is-open', open);
+    buttons[i].setAttribute('aria-expanded', String(open));
   }
 
-  let raf = 0;
-  function onScroll() {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const mid = innerHeight / 2;
-      let best = -1, bestD = Infinity;
-      for (let k = 0; k < N; k++) {
-        const r = segs[k].getBoundingClientRect();
-        const d = Math.abs((r.top + r.height / 2) - mid);
-        if (d < bestD) { bestD = d; best = k; }
-      }
-      if (best >= 0) setActive(best);
-      // Pinned once the label sits below where it would be in normal flow
-      // (first thing in the section, right after its top padding)
-      if (kicker) {
-        const natural = section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop);
-        kicker.classList.toggle('is-stuck', kicker.getBoundingClientRect().top > natural + 1);
+  function placeThumb() {
+    if (!thumb || phone.matches) return;
+    const b = buttons[active];
+    thumb.style.setProperty('--thumb-y', (b.offsetTop - thumb.parentElement.offsetTop) + 'px');
+    thumb.style.setProperty('--thumb-h', b.offsetHeight + 'px');
+  }
+
+  function paintHue() {
+    const hue = items[active].dataset.hue;
+    if (hue) tabs.dataset.hue = hue; else delete tabs.dataset.hue;
+  }
+
+  function select(i) {
+    if (i === active) return;
+    tabs.style.setProperty('--dir', i > active ? 1 : -1);
+    setOpen(active, false);
+    active = i;
+    setOpen(i, true);
+    paintHue();
+    placeThumb();
+  }
+
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => {
+      if (phone.matches) {
+        const open = !items[i].classList.contains('is-open');
+        tabs.style.setProperty('--dir', 1);
+        setOpen(i, open);
+        if (open) active = i;
+      } else {
+        select(i);
       }
     });
+    b.addEventListener('keydown', (e) => {
+      if (phone.matches) return;
+      const last = buttons.length - 1;
+      const to = { ArrowDown: i === last ? 0 : i + 1, ArrowUp: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      buttons[to].focus();
+      select(to);
+    });
+  });
+
+  // Back on desktop: keep exactly one open (the last one opened on the phone)
+  phone.addEventListener('change', () => {
+    if (phone.matches) return;
+    items.forEach((_, k) => setOpen(k, k === active));
+    paintHue();
+    placeThumb();
+  });
+
+  addEventListener('resize', placeThumb);
+  if (document.fonts) document.fonts.ready.then(placeThumb);
+  paintHue();
+  placeThumb();
+  // No transition on the very first placement
+  requestAnimationFrame(() => thumb && thumb.classList.add('is-live'));
+
+  // Hold the first panel's entrance until the section is on screen
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      tabs.classList.add('is-ready');
+      io.disconnect();
+    }, { threshold: 0.25 });
+    io.observe(tabs);
+  } else {
+    tabs.classList.add('is-ready');
   }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  if (lenis) lenis.on('scroll', onScroll);
-  setActive(0);
-  onScroll();
-  setTimeout(onScroll, 500);
 })();
 
 /* ---------- Park animations while their section is off screen ---------- */
