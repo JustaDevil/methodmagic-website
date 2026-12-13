@@ -666,12 +666,13 @@ body.consent-open .scroll-cue { opacity: 0; }
 
 .wv-bar { transform-box: fill-box; transform-origin: bottom; }
 
-/* ---------- What We Do — vertical tabs ----------
-   Desktop: the ten services down the left as tabs, the open one's diagram and
-   copy beside it. Every panel sits in the same grid cell, so the section never
-   changes height as you switch. Phones (max-width 900px): the same markup reads
-   as an accordion, diagram included. script.js (initWWD) moves the rail thumb,
-   sets .is-open and the travel direction (--dir). */
+/* ---------- What We Do — tabs ----------
+   Desktop: the ten services as a row of tabs across the top of one card, the
+   open one's diagram and copy below. Every panel sits in the same grid cell,
+   so the card never changes height as you switch. Between 901 and 1199px the
+   tabs wrap to two rows of five. Phones (max-width 900px): the same markup
+   reads as an accordion. script.js (initWWD) moves the thumb under the open
+   tab, sets .is-open and the travel direction (--dir). */
 
 /* Registered so the hue can ease from one service color to the next */
 @property --hue { syntax: "<color>"; inherits: true; initial-value: #6FA0FF; }
@@ -685,7 +686,7 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd-kicker { margin-bottom: clamp(32px, 5vh, 56px); }
 
 /* Service colors: one hue per kind of work, used only on the step number,
-   the rail thumb, the metric mark and the one key element of each diagram.
+   the tab thumb, the metric mark and the one key element of each diagram.
    blue = planning, teal = Steam, amber = paid and creator reach, coral = China */
 .wwd { --hue: var(--accent-ink); --hue-solid: var(--accent); }
 .wwd [data-hue="steam"] { --hue: #4FC7B5; --hue-solid: #1FA08E; }
@@ -695,9 +696,8 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
-  /* 10 tabs, padded top and bottom (tab rows start at 2) */
-  grid-template-rows: 16px repeat(10, auto) 1fr 16px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
   /* One surface for the whole component, so the copy never sits on the dawn */
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -711,39 +711,43 @@ body.consent-open .scroll-cue { opacity: 0; }
 
 .wwd-item { display: contents; }
 
+/* Tabs flow into the top row(s); every panel is pinned to the last row */
 .wwd-head {
-  grid-column: 1;
-  grid-row: var(--row);
   margin: 0;
   font: inherit;
+  border-bottom: 1px solid var(--line);
 }
+
+.wwd-head + .wwd-panel,
+.wwd-item:not(:first-child) .wwd-head { box-shadow: inset 1px 0 0 var(--line); }
 
 .wwd-tab {
   display: flex;
-  align-items: baseline;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
   width: 100%;
-  padding: 14px 24px 14px 32px;
+  height: 100%;
+  padding: 20px 16px 22px;
   border: 0;
   background: none;
   color: var(--ink-3);
   font-family: var(--display);
-  font-size: clamp(17px, 1.35vw, 20px);
+  font-size: clamp(15px, 1.1vw, 17px);
   font-weight: 500;
-  line-height: 1.25;
-  white-space: nowrap;
+  line-height: 1.2;
   text-align: left;
   cursor: pointer;
-  transition: color 240ms var(--ease);
+  transition: color 240ms var(--ease), background-color 240ms var(--ease);
 }
 
-.wwd-tab:hover { color: var(--ink-2); }
-.wwd-item.is-open .wwd-tab { color: var(--ink); cursor: default; }
-.wwd-tab:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
+.wwd-tab:hover { color: var(--ink-2); background: rgba(238, 239, 245, 0.025); }
+.wwd-item.is-open .wwd-tab { color: var(--ink); background: rgba(238, 239, 245, 0.035); cursor: default; }
+.wwd-tab:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -4px; border-radius: 8px; }
 
 .wwd-num {
   flex: none;
-  min-width: 2ch;
   font-family: var(--font);
   font-size: 13px;
   font-weight: 500;
@@ -755,43 +759,40 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd-item.is-open .wwd-num { color: var(--hue); }
 
 .wwd-name {
-  display: inline-block;
+  display: block;
+  text-wrap: balance;
   transition: transform 450ms var(--ease);
 }
 
-.wwd-item.is-open .wwd-name { transform: translateX(4px); }
+.wwd-item.is-open .wwd-name { transform: translateY(-2px); }
+
+.wwd-name .nw { white-space: nowrap; }
 
 .wwd-plus { display: none; }
 
-/* The rail: a hairline down the tab list; the thumb glides to the open tab */
-.wwd-rail {
-  grid-column: 1;
-  grid-row: 2 / 12;
-  position: relative;
-  margin-left: 16px;
-  width: 1px;
-  background: var(--line-strong);
-  pointer-events: none;
-}
-
+/* The thumb: a short bar that glides along under the tabs to the open one */
 .wwd-thumb {
   position: absolute;
   top: 0;
-  left: -1px;
-  width: 3px;
-  height: var(--thumb-h, 52px);
+  left: 0;
+  z-index: 2;
+  width: var(--thumb-w, 120px);
+  height: 2px;
   border-radius: 2px;
   background: var(--hue);
-  transform: translateY(var(--thumb-y, 0px));
+  box-shadow: 0 0 12px var(--hue);
+  transform: translate(var(--thumb-x, 0px), var(--thumb-y, 0px));
+  pointer-events: none;
 }
 
-.wwd-thumb.is-live { transition: transform 450ms var(--ease), height 450ms var(--ease); }
+.wwd-thumb.is-live {
+  transition: transform 520ms var(--ease), width 520ms var(--ease);
+}
 
 .wwd-panel {
-  grid-column: 2;
-  grid-row: 1 / -1;
+  grid-column: 1 / -1;
+  grid-row: -2 / -1;
   min-width: 0;
-  border-left: 1px solid var(--line);
   opacity: 0;
   visibility: hidden;
   transition: opacity 120ms var(--ease), visibility 0s linear 120ms;
@@ -800,12 +801,12 @@ body.consent-open .scroll-cue { opacity: 0; }
 .wwd-item.is-open .wwd-panel {
   opacity: 1;
   visibility: visible;
-  transition: opacity 240ms var(--ease), visibility 0s;
+  transition: opacity 200ms var(--ease), visibility 0s;
 }
 
 .wwd-panel-inner {
   display: grid;
-  grid-template-rows: minmax(340px, 1fr) auto;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   height: 100%;
 }
 
@@ -815,8 +816,8 @@ body.consent-open .scroll-cue { opacity: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 340px;
-  padding: 40px 0;
+  min-height: clamp(380px, 48vh, 480px);
+  padding: 48px 0;
   background-image: radial-gradient(rgba(238, 239, 245, 0.05) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: center;
@@ -828,13 +829,8 @@ body.consent-open .scroll-cue { opacity: 0; }
   flex-direction: column;
   justify-content: center;
   gap: 16px;
-  padding: clamp(28px, 3vw, 48px);
-  border-top: 1px solid var(--line);
-}
-
-@media (min-width: 1200px) {
-  .wwd-panel-inner { grid-template-rows: none; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  .wwd-copy { border-top: 0; border-left: 1px solid var(--line); }
+  padding: clamp(32px, 4vw, 64px);
+  border-left: 1px solid var(--line);
 }
 
 .wwd-title {
@@ -856,20 +852,26 @@ body.consent-open .scroll-cue { opacity: 0; }
   text-wrap: pretty;
 }
 
-/* Arrival: the open panel's copy rises in from the side of the list you
-   travelled from (--dir is 1 going down the list, -1 going up), title first.
-   The diagram replays its own entrance (see the diagram section below). */
+@media (max-width: 1199px) and (min-width: 901px) {
+  .wwd-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
+  .wwd-item:nth-child(7) .wwd-head { box-shadow: none; }
+}
+
+/* Arrival: the copy slides in from the side of the row you travelled from
+   (--dir is 1 moving right, -1 moving left), title first; the board slides a
+   little less, so the two layers part slightly. Each diagram then plays its
+   own entrance (What We Do: entrances, below). */
 @keyframes wwdIn {
-  from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 16px)); }
+  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); }
 }
 
 @keyframes wwdStageIn {
-  from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 8px)) scale(0.985); }
+  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 14px)); }
 }
 
-.wwd-item.is-open .wwd-stage { animation: wwdStageIn 520ms var(--ease) both; }
-.wwd-item.is-open .wwd-title { animation: wwdIn 520ms var(--ease) 60ms both; }
-.wwd-item.is-open .wwd-body { animation: wwdIn 520ms var(--ease) 120ms both; }
+.wwd-item.is-open .wwd-stage { animation: wwdStageIn 560ms var(--ease) both; }
+.wwd-item.is-open .wwd-title { animation: wwdIn 560ms var(--ease) 40ms both; }
+.wwd-item.is-open .wwd-body { animation: wwdIn 560ms var(--ease) 110ms both; }
 
 /* First paint: no entrance until the section is actually on screen */
 .wwd-tabs:not(.is-ready) .wwd-item.is-open * { animation-play-state: paused; }
@@ -884,14 +886,22 @@ body.consent-open .scroll-cue { opacity: 0; }
   .wwd-item { display: block; }
   .wwd-item + .wwd-item { border-top: 1px solid var(--line); }
 
-  .wwd-rail { display: none; }
+  .wwd-thumb { display: none; }
+  .wwd-head { border-bottom: 0; }
+  .wwd-item:not(:first-child) .wwd-head { box-shadow: none; }
 
   .wwd-tab {
+    flex-direction: row;
     align-items: center;
+    gap: 16px;
     padding: 20px;
     font-size: 19px;
     color: var(--ink-2);
+    background: none;
   }
+
+  .wwd-tab:hover { background: none; }
+  .wwd-item.is-open .wwd-tab { background: none; }
 
   .wwd-item.is-open .wwd-tab { color: var(--ink); cursor: pointer; }
   .wwd-item.is-open .wwd-name { transform: none; }
@@ -941,6 +951,7 @@ body.consent-open .scroll-cue { opacity: 0; }
   .wwd-panel-inner {
     display: flex;
     flex-direction: column;
+    grid-template-columns: none;
     height: auto;
     min-height: 0;
     overflow: hidden;
@@ -948,12 +959,14 @@ body.consent-open .scroll-cue { opacity: 0; }
   }
 
   .wwd-copy { order: -1; padding: 0 20px 0 calc(20px + 2ch + 16px); border: 0; }
+  .wwd-item.is-open .wwd-title, .wwd-item.is-open .wwd-body { animation-name: dgFade; }
   .wwd-title { display: none; }
   .wwd-body { font-size: 17px; }
 
   .wwd-stage {
     min-height: 0;
     height: 280px;
+    padding: 0;
     margin-bottom: 8px;
   }
 
@@ -1066,19 +1079,148 @@ body.consent-open .scroll-cue { opacity: 0; }
   color: var(--ink-2);
 }
 
-.a-draw { stroke-dasharray: var(--len, 300); }
+/* ---------- What We Do: entrances ----------
+   Each diagram tells its own story when its tab opens. The animations are only
+   declared under .is-open, so opening a tab again replays them. --d delays a
+   step, --dur overrides a length; SVG strokes that draw use pathLength="100".
+   Shared moves:
+     a-fade, a-up   fade, fade and rise        a-pop    scale in, small overshoot
+     a-draw         a stroke draws itself      a-ring   one ripple out, then gone
+     a-rise, a-growx  bars grow                a-pulse  a spark runs along a path
+   Per service:
+     a-deal    01  three genre cards dealt from one deck, the pick lifts
+     a-travel  02  a playhead runs the timeline, beats pop as it passes
+     data-count 03 the result counts up from 2% to 22% (script.js)
+     a-pulse   04  traffic runs in to one cost point, then out to the cohorts
+     a-flip    05  the video tile flips round, its outline draws, edits render
+     a-stage   06  creators rise onto the stage, a spotlight finds the pick
+     a-left    07  the checklist fills top to bottom, ticks follow the line
+     a-drop, a-fall 08  the funnel drops into place, one visitor falls through
+     a-unfurl  09  the flag swings open, the platforms pop in
+     a-stack   10  the layers land one by one into one stack */
 
-@keyframes dgDraw { from { stroke-dashoffset: var(--len, 300); } to { stroke-dashoffset: 0; } }
+.a-draw { stroke-dasharray: 100; stroke-dashoffset: 100; }
+.a-pulse { stroke-dasharray: 16 200; stroke-dashoffset: 16; opacity: 0; }
+.a-ring, .a-travel, .a-fall { opacity: 0; }
+
+@keyframes dgDraw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes dgFade { from { opacity: 0; } }
 @keyframes dgUp { from { opacity: 0; transform: translateY(8px); } }
+@keyframes dgLeft { from { opacity: 0; transform: translateX(-10px); } }
 @keyframes dgRise { from { transform: scaleY(0); } }
 @keyframes dgGrowX { from { transform: scaleX(0); } }
+@keyframes dgPop {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dgRing {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+@keyframes dgPulse {
+  0% { opacity: 1; stroke-dashoffset: 16; }
+  90% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: -100; }
+}
+@keyframes dgTravel {
+  0% { opacity: 1; transform: none; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--tx)); }
+}
+@keyframes dgDeal {
+  0% { opacity: 0; transform: translate(var(--fx), 24px) rotate(var(--fr)) scale(0.92); }
+  30% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dgLift {
+  to { transform: translateY(-10px); box-shadow: 0 18px 36px -12px color-mix(in srgb, var(--hue) 55%, transparent); }
+}
+@keyframes dgFlip {
+  0% { opacity: 0; transform: scaleX(0.05) skewY(8deg); }
+  60% { opacity: 1; transform: scaleX(1.06) skewY(-2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dgStage { from { transform: translateY(105%); } }
+@keyframes dgSpot {
+  0% { opacity: 0; transform: translateX(-60%) scaleX(0.4); }
+  100% { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes dgPick { from { background-color: #4A5062; } }
+@keyframes dgPickBorder { from { border-color: var(--line-strong); } }
+@keyframes dgDrop {
+  0% { opacity: 0; transform: translateY(-36px); }
+  70% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dgFall {
+  0% { opacity: 0; transform: none; }
+  10% { opacity: 1; }
+  45% { transform: translateY(66px); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(132px); }
+}
+@keyframes dgUnfurl {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0 round 12px); transform: perspective(700px) rotateY(-38deg) translateX(-24px); }
+  25% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0 0 0 0 round 12px); transform: none; }
+}
+@keyframes dgStack {
+  0% { opacity: 0; transform: translateY(-56px); }
+  65% { opacity: 1; transform: translateY(4px); }
+  82% { transform: translateY(-2px); }
+  100% { opacity: 1; transform: none; }
+}
 
-.wwd-item.is-open .a-draw { animation: dgDraw 900ms var(--ease) var(--d, 0ms) both; }
 .wwd-item.is-open .a-fade { animation: dgFade 500ms var(--ease) var(--d, 0ms) both; }
 .wwd-item.is-open .a-up { animation: dgUp 500ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-left { animation: dgLeft 420ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-draw { animation: dgDraw var(--dur, 900ms) var(--ease-d, var(--ease)) var(--d, 0ms) both; }
+.wwd-item.is-open .a-pop { transform-box: fill-box; transform-origin: center; animation: dgPop 460ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-ring { transform-box: fill-box; transform-origin: center; animation: dgRing 700ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-pulse { animation: dgPulse 520ms cubic-bezier(0.45, 0, 0.55, 1) var(--d, 0ms) both; }
+.wwd-item.is-open .a-travel { animation: dgTravel var(--dur, 1000ms) linear var(--d, 0ms) both; }
 .wwd-item.is-open .a-rise { transform-box: fill-box; transform-origin: bottom; animation: dgRise 800ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-rise.a-slow { animation-duration: 1100ms; }
 .wwd-item.is-open .a-growx { transform-box: fill-box; transform-origin: left; animation: dgGrowX 700ms var(--ease) var(--d, 0ms) both; }
+
+/* 01: dealt from the deck, then the pick lifts and takes the hue */
+.wwd-item.is-open .a-deal { animation: dgDeal 620ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-deal.is-pick {
+  animation: dgDeal 620ms var(--ease) var(--d, 0ms) both, dgLift 420ms var(--ease) 720ms forwards, dgPickBorder 420ms var(--ease) 720ms both;
+}
+.wwd-item.is-open .a-deal.is-pick .dg-ico { animation: dgPick 420ms var(--ease) 720ms both; }
+.wwd-item.is-open .a-deal.is-pick .dg-card-label { animation: dgFade 420ms var(--ease) 720ms both; }
+
+/* 05: the tile flips round on its centre */
+.wwd-item.is-open .a-flip { transform-box: fill-box; transform-origin: center; animation: dgFlip 560ms var(--ease) both; }
+
+/* 06: creators step up from below the card edge; a spotlight finds the pick */
+.dg-creator { overflow: hidden; }
+.wwd-item.is-open .a-stage { animation: dgStage 620ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .dg-creator.is-pick { animation: dgPickBorder 400ms var(--ease) 620ms both; }
+.wwd-item.is-open .dg-creator.is-pick .dg-sil { animation: dgStage 620ms var(--ease) both, dgPick 400ms var(--ease) 620ms both; }
+.dg-spot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 140%;
+  height: 100%;
+  background: radial-gradient(ellipse 50% 90% at 50% 0%, color-mix(in srgb, var(--hue) 26%, transparent), transparent 70%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wwd-item.is-open .dg-spot { transform-origin: top center; animation: dgSpot 600ms var(--ease) 560ms both; }
+
+/* 08: the funnel drops into place, then one visitor falls through it */
+.wwd-item.is-open .a-drop { animation: dgDrop 560ms var(--ease) var(--d, 0ms) both; }
+.wwd-item.is-open .a-fall { animation: dgFall 760ms cubic-bezier(0.5, 0, 0.75, 0) var(--d, 0ms) both; }
+
+/* 09: the flag swings open like a door */
+.wwd-item.is-open .a-unfurl { transform-origin: left center; animation: dgUnfurl 800ms var(--ease) var(--d, 0ms) both; }
+
+/* 10: the layers land on one another, bottom first */
+.wwd-item.is-open .a-stack { animation: dgStack 620ms var(--ease) var(--d, 0ms) both; }
 
 /* ---------- Clients ---------- */
 
@@ -1194,6 +1336,8 @@ body.consent-open .scroll-cue { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .nums-mask-img, .wwd-panel * { animation: none !important; }
   .wwd-name, .wwd-thumb, .wwd-plus::after, .wwd-panel { transition: none !important; }
+  .a-pulse, .a-ring, .a-travel, .a-fall, .dg-spot { display: none; }
+  .a-draw { stroke-dashoffset: 0; }
   html { scroll-behavior: auto; }
 }
 

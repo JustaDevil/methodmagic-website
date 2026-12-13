@@ -77,7 +77,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body>
 
@@ -199,14 +199,14 @@
     </div>
   </section>
 
-  <!-- WHAT WE DO — vertical tabs (desktop) / accordion (phones)
-       Desktop: the service list down the left, the open service's diagram and
-       copy beside it. Phones: the same markup reads as an accordion. -->
+  <!-- WHAT WE DO — tabs (desktop) / accordion (phones)
+       Desktop: the ten services as a row of tabs, the open service's diagram
+       and copy below. Phones: the same markup reads as an accordion. -->
   <section class="wwd" id="services">
     <h2 class="wwd-kicker"><span class="sl">//</span> What we do</h2>
     <div class="wwd-tabs">
-      <span class="wwd-rail" aria-hidden="true"><span class="wwd-thumb"></span></span>
-      <div class="wwd-item is-open" style="--row: 2;">
+      <span class="wwd-thumb" aria-hidden="true"></span>
+      <div class="wwd-item is-open">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-0" aria-controls="wwd-panel-0" aria-expanded="true">
             <span class="wwd-num" aria-hidden="true">01</span>
@@ -219,11 +219,11 @@
             <div class="wwd-stage" aria-hidden="true">
               <div class="dg">
                 <div class="dg-cards">
-                  <div class="dg-card a-up"><span class="dg-ico" style="--ico: url('assets/icon-swords.png');"></span><span class="dg-card-label">Action</span></div>
-                  <div class="dg-card is-pick a-up" style="--d: 80ms;"><span class="dg-ico" style="--ico: url('assets/icon-shield.png');"></span><span class="dg-card-label">RPG</span></div>
-                  <div class="dg-card a-up" style="--d: 160ms;"><span class="dg-ico" style="--ico: url('assets/icon-knight.png');"></span><span class="dg-card-label">Strategy</span></div>
+                  <div class="dg-card a-deal" style="--fx: 120%; --fr: -14deg;"><span class="dg-ico" style="--ico: url('assets/icon-swords.png');"></span><span class="dg-card-label">Action</span></div>
+                  <div class="dg-card is-pick a-deal" style="--fx: 0%; --fr: 0deg; --d: 90ms;"><span class="dg-ico" style="--ico: url('assets/icon-shield.png');"></span><span class="dg-card-label">RPG</span></div>
+                  <div class="dg-card a-deal" style="--fx: -120%; --fr: 14deg; --d: 180ms;"><span class="dg-ico" style="--ico: url('assets/icon-knight.png');"></span><span class="dg-card-label">Strategy</span></div>
                 </div>
-                <div class="dg-cap">fit · positioning · approach</div>
+                <div class="dg-cap a-fade" style="--d: 700ms;">fit · positioning · approach</div>
               </div>
             </div>
             <div class="wwd-copy">
@@ -233,11 +233,11 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" style="--row: 3;">
+      <div class="wwd-item">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-1" aria-controls="wwd-panel-1" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">02</span>
-            <span class="wwd-name">Go-to-market planning</span>
+            <span class="wwd-name"><span class="nw">Go-to-market</span> planning</span>
             <span class="wwd-plus" aria-hidden="true"></span>
           </button>
         </h3>
@@ -247,16 +247,18 @@
               <div class="dg">
                 <svg class="dg-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
                   <line x1="40" y1="88" x2="320" y2="88" class="s-base" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="40" y1="88" x2="320" y2="88" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" style="--len: 280;"/>
-                  <line x1="190" y1="76" x2="190" y2="48" class="s-mid a-fade" stroke-width="1.5" style="--d: 360ms;"/>
-                  <text x="190" y="36" text-anchor="middle" class="a-fade" style="--d: 360ms;">demo</text>
-                  <circle cx="60" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2"/>
-                  <circle cx="125" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 180ms;"/>
-                  <circle cx="190" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 360ms;"/>
-                  <circle cx="255" cy="88" r="6" class="f-bg s-mid a-fade" stroke-width="2" style="--d: 540ms;"/>
-                  <circle cx="320" cy="88" r="8" class="f-acc a-fade" style="--d: 720ms;"/>
+                  <line x1="40" y1="88" x2="320" y2="88" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" pathLength="100" style="--dur: 1100ms;"/>
+                  <line x1="190" y1="76" x2="190" y2="48" class="s-mid a-fade" stroke-width="1.5" style="--d: 600ms;"/>
+                  <text x="190" y="36" text-anchor="middle" class="a-up" style="--d: 600ms;">demo</text>
+                  <circle cx="60" cy="88" r="6" class="f-bg s-mid a-pop" stroke-width="2" style="--d: 80ms;"/>
+                  <circle cx="125" cy="88" r="6" class="f-bg s-mid a-pop" stroke-width="2" style="--d: 330ms;"/>
+                  <circle cx="190" cy="88" r="6" class="f-bg s-mid a-pop" stroke-width="2" style="--d: 590ms;"/>
+                  <circle cx="255" cy="88" r="6" class="f-bg s-mid a-pop" stroke-width="2" style="--d: 840ms;"/>
+                  <circle cx="320" cy="88" r="8" class="f-acc a-pop" style="--d: 1100ms;"/>
+                  <circle cx="320" cy="88" r="8" class="s-acc a-ring" stroke-width="2" style="--d: 1150ms;"/>
+                  <circle cx="40" cy="88" r="4" class="f-acc a-travel" style="--tx: 280px; --dur: 1100ms;"/>
                   <text x="60" y="124" text-anchor="middle">announce</text>
-                  <text x="320" y="124" text-anchor="middle" class="t-acc">launch</text>
+                  <text x="320" y="124" text-anchor="middle" class="t-acc a-fade" style="--d: 1100ms;">launch</text>
                 </svg>
                 <div class="dg-cap">one timeline · every beat</div>
               </div>
@@ -268,7 +270,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="steam" style="--row: 4;">
+      <div class="wwd-item" data-hue="steam">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-2" aria-controls="wwd-panel-2" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">03</span>
@@ -279,16 +281,16 @@
         <div class="wwd-panel" id="wwd-panel-2" role="region" aria-labelledby="wwd-tab-2">
           <div class="wwd-panel-inner">
             <div class="wwd-stage" aria-hidden="true">
-              <img class="dg-logo" src="assets/steam-logo.png" alt="">
+              <img class="dg-logo a-fade" src="assets/steam-logo.png" alt="">
               <div class="dg">
                 <svg class="dg-svg" viewBox="0 0 360 240" fill="none" aria-hidden="true">
                   <line x1="60" y1="200" x2="300" y2="200" class="s-base" stroke-width="1.5" stroke-linecap="round"/>
                   <rect x="96" y="186" width="48" height="14" rx="4" class="f-mid a-rise"/>
-                  <text x="120" y="172" text-anchor="middle" class="t-big">2%</text>
-                  <path d="M152,176 C184,176 184,120 204,120" class="s-mid" stroke-width="1.5" stroke-dasharray="4 6"/>
-                  <path d="M202,114 L212,120 L202,126 Z" class="f-mid"/>
-                  <rect x="216" y="46" width="48" height="154" rx="4" class="f-brand a-rise" style="--d: 200ms;"/>
-                  <text x="240" y="32" text-anchor="middle" class="t-acc t-big a-fade" style="--d: 600ms;">22%</text>
+                  <text x="120" y="172" text-anchor="middle" class="t-big a-fade">2%</text>
+                  <path d="M152,176 C184,176 184,120 204,120" class="s-mid a-draw" stroke-width="1.5" pathLength="100" style="--d: 250ms; --dur: 500ms;"/>
+                  <path d="M202,114 L212,120 L202,126 Z" class="f-mid a-fade" style="--d: 650ms;"/>
+                  <rect x="216" y="46" width="48" height="154" rx="4" class="f-brand a-rise a-slow" style="--d: 600ms;"/>
+                  <text x="240" y="32" text-anchor="middle" class="t-acc t-big a-fade" style="--d: 600ms;" data-count="2-22" data-count-suffix="%">22%</text>
                   <text x="120" y="224" text-anchor="middle">before</text>
                   <text x="240" y="224" text-anchor="middle">after</text>
                 </svg>
@@ -302,7 +304,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="reach" style="--row: 5;">
+      <div class="wwd-item" data-hue="reach">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-3" aria-controls="wwd-panel-3" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">04</span>
@@ -323,22 +325,29 @@
                     <circle cx="40" cy="140" r="5" class="f-mid"/>
                     <circle cx="40" cy="216" r="5" class="f-mid"/>
                   </g>
-                  <g class="a-up" style="--d: 160ms;">
-                    <text x="180" y="100" text-anchor="middle" class="t-acc t-big">$1–1.5 / wishlist</text>
-                    <circle cx="180" cy="140" r="16" class="f-bg s-acc" stroke-width="2"/>
-                    <circle cx="180" cy="140" r="6" class="f-acc"/>
+                  <path d="M48,64 C110,64 120,140 160,140" class="s-acc a-pulse" stroke-width="2" stroke-linecap="round" pathLength="100" style="--d: 150ms;"/>
+                  <path d="M48,140 L160,140" class="s-acc a-pulse" stroke-width="2" stroke-linecap="round" pathLength="100" style="--d: 230ms;"/>
+                  <path d="M48,216 C110,216 120,140 160,140" class="s-acc a-pulse" stroke-width="2" stroke-linecap="round" pathLength="100" style="--d: 310ms;"/>
+                  <g>
+                    <text x="180" y="100" text-anchor="middle" class="t-acc t-big a-up" style="--d: 700ms;">$1–1.5 / wishlist</text>
+                    <circle cx="180" cy="140" r="16" class="f-bg s-acc a-pop" stroke-width="2" style="--d: 620ms;"/>
+                    <circle cx="180" cy="140" r="6" class="f-acc a-pop" style="--d: 680ms;"/>
+                    <circle cx="180" cy="140" r="16" class="s-acc a-ring" stroke-width="2" style="--d: 700ms;"/>
                   </g>
-                  <g class="a-fade" style="--d: 360ms;">
+                  <g class="a-fade" style="--d: 760ms;">
                     <path d="M198,132 C236,116 252,72 292,68" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
                     <path d="M198,140 L292,140" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
                     <path d="M198,148 C236,164 252,208 292,212" class="s-base" stroke-width="1.5" stroke-dasharray="4 6"/>
-                    <circle cx="300" cy="68" r="5" class="f-mid"/>
-                    <circle cx="300" cy="140" r="5" class="f-mid"/>
-                    <circle cx="300" cy="212" r="5" class="f-mid"/>
-                    <text x="300" y="48" text-anchor="middle">playtests</text>
-                    <text x="300" y="120" text-anchor="middle">demos</text>
-                    <text x="300" y="240" text-anchor="middle">launch</text>
                   </g>
+                  <path d="M198,132 C236,116 252,72 292,68" class="s-acc a-pulse" stroke-width="2" stroke-linecap="round" pathLength="100" style="--d: 820ms;"/>
+                  <path d="M198,140 L292,140" class="s-acc a-pulse" stroke-width="2" stroke-linecap="round" pathLength="100" style="--d: 900ms;"/>
+                  <path d="M198,148 C236,164 252,208 292,212" class="s-acc a-pulse" stroke-width="2" stroke-linecap="round" pathLength="100" style="--d: 980ms;"/>
+                  <circle cx="300" cy="68" r="5" class="f-mid a-pop" style="--d: 1180ms;"/>
+                  <circle cx="300" cy="140" r="5" class="f-mid a-pop" style="--d: 1260ms;"/>
+                  <circle cx="300" cy="212" r="5" class="f-mid a-pop" style="--d: 1340ms;"/>
+                  <text x="300" y="48" text-anchor="middle" class="a-fade" style="--d: 1180ms;">playtests</text>
+                  <text x="300" y="120" text-anchor="middle" class="a-fade" style="--d: 1260ms;">demos</text>
+                  <text x="300" y="240" text-anchor="middle" class="a-fade" style="--d: 1340ms;">launch</text>
                 </svg>
                 <div class="dg-cap">cohorts that compound</div>
               </div>
@@ -350,7 +359,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="reach" style="--row: 6;">
+      <div class="wwd-item" data-hue="reach">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-4" aria-controls="wwd-panel-4" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">05</span>
@@ -363,13 +372,14 @@
             <div class="wwd-stage" aria-hidden="true">
               <div class="dg">
                 <svg class="dg-svg" viewBox="0 0 360 228" fill="none" aria-hidden="true">
-                  <g class="a-up">
+                  <g class="a-flip">
                     <rect x="120" y="8" width="120" height="120" rx="24" class="f-base s-mid" stroke-width="1.5"/>
-                    <path d="M168,48 L200,68 L168,88 Z" class="f-acc"/>
                   </g>
-                  <rect x="92" y="164" width="176" height="8" rx="4" fill="rgba(238,239,245,0.36)" class="a-growx" style="--d: 200ms;"/>
-                  <rect x="92" y="188" width="124" height="8" rx="4" fill="rgba(238,239,245,0.22)" class="a-growx" style="--d: 300ms;"/>
-                  <rect x="92" y="212" width="84" height="8" rx="4" fill="rgba(238,239,245,0.12)" class="a-growx" style="--d: 400ms;"/>
+                  <path d="M168,48 L200,68 L168,88 Z" class="f-acc a-pop" style="--d: 420ms;"/>
+                  <rect x="120" y="8" width="120" height="120" rx="24" class="s-acc a-draw" stroke-width="1.5" pathLength="100" style="--d: 300ms; --dur: 700ms;"/>
+                  <rect x="92" y="164" width="176" height="8" rx="4" fill="rgba(238,239,245,0.36)" class="a-growx" style="--d: 520ms;"/>
+                  <rect x="92" y="188" width="124" height="8" rx="4" fill="rgba(238,239,245,0.22)" class="a-growx" style="--d: 640ms;"/>
+                  <rect x="92" y="212" width="84" height="8" rx="4" fill="rgba(238,239,245,0.12)" class="a-growx" style="--d: 760ms;"/>
                 </svg>
                 <div class="dg-cap">trailers · cutdowns · shorts</div>
               </div>
@@ -381,7 +391,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="reach" style="--row: 7;">
+      <div class="wwd-item" data-hue="reach">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-5" aria-controls="wwd-panel-5" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">06</span>
@@ -394,11 +404,11 @@
             <div class="wwd-stage" aria-hidden="true">
               <div class="dg">
                 <div class="dg-cards">
-                  <div class="dg-card dg-creator a-up" style="height: 140px;"><span class="dg-sil" style="--sil: url('assets/silhouette_left.png'); height: 100px;"></span></div>
-                  <div class="dg-card dg-creator is-pick a-up" style="--d: 80ms; height: 156px;"><span class="dg-sil" style="--sil: url('assets/silhouette_center.png'); height: 112px;"></span></div>
-                  <div class="dg-card dg-creator a-up" style="--d: 160ms; height: 132px;"><span class="dg-sil" style="--sil: url('assets/silhouette_right.png'); height: 96px;"></span></div>
+                  <div class="dg-card dg-creator" style="height: 140px;"><span class="dg-sil a-stage" style="--sil: url('assets/silhouette_left.png'); height: 100px; --d: 120ms;"></span></div>
+                  <div class="dg-card dg-creator is-pick" style="height: 156px;"><span class="dg-spot" aria-hidden="true"></span><span class="dg-sil a-stage" style="--sil: url('assets/silhouette_center.png'); height: 112px;"></span></div>
+                  <div class="dg-card dg-creator" style="height: 132px;"><span class="dg-sil a-stage" style="--sil: url('assets/silhouette_right.png'); height: 96px; --d: 240ms;"></span></div>
                 </div>
-                <div class="dg-cap"><span class="acc">~$5–7 CPM</span> vs $80–90 direct</div>
+                <div class="dg-cap a-fade" style="--d: 800ms;"><span class="acc">~$5–7 CPM</span> vs $80–90 direct</div>
               </div>
             </div>
             <div class="wwd-copy">
@@ -408,7 +418,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="steam" style="--row: 8;">
+      <div class="wwd-item" data-hue="steam">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-6" aria-controls="wwd-panel-6" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">07</span>
@@ -419,22 +429,24 @@
         <div class="wwd-panel" id="wwd-panel-6" role="region" aria-labelledby="wwd-tab-6">
           <div class="wwd-panel-inner">
             <div class="wwd-stage" aria-hidden="true">
-              <img class="dg-logo" src="assets/steam-logo.png" alt="">
+              <img class="dg-logo a-fade" src="assets/steam-logo.png" alt="">
               <div class="dg">
                 <svg class="dg-svg" viewBox="0 0 360 232" fill="none" aria-hidden="true">
                   <line x1="96" y1="32" x2="96" y2="200" class="s-base" stroke-width="1.5"/>
-                  <circle cx="96" cy="32" r="12" class="f-bg s-mid" stroke-width="1.5"/>
-                  <path d="M90,32 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20;"/>
-                  <circle cx="96" cy="88" r="12" class="f-bg s-mid" stroke-width="1.5"/>
-                  <path d="M90,88 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 200ms;"/>
-                  <circle cx="96" cy="144" r="12" class="f-bg s-mid" stroke-width="1.5"/>
-                  <path d="M90,144 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 400ms;"/>
-                  <circle cx="96" cy="200" r="12" class="f-bg s-acc" stroke-width="1.5"/>
-                  <path d="M90,200 l4.5,5 l8,-10" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--len: 20; --d: 600ms;"/>
-                  <text x="124" y="36">next fest</text>
-                  <text x="124" y="92">playtest</text>
-                  <text x="124" y="148">approvals</text>
-                  <text x="124" y="204" class="t-acc">launch · live</text>
+                  <line x1="96" y1="32" x2="96" y2="200" class="s-acc a-draw" stroke-width="1.5" pathLength="100" style="--dur: 900ms; --ease-d: linear;"/>
+                  <circle cx="96" cy="32" r="12" class="f-bg s-mid a-pop" stroke-width="1.5"/>
+                  <path d="M90,32 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" style="--d: 80ms; --dur: 300ms;"/>
+                  <circle cx="96" cy="88" r="12" class="f-bg s-mid a-pop" stroke-width="1.5" style="--d: 300ms;"/>
+                  <path d="M90,88 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" style="--d: 380ms; --dur: 300ms;"/>
+                  <circle cx="96" cy="144" r="12" class="f-bg s-mid a-pop" stroke-width="1.5" style="--d: 600ms;"/>
+                  <path d="M90,144 l4.5,5 l8,-10" class="s-mid a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" style="--d: 680ms; --dur: 300ms;"/>
+                  <circle cx="96" cy="200" r="12" class="f-bg s-acc a-pop" stroke-width="1.5" style="--d: 900ms;"/>
+                  <path d="M90,200 l4.5,5 l8,-10" class="s-acc a-draw" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" style="--d: 980ms; --dur: 300ms;"/>
+                  <circle cx="96" cy="200" r="12" class="s-acc a-ring" stroke-width="2" style="--d: 1100ms;"/>
+                  <text x="124" y="36" class="a-left" style="--d: 0ms;">next fest</text>
+                  <text x="124" y="92" class="a-left" style="--d: 300ms;">playtest</text>
+                  <text x="124" y="148" class="a-left" style="--d: 600ms;">approvals</text>
+                  <text x="124" y="204" class="t-acc a-left" style="--d: 900ms;">launch · live</text>
                 </svg>
                 <div class="dg-cap">submission → live</div>
               </div>
@@ -446,7 +458,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="steam" style="--row: 9;">
+      <div class="wwd-item" data-hue="steam">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-7" aria-controls="wwd-panel-7" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">08</span>
@@ -457,28 +469,30 @@
         <div class="wwd-panel" id="wwd-panel-7" role="region" aria-labelledby="wwd-tab-7">
           <div class="wwd-panel-inner">
             <div class="wwd-stage" aria-hidden="true">
-              <img class="dg-logo" src="assets/steam-logo.png" alt="">
+              <img class="dg-logo a-fade" src="assets/steam-logo.png" alt="">
               <div class="dg">
                 <svg class="dg-svg" viewBox="0 0 360 220" fill="none" aria-hidden="true">
-                  <path d="M84,20 L276,20 L246,68 L114,68 Z" class="f-base s-mid" stroke-width="1.5" stroke-linejoin="round"/>
-                  <path d="M118,86 L242,86 L220,134 L140,134 Z" class="f-base s-mid" stroke-width="1.5" stroke-linejoin="round"/>
-                  <path d="M144,152 L216,152 L202,200 L158,200 Z" class="f-acc-soft s-acc" stroke-width="2" stroke-linejoin="round"/>
-                  <g class="a-fade">
+                  <path d="M84,20 L276,20 L246,68 L114,68 Z" class="f-base s-mid a-drop" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M118,86 L242,86 L220,134 L140,134 Z" class="f-base s-mid a-drop" stroke-width="1.5" stroke-linejoin="round" style="--d: 110ms;"/>
+                  <path d="M144,152 L216,152 L202,200 L158,200 Z" class="f-acc-soft s-acc a-drop" stroke-width="2" stroke-linejoin="round" style="--d: 220ms;"/>
+                  <g class="a-fade" style="--d: 420ms;">
                     <circle cx="140" cy="44" r="3" class="f-mid"/>
                     <circle cx="160" cy="44" r="3" class="f-mid"/>
                     <circle cx="180" cy="44" r="3" class="f-mid"/>
                     <circle cx="200" cy="44" r="3" class="f-mid"/>
                     <circle cx="220" cy="44" r="3" class="f-mid"/>
                   </g>
-                  <g class="a-fade" style="--d: 200ms;">
+                  <g class="a-fade" style="--d: 620ms;">
                     <circle cx="164" cy="110" r="3" class="f-mid"/>
                     <circle cx="180" cy="110" r="3" class="f-mid"/>
                     <circle cx="196" cy="110" r="3" class="f-mid"/>
                   </g>
-                  <circle cx="180" cy="176" r="4" class="f-acc a-fade" style="--d: 400ms;"/>
-                  <text x="292" y="48">visit</text>
-                  <text x="292" y="114">wishlist</text>
-                  <text x="292" y="180" class="t-acc">purchase</text>
+                  <circle cx="180" cy="44" r="4" class="f-acc a-fall" style="--d: 520ms;"/>
+                  <circle cx="180" cy="176" r="4" class="f-acc a-pop" style="--d: 1250ms;"/>
+                  <circle cx="180" cy="176" r="10" class="s-acc a-ring" stroke-width="1.5" style="--d: 1250ms;"/>
+                  <text x="292" y="48" class="a-fade" style="--d: 420ms;">visit</text>
+                  <text x="292" y="114" class="a-fade" style="--d: 820ms;">wishlist</text>
+                  <text x="292" y="180" class="t-acc a-fade" style="--d: 1250ms;">purchase</text>
                 </svg>
                 <div class="dg-cap">what's actually affecting it</div>
               </div>
@@ -490,7 +504,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" data-hue="china" style="--row: 10;">
+      <div class="wwd-item" data-hue="china">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-8" aria-controls="wwd-panel-8" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">09</span>
@@ -502,9 +516,9 @@
           <div class="wwd-panel-inner">
             <div class="wwd-stage" aria-hidden="true">
               <div class="dg">
-                <img class="dg-flag a-up" src="assets/flag-china.png" alt="Flag of China">
-                <div class="dg-tags a-up" style="--d: 120ms;"><span class="dg-tag">Bilibili</span><span class="dg-tag">Douyin</span><span class="dg-tag">KOL waves</span></div>
-                <div class="dg-cap">timed to your beats</div>
+                <img class="dg-flag a-unfurl" src="assets/flag-china.png" alt="">
+                <div class="dg-tags"><span class="dg-tag a-pop" style="--d: 520ms;">Bilibili</span><span class="dg-tag a-pop" style="--d: 600ms;">Douyin</span><span class="dg-tag a-pop" style="--d: 680ms;">KOL waves</span></div>
+                <div class="dg-cap a-fade" style="--d: 760ms;">timed to your beats</div>
               </div>
             </div>
             <div class="wwd-copy">
@@ -514,7 +528,7 @@
           </div>
         </div>
       </div>
-      <div class="wwd-item" style="--row: 11;">
+      <div class="wwd-item">
         <h3 class="wwd-head">
           <button class="wwd-tab" type="button" id="wwd-tab-9" aria-controls="wwd-panel-9" aria-expanded="false">
             <span class="wwd-num" aria-hidden="true">10</span>
@@ -527,12 +541,12 @@
             <div class="wwd-stage" aria-hidden="true">
               <div class="dg">
                 <svg class="dg-svg" viewBox="0 0 360 280" fill="none" aria-hidden="true">
-                  <path d="M180,176 L272,222 L180,268 L88,222 Z" data-hue="china" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round"/>
-                  <path d="M180,124 L272,170 L180,216 L88,170 Z" data-hue="reach" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round" style="--d: 120ms;"/>
-                  <path d="M180,72 L272,118 L180,164 L88,118 Z" data-hue="steam" class="f-bg s-acc a-up" stroke-width="1.5" stroke-linejoin="round" style="--d: 240ms;"/>
-                  <path d="M180,20 L272,66 L180,112 L88,66 Z" class="f-bg s-acc a-up" stroke-width="2" stroke-linejoin="round" style="--d: 360ms;"/>
+                  <path d="M180,176 L272,222 L180,268 L88,222 Z" data-hue="china" class="f-bg s-acc a-stack" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M180,124 L272,170 L180,216 L88,170 Z" data-hue="reach" class="f-bg s-acc a-stack" stroke-width="1.5" stroke-linejoin="round" style="--d: 160ms;"/>
+                  <path d="M180,72 L272,118 L180,164 L88,118 Z" data-hue="steam" class="f-bg s-acc a-stack" stroke-width="1.5" stroke-linejoin="round" style="--d: 320ms;"/>
+                  <path d="M180,20 L272,66 L180,112 L88,66 Z" class="f-bg s-acc a-stack" stroke-width="2" stroke-linejoin="round" style="--d: 480ms;"/>
                 </svg>
-                <div class="dg-cap">All Services at Publisher scale</div>
+                <div class="dg-cap a-fade" style="--d: 800ms;">All Services at Publisher scale</div>
               </div>
             </div>
             <div class="wwd-copy">
@@ -658,6 +672,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="script.js?v=36"></script>
+<script src="script.js?v=37"></script>
 </body>
 </html>

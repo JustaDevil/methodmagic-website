@@ -683,11 +683,11 @@ addEventListener('scroll', () => {
   });
 })();
 
-/* ---------- What We Do: vertical tabs / phone accordion ----------
-   Desktop: exactly one service open; the rail thumb glides to its tab and the
-   panel's entrance runs in the direction you moved through the list (--dir).
+/* ---------- What We Do: tabs / phone accordion ----------
+   Desktop: exactly one service open; the thumb glides under its tab and the
+   panel's entrance runs in the direction you moved along the row (--dir).
    Arrow keys, Home and End move between tabs. Phones: each item opens and
-   closes on its own. */
+   closes on its own. Numbers marked data-count="from-to" count up on open. */
 (function initWWD() {
   const tabs = document.querySelector('.wwd-tabs');
   if (!tabs) return;
@@ -696,17 +696,41 @@ addEventListener('scroll', () => {
   const thumb = tabs.querySelector('.wwd-thumb');
   const phone = matchMedia('(max-width: 900px)');
   let active = Math.max(0, items.findIndex((it) => it.classList.contains('is-open')));
+  let ready = false;
+
+  function countUp(item) {
+    item.querySelectorAll('[data-count]').forEach((el) => {
+      const [from, to] = el.dataset.count.split('-').map(Number);
+      const suffix = el.dataset.countSuffix || '';
+      if (reduced) { el.textContent = to + suffix; return; }
+      const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
+      const dur = 1000;
+      let t0 = 0;
+      el.textContent = from + suffix;
+      const step = (now) => {
+        if (!item.classList.contains('is-open')) { el.textContent = to + suffix; return; }
+        if (!t0) t0 = now + delay;
+        const k = Math.min(1, Math.max(0, (now - t0) / dur));
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(from + (to - from) * e) + suffix;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
 
   function setOpen(i, open) {
     items[i].classList.toggle('is-open', open);
     buttons[i].setAttribute('aria-expanded', String(open));
+    if (open && ready) countUp(items[i]);
   }
 
   function placeThumb() {
     if (!thumb || phone.matches) return;
     const b = buttons[active];
-    thumb.style.setProperty('--thumb-y', (b.offsetTop - thumb.parentElement.offsetTop) + 'px');
-    thumb.style.setProperty('--thumb-h', b.offsetHeight + 'px');
+    thumb.style.setProperty('--thumb-x', b.offsetLeft + 'px');
+    thumb.style.setProperty('--thumb-y', (b.offsetTop + b.offsetHeight - 2) + 'px');
+    thumb.style.setProperty('--thumb-w', b.offsetWidth + 'px');
   }
 
   function paintHue() {
@@ -738,7 +762,11 @@ addEventListener('scroll', () => {
     b.addEventListener('keydown', (e) => {
       if (phone.matches) return;
       const last = buttons.length - 1;
-      const to = { ArrowDown: i === last ? 0 : i + 1, ArrowUp: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+      const to = {
+        ArrowRight: i === last ? 0 : i + 1, ArrowDown: i === last ? 0 : i + 1,
+        ArrowLeft: i === 0 ? last : i - 1, ArrowUp: i === 0 ? last : i - 1,
+        Home: 0, End: last
+      }[e.key];
       if (to === undefined) return;
       e.preventDefault();
       buttons[to].focus();
@@ -762,15 +790,20 @@ addEventListener('scroll', () => {
   requestAnimationFrame(() => thumb && thumb.classList.add('is-live'));
 
   // Hold the first panel's entrance until the section is on screen
+  const start = () => {
+    ready = true;
+    tabs.classList.add('is-ready');
+    countUp(items[active]);
+  };
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       if (!entries[0].isIntersecting) return;
-      tabs.classList.add('is-ready');
+      start();
       io.disconnect();
     }, { threshold: 0.25 });
     io.observe(tabs);
   } else {
-    tabs.classList.add('is-ready');
+    start();
   }
 })();
 
