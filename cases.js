@@ -8,7 +8,8 @@
    - Phones and reduced motion: a plain stack; each art resolves once as it
      enters (no motion at all when reduced). */
 (function initWork() {
-  const section = document.getElementById('work');
+  /* The homepage section, or a case page's result block ([data-cases]) */
+  const section = document.getElementById('work') || document.querySelector('[data-cases]');
   if (!section) return;
   const track = document.getElementById('workTrack');
   const cases = [...section.querySelectorAll('[data-case]')];
@@ -324,7 +325,7 @@
   }
 
   function setMode() {
-    const want = !reduced && wide.matches;
+    const want = !reduced && wide.matches && !!track;
     if (want === pinned && (pinned || io || reduced)) return;
     pinned = want;
     section.classList.toggle('is-pinned', pinned);
@@ -359,6 +360,15 @@
   });
 
   setMode();
+
+  /* On the homepage the art opens its case page too */
+  cases.forEach((c) => {
+    const more = c.querySelector('.case-more');
+    const art = c.querySelector('.case-art');
+    if (!more || !art) return;
+    art.classList.add('is-link');
+    art.addEventListener('click', () => { location.href = more.href; });
+  });
 
   /* Scrollspy for the Work link (the main spy in script.js lists its own ids) */
   const navLink = document.querySelector('#siteNav a[href="#work"]');

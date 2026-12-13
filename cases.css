@@ -67,6 +67,10 @@
   object-position: var(--pos, 50% 50%);
 }
 
+.case-art.is-link { cursor: pointer; }
+.case-art.is-link img { transition: transform 700ms var(--ease); }
+.case-art.is-link:hover img { transform: scale(1.02); }
+
 /* Shade under the chart so the line and its labels read on any art */
 .case-art::after {
   content: "";
@@ -183,6 +187,29 @@
 }
 
 .cf-lbl { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+
+.case-title a { color: inherit; text-decoration: none; }
+.case-title a:hover { color: var(--accent-ink); }
+
+.case-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease), gap 300ms var(--ease);
+}
+.case-more span { color: var(--accent-ink); transition: transform 300ms var(--ease); }
+.case-more:hover { background: var(--accent); border-color: var(--accent); gap: 14px; }
+.case-more:hover span { color: #fff; }
+.case-more:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
 
 /* Marks every invented figure until the real case material is in */
 .ph-tag {
