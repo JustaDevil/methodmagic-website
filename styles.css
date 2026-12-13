@@ -398,8 +398,8 @@ body.consent-open .scroll-cue { opacity: 0; }
    Its own ground (not the dawn sky the rest of the page sits on). The big logo
    and the positioning lead; the questions studios always have float up out of
    a cloud, hang there, and sink back, endlessly. html[data-hero] picks the
-   look: "cloud" (16-bit night, pixel speech bubbles), "cloud-sunset" (the same
-   at sunset, in warm color) or "nebula" (a particle cloud). Neutral ink, white and grey, one warm highlight for key words: no
+   look: "cloud" (16-bit night, pixel speech bubbles), "cloud-dawn" (the same
+   just before sunrise, in warm color) or "nebula" (a particle cloud). Neutral ink, white and grey, one warm highlight for key words: no
    purple or blue grades. "now" is the v1 hero. */
 
 :root {
@@ -582,8 +582,8 @@ html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
 /* ---- 1. Cloud: 16-bit night, pixel speech bubbles ---- */
 html[data-hero^="cloud"] .hero,
 html[data-hero^="cloud"] .hq { background: #08090d; }
-html[data-hero="cloud-sunset"] .hero,
-html[data-hero="cloud-sunset"] .hq { background: #0e0707; }
+html[data-hero="cloud-dawn"] .hero,
+html[data-hero="cloud-dawn"] .hq { background: #0e0707; }
 html[data-hero^="cloud"] .hq-q {
   padding: 4px 8px 5px;
   border: 12px solid transparent;

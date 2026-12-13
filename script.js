@@ -461,7 +461,7 @@ if (!reduced && window.Lenis) {
     addEventListener('resize', cue);
     cue();
   }
-  const pixel = mode.startsWith('cloud'), warm = mode === 'cloud-sunset';   // two pixel looks: night, and sunset
+  const pixel = mode.startsWith('cloud'), warm = mode === 'cloud-dawn';   // two pixel looks: night, and first light
   let bubbleMax = 0, tops = null, topScale = 4, L = 0, W = 0, H = 0, T = 0, slots = [], center = [0, 0], gen = 0, onScreen = true, next = 0;
   const onStage = new Set();
 
@@ -509,7 +509,7 @@ if (!reduced && window.Lenis) {
     for (const c of [sky, cloud]) { c.width = w; c.height = h; }
     const bay = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
     // sky: banded and dithered at the seams, lightest at the cloud line
-    // (night: neutral ink; sunset: warm dark brown)
+    // (night: neutral ink; dawn: warm dark brown)
     const bands = (warm
       ? ['#0e0707', '#130908', '#180b09', '#1d0d0a', '#230f0b', '#29110c', '#2f130d', '#36150e']
       : ['#07080b', '#090a0e', '#0b0c11', '#0e0f14', '#111318', '#14161c', '#181a21', '#1c1e26']).map(hex);
@@ -522,36 +522,33 @@ if (!reduced && window.Lenis) {
         d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       }
     }
-    // sunset: a pixel sun sinking behind the cloud bank, inside a ring halo
-    // (gold, amber, orange, red, rust) that steps out into the dark; each ring
-    // dithers into the next only at its outer edge, the way 16-bit skies did
+    // dawn: the moment before the site's sunrise. The sun is still behind the
+    // cloud bank; only its first light shows, a ring halo (cream, gold, amber,
+    // orange, red, rust) stepping out into the dark. Scrolling on, the page's
+    // own 16-bit dawn takes over and the sun comes up. Each ring dithers into
+    // the next only at its outer edge, the way 16-bit skies did.
     let halo = null;
     if (warm) {
       const wide = W >= 1100, R = W - Math.max(40, W * 0.05);
-      const sx = (wide ? (L + R) / 2 + 30 : W * 0.6) / S, sy = (T - (wide ? 30 : 22)) / S, sr = (wide ? 76 : 50) / S;
+      const sx = (wide ? (L + R) / 2 + 30 : W * 0.6) / S, sy = (T + (wide ? 24 : 16)) / S;
       // the glow stays clear of the logo (wide) and of the button (stacked)
       const rr0 = root.getBoundingClientRect(), lr = logo.getBoundingClientRect(), br = root.querySelector('.hq-cta').getBoundingClientRect();
-      let rx = (wide ? Math.min(660, W * 0.46, sx * S - (lr.right - rr0.left) + 30) : W * 0.85) / S, ry = rx * 0.72;
+      const rx = (wide ? Math.min(680, W * 0.47, sx * S - (lr.right - rr0.left) + 30) : W * 0.9) / S;
+      let ry = rx * 0.8;
       if (!wide) ry = Math.min(ry, (sy * S - (br.bottom - rr0.top) + 40) / S);
-      const STOPS = [0, 0.2, 0.3, 0.42, 0.56, 0.7, 0.85, 1];
-      const RING = ['#ffd877', '#ffb24a', '#f7862c', '#de5c1f', '#b43c19', '#852a16', '#5a1d12'].map(hex);
-      const SUN = ['#fff7d9', '#ffeaa6'].map(hex);
+      const STOPS = [0, 0.14, 0.24, 0.35, 0.47, 0.6, 0.73, 0.87, 1];
+      const RING = ['#fff0c4', '#ffd877', '#ffb24a', '#f7862c', '#de5c1f', '#b43c19', '#852a16', '#5a1d12'].map(hex);
       halo = { sx, sy, rx, ry };
       for (let y = Math.max(0, Math.floor(sy - ry)); y < Math.min(h, Math.ceil(sy + ry)); y++) {
         for (let x = Math.max(0, Math.floor(sx - rx)); x < Math.min(w, Math.ceil(sx + rx)); x++) {
           const dd = Math.hypot((x - sx) / rx, (y - sy) / ry);
           if (dd >= 1) continue;
-          const i = (y * w + x) * 4, ds = Math.hypot(x - sx, y - sy) / sr;
-          let c;
-          if (ds < 1) c = SUN[ds > 0.72 + (bay(x, y) - 0.5) * 0.16 ? 1 : 0];
-          else {
-            let k = 0;
-            while (dd >= STOPS[k + 1]) k++;
-            const f = (dd - STOPS[k]) / (STOPS[k + 1] - STOPS[k]);
-            const out = (f - 0.6) / 0.4 > bay(x, y);
-            c = out ? (k + 1 < RING.length ? RING[k + 1] : null) : RING[k];
-            if (!c) continue;   // the last ring dithers into the sky itself
-          }
+          let k = 0;
+          while (dd >= STOPS[k + 1]) k++;
+          const f = (dd - STOPS[k]) / (STOPS[k + 1] - STOPS[k]);
+          const c = (f - 0.6) / 0.4 > bay(x, y) ? RING[k + 1] : RING[k];
+          if (!c) continue;   // the last ring dithers into the sky itself
+          const i = (y * w + x) * 4;
           d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
         }
       }
@@ -562,7 +559,7 @@ if (!reduced && window.Lenis) {
     for (let n = Math.round(w * h / 900); n--;) {
       const x = Math.floor(rs() * w), y = Math.floor(rs() * tA * 0.85), b = rs(), i = (y * w + x) * 4;
       if (y < hdr || (x > keep[0] && x < keep[2] + keep[4] && y > keep[1] && y < keep[3])) continue;
-      if (halo && (Math.hypot((x - halo.sx) / halo.rx, (y - halo.sy) / halo.ry) < 1.15 || b < 0.4)) continue;   // sunset: fewer, and none in the glow
+      if (halo && (Math.hypot((x - halo.sx) / halo.rx, (y - halo.sy) / halo.ry) < 1.15 || b < 0.4)) continue;   // dawn: fewer, and none in the glow
       const v = 110 + b * 145; d[i] = v; d[i + 1] = halo ? v * 0.9 : v; d[i + 2] = halo ? v * 0.72 : v; d[i + 3] = 255;
     }
     sky.getContext('2d').putImageData(img, 0, 0);
