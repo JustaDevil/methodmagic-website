@@ -487,6 +487,8 @@ if (!reduced && window.Lenis) {
         : [{ x: x0, y: T - 40, flip: 0, col: 0, depth: 1 }, { x: x1, y: T - 130, flip: 0, col: 1, depth: 0.86 },
            { x: x0 + 20, y: T - 250, flip: 0, col: 2, depth: 0.8 }, { x: x1, y: T - 330, flip: 0, col: 3, depth: 0.92 }];
       center = [(L + R) / 2, T - 150];
+      // short laptop screens: drop the slots that would reach up under the header
+      slots = slots.filter((s) => pixel ? !s.high || T - s.lift - 200 > 96 : s.y - 64 > 96);
     } else {
       L = 0; bubbleMax = 0;
       T = Math.round(H - (W < 600 ? 190 : 200));
@@ -683,9 +685,9 @@ if (!reduced && window.Lenis) {
       let top = Infinity;   // the cloud's highest point under this bubble
       for (let c = Math.floor(x / topScale); c <= Math.ceil((x + bw) / topScale); c++) if (tops && c >= 0 && c < tops.length) top = Math.min(top, tops[c]);
       if (!isFinite(top)) top = T;
-      y = top - slot.lift - Math.round(Math.random() * 26) - bh - 22;            // 22: room for the tail
+      y = Math.max(92, top - slot.lift - Math.round(Math.random() * 26) - bh - 22);   // 22: room for the tail; 92: clear of the header
       low = top + 26;                           // fully hidden behind the cloud
-    } else y = slot.y - bh;
+    } else y = Math.max(92, slot.y - bh);
     return { el, x, y, low, bw, bh };
   }
   const play = (el, frames, ms) => el.animate(frames, { duration: ms, fill: 'forwards' }).finished.catch(() => {});

@@ -456,6 +456,11 @@ html:not([data-hero="nebula"]) .hq-gl { display: none; }
 
 .hq-logo { margin: 0; }
 .hq-logo-img { display: block; width: min(620px, 74vw); height: auto; }
+/* side by side, the hero fits one screen even on short laptop screens, so the
+   scroll pill at its bottom is always in view: the logo gives up the height */
+@media (min-width: 1100px) {
+  .hq-logo-img { width: clamp(360px, calc((100svh - 450px) * 2.36), 620px); }
+}
 
 .hq-tagline {
   margin-top: 32px;
@@ -540,13 +545,13 @@ html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
 .hq-down.is-gone { pointer-events: none; }
 .hq-down.is-gone > * { opacity: 0; }
 .hq-down span {
-  padding: 10px 18px;
-  border: 1px solid var(--line-strong);
+  padding: 11px 20px;
+  border: 1px solid rgba(238, 239, 245, 0.42);
   border-radius: 999px;
   background: rgba(11, 12, 18, 0.85);
   transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
 }
-.hq-down:hover span { border-color: rgba(238, 239, 245, 0.6); background: #161820; }
+.hq-down:hover span { border-color: var(--ink); background: #161820; }
 .hq-down:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 .hq-chev {
   width: 4px;
@@ -561,9 +566,7 @@ html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
   .hq-chev { animation: hqHop 1.2s steps(2, jump-none) infinite; }
 }
 @keyframes hqHop { 50% { transform: translateY(4px); } }
-/* the cookie banner takes the bottom center while it is up (as the v1 cue does) */
-body.consent-open .hq-down { pointer-events: none; }
-body.consent-open .hq-down > * { opacity: 0; }
+/* the cookie banner (z 200) sits over the pill on a first visit; once it is answered the pill is there */
 
 .hq-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
