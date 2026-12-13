@@ -398,13 +398,14 @@ body.consent-open .scroll-cue { opacity: 0; }
    Its own ground (not the dawn sky the rest of the page sits on). The big logo
    and the positioning lead; the questions studios always have float up out of
    a cloud, hang there, and sink back, endlessly. html[data-hero] picks the
-   look: "cloud" (16-bit dusk, pixel speech bubbles) or "nebula" (a soft glow
-   in the logo's magenta, violet and blue). "now" is the v1 hero. */
+   look: "cloud" (16-bit night, pixel speech bubbles) or "nebula" (a particle
+   cloud). Neutral ink, white and grey, one warm highlight for key words: no
+   purple or blue grades. "now" is the v1 hero. */
 
 :root {
   --pixel: "Pixelify Sans", "Hanken Grotesk", monospace;
-  --px-bubble: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAATUlEQVR4nGNkgAIhLrX/DHjAu2+3GBkYGBgYYYofPrmGTz2DvIwWw7tvtxgZiVGMrImJKJVIYFQDMQAecTs3ncSr0N3PHBJxMAFikwYAArEaVVTqCPwAAAAASUVORK5CYII=");
-  --px-tail: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGCAYAAAAPDoR2AAAAP0lEQVR4nGMQ4lL7//ndHxQsxKX2n4GBgYGJAQ3Iy2gxvPt2ixFDElkCRRJdgoGBgYFBiEsNbgcGwCnBwMAAAJZlHyhhVYhKAAAAAElFTkSuQmCC");
+  --px-bubble: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR4nGNkgAJuHqH/DHjA1y/vGOEcbh6h/4QA3EBiFCNrYsLnDGxgVAMxgJGBARIXR46fwqvQxtKM4euXd4zw6CY2aQAATrNbavaO1OEAAAAASUVORK5CYII=");
+  --px-tail: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGCAYAAAAPDoR2AAAAN0lEQVR4nHXNIRIAIAgAwdMKFvz/F02asTkK49UNh6h5TNQcoBLS1llzlIQ3PBgBAFE7j9QXgA2TcB7L11qbRAAAAABJRU5ErkJggg==");
 }
 
 html:not([data-hero="now"]) #webgl,
@@ -418,7 +419,8 @@ html[data-hero="now"] .hq { display: none; }
   html.pre-anim .hq-tagline,
   html.pre-anim .hq-sub,
   html.pre-anim .hq-statement,
-  html.pre-anim .hq-cta { opacity: 0; }
+  html.pre-anim .hq-cta,
+  html.pre-anim .hq-down { opacity: 0; }
 }
 
 .hq {
@@ -431,7 +433,7 @@ html[data-hero="now"] .hq { display: none; }
   isolation: isolate;
 }
 
-.hq-sky, .hq-cloud, .hq-bubbles, .hq-neb, .hq-gl {
+.hq-sky, .hq-cloud, .hq-bubbles, .hq-gl {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -440,7 +442,6 @@ html[data-hero="now"] .hq { display: none; }
 }
 .hq-sky, .hq-cloud { image-rendering: pixelated; image-rendering: crisp-edges; }
 .hq-sky { z-index: 0; }
-.hq-neb { z-index: 0; opacity: 0.45; }
 .hq-gl { z-index: 0; }
 html:not([data-hero="nebula"]) .hq-gl { display: none; }
 .hq-bubbles { z-index: 1; }
@@ -494,27 +495,75 @@ html:not([data-hero="nebula"]) .hq-gl { display: none; }
 html[data-hero="cloud"] .hq-statement {
   padding: 10px 18px 12px;
   border: 12px solid transparent;
-  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAZUlEQVR4nGNkgAIhLrX/DHjAu2+3GBkYGBgYYYofPrmGTz2DvIwWw7tvtxgZkRV7mFdjVbzjZCtcEwtM0MO8muHlhxtYNXiYV8M1MeF1BxYwHDTAQ2nHyVaCwcrAQE7EwQSITRoAv2cpCleXzi4AAAAASUVORK5CYII=") 4 fill / 12px stretch;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
   image-rendering: pixelated;
-  color: #c9b8f2;
+  color: var(--ink-2);
 }
 html[data-hero="cloud"] .hq-statement span { color: #fff; }
 
-/* Key words in each question */
+/* Key words in each question: one warm highlight, the dawn's gold */
 .hq-q b { font-weight: 500; }
-html[data-hero="cloud"] .hq-q b { color: #5b1fe0; }
-html[data-hero="nebula"] .hq-q b {
-  background: linear-gradient(90deg, #e46bff, #7fa9ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
+html[data-hero="cloud"] .hq-q b {
+  padding: 0 3px;
+  margin: 0 -1px;
+  background: #ffd24a;
+  box-shadow: 0 2px 0 #c99a12;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
+html[data-hero="nebula"] .hq-q b { color: #ffd24a; }
 
 .site-header .logo { transition: opacity 300ms var(--ease); }
 html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
 
 .hq-cta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Scroll prompt: the same pill and hopping pixel chevron as the Cards numbers */
+.hq-down {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  width: max-content;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font: 500 16px/1 var(--font);
+  color: var(--ink);
+  text-decoration: none;
+}
+/* gone once the visitor starts scrolling (the children fade: the intro tween owns the link's own opacity) */
+.hq-down > * { transition: opacity 400ms var(--ease); }
+.hq-down.is-gone { pointer-events: none; }
+.hq-down.is-gone > * { opacity: 0; }
+.hq-down span {
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(11, 12, 18, 0.85);
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.hq-down:hover span { border-color: rgba(238, 239, 245, 0.6); background: #161820; }
+.hq-down:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.hq-chev {
+  width: 4px;
+  height: 4px;
+  margin-right: 16px;
+  background: currentColor;
+  box-shadow: 4px 4px currentColor, 8px 8px currentColor, 12px 4px currentColor, 16px 0 currentColor;
+  /* a dark pixel outline, so the sprite reads on the white cloud too */
+  filter: drop-shadow(2px 0 0 #0b0c12) drop-shadow(-2px 0 0 #0b0c12) drop-shadow(0 2px 0 #0b0c12) drop-shadow(0 -2px 0 #0b0c12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hq-chev { animation: hqHop 1.2s steps(2, jump-none) infinite; }
+}
+@keyframes hqHop { 50% { transform: translateY(4px); } }
+/* the cookie banner takes the bottom center while it is up (as the v1 cue does) */
+body.consent-open .hq-down { pointer-events: none; }
+body.consent-open .hq-down > * { opacity: 0; }
 
 .hq-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -527,10 +576,9 @@ html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
   will-change: transform, opacity;
 }
 
-/* ---- 1. Cloud: 16-bit dusk, pixel speech bubbles ---- */
+/* ---- 1. Cloud: 16-bit night, pixel speech bubbles ---- */
 html[data-hero="cloud"] .hero,
-html[data-hero="cloud"] .hq { background: #0d0a22; }
-html[data-hero="cloud"] .hq-neb { display: none; }
+html[data-hero="cloud"] .hq { background: #08090d; }
 html[data-hero="cloud"] .hq-q {
   padding: 4px 8px 5px;
   border: 12px solid transparent;
@@ -539,7 +587,7 @@ html[data-hero="cloud"] .hq-q {
   font-family: var(--pixel);
   font-size: 18px;
   line-height: 1.3;
-  color: #1a1033;
+  color: #0b0c12;
 }
 html[data-hero="cloud"] .hq-q::after {
   content: "";
@@ -555,32 +603,11 @@ html[data-hero="cloud"] .hq-q.is-flip::after { left: auto; right: 20px; transfor
 html[data-hero="cloud"] .hq-cloud { animation: hqBob 3.2s steps(2, jump-none) infinite; }
 @keyframes hqBob { from { transform: translateY(0); } to { transform: translateY(3px); } }
 
-/* ---- 2. Nebula: a soft glow in the logo's colors ---- */
+/* ---- 2. Nebula: a grey-white particle cloud on near black ---- */
 html[data-hero="nebula"] .hero,
-html[data-hero="nebula"] .hq { background: #07060e; }
+html[data-hero="nebula"] .hq { background: #060709; }
 html[data-hero="nebula"] .hq-sky,
-html[data-hero="nebula"] .hq-cloud,
-html[data-hero="nebula"] .hq-neb i:nth-child(n+2) { display: none; }
-/* its own field: one deep violet glow behind the cloud */
-html[data-hero="nebula"] .hq-neb { opacity: 0.5; }
-.hq-neb i {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  mix-blend-mode: screen;
-}
-/* positions are set by script.js around the cloud's center (--cx, --cy) */
-.hq-neb i:nth-child(1) { width: 62vmax; height: 40vmax; left: calc(var(--cx, 70%) - 31vmax); top: calc(var(--cy, 55%) - 20vmax);
-  background: radial-gradient(closest-side, rgba(138, 40, 255, 0.55), rgba(138, 40, 255, 0.18) 55%, rgba(138, 40, 255, 0)); animation: hqDrift1 19s ease-in-out infinite alternate; }
-.hq-neb i:nth-child(2) { width: 46vmax; height: 30vmax; left: calc(var(--cx, 70%) - 8vmax); top: calc(var(--cy, 55%) - 22vmax);
-  background: radial-gradient(closest-side, rgba(7, 91, 255, 0.6), rgba(7, 91, 255, 0.16) 60%, rgba(7, 91, 255, 0)); animation: hqDrift2 23s ease-in-out infinite alternate; }
-.hq-neb i:nth-child(3) { width: 34vmax; height: 26vmax; left: calc(var(--cx, 70%) - 30vmax); top: calc(var(--cy, 55%) - 4vmax);
-  background: radial-gradient(closest-side, rgba(240, 0, 255, 0.42), rgba(240, 0, 255, 0.1) 60%, rgba(240, 0, 255, 0)); animation: hqDrift3 17s ease-in-out infinite alternate; }
-.hq-neb i:nth-child(4) { width: 18vmax; height: 14vmax; left: calc(var(--cx, 70%) - 9vmax); top: calc(var(--cy, 55%) - 7vmax);
-  background: radial-gradient(closest-side, rgba(214, 200, 255, 0.5), rgba(214, 200, 255, 0)); animation: hqDrift2 13s ease-in-out infinite alternate-reverse; }
-@keyframes hqDrift1 { to { transform: translate(-3vmax, 2vmax) scale(1.06); } }
-@keyframes hqDrift2 { to { transform: translate(3vmax, -2vmax) scale(0.94); } }
-@keyframes hqDrift3 { to { transform: translate(2vmax, 3vmax) scale(1.1); } }
+html[data-hero="nebula"] .hq-cloud { display: none; }
 
 html[data-hero="nebula"] .hq-q {
   font-family: var(--display);
@@ -589,18 +616,21 @@ html[data-hero="nebula"] .hq-q {
   line-height: 1.2;
   letter-spacing: -0.01em;
   color: #fff;
-  text-shadow: 0 0 2px #07060e, 0 0 8px #07060e;
+  text-shadow: 0 0 2px #060709, 0 0 8px #060709;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hq-neb i, html[data-hero="cloud"] .hq-cloud { animation: none; }
+  html[data-hero="cloud"] .hq-cloud { animation: none; }
 }
 
 /* Stacked: copy on top, the cloud and its questions below */
 @media (max-width: 1099px) {
   .hq { flex-direction: column; align-items: stretch; }
   .hq-copy { padding-bottom: 420px; max-width: none; }
-  .hq-statement { bottom: 48px; }
+  .hq-statement { bottom: 100px; }
+  /* stacked, the hero runs taller than the screen: the pill waits at the
+     bottom of the screen instead, until the first scroll */
+  .hq-down { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
   html[data-hero="cloud"] .hq-q { font-size: 16px; max-width: 250px; }
   html[data-hero="nebula"] .hq-q { max-width: 260px; }
 }

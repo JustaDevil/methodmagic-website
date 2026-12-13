@@ -445,8 +445,22 @@ if (!reduced && window.Lenis) {
   const layer = root.querySelector('.hq-bubbles');
   const sky = root.querySelector('.hq-sky');
   const cloud = root.querySelector('.hq-cloud');
-  const neb = root.querySelector('.hq-neb');
   const logo = root.querySelector('.hq-logo-img');
+  const down = root.querySelector('.hq-down');
+  if (down) {
+    /* the scroll pill steps aside once the visitor starts scrolling; stacked,
+       where it waits at the bottom of the screen, also when the statement
+       reaches it */
+    const st = root.querySelector('.hq-statement'), stacked = matchMedia('(max-width: 1099px)');
+    const hits = () => {
+      const a = st.getBoundingClientRect(), b = down.getBoundingClientRect();
+      return a.bottom > b.top - 12 && a.top < b.bottom;
+    };
+    const cue = () => down.classList.toggle('is-gone', scrollY > 60 || (stacked.matches && hits()));
+    addEventListener('scroll', cue, { passive: true });
+    addEventListener('resize', cue);
+    cue();
+  }
   const pixel = mode === 'cloud';
   let bubbleMax = 0, tops = null, topScale = 4, L = 0, W = 0, H = 0, T = 0, slots = [], center = [0, 0], gen = 0, onScreen = true, next = 0;
   const onStage = new Set();
@@ -483,7 +497,6 @@ if (!reduced && window.Lenis) {
       if (W >= 600) slots.push(pixel ? { x: W / 2 - bw / 2, lift: 150, flip: 0, col: 2 } : { x: W / 2 - bw / 2, y: T - 220, flip: 0, col: 2, depth: 0.8 });
       center = [W / 2, T - 90];
     }
-    if (neb) { neb.style.setProperty('--cx', center[0] + 'px'); neb.style.setProperty('--cy', center[1] + 'px'); }
     if (pixel) draw();
     if (resizeGL) resizeGL();
   }
@@ -493,8 +506,8 @@ if (!reduced && window.Lenis) {
     const S = W < 600 ? 3 : 4, w = Math.ceil(W / S), h = Math.ceil(H / S);
     for (const c of [sky, cloud]) { c.width = w; c.height = h; }
     const bay = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-    // sky: dusk violet, banded and dithered at the seams
-    const bands = ['#0d0a22', '#120d2c', '#181136', '#1f1542', '#28194f', '#321d5b', '#3d2166', '#4a2670'].map(hex);
+    // sky: neutral night, banded and dithered at the seams, lightest at the cloud line
+    const bands = ['#07080b', '#090a0e', '#0b0c11', '#0e0f14', '#111318', '#14161c', '#181a21', '#1c1e26'].map(hex);
     let img = sky.getContext('2d').createImageData(w, h), d = img.data;
     const tA = Math.round(T / S);
     for (let y = 0; y < h; y++) {
@@ -510,7 +523,7 @@ if (!reduced && window.Lenis) {
     for (let n = Math.round(w * h / 900); n--;) {
       const x = Math.floor(rs() * w), y = Math.floor(rs() * tA * 0.85), b = rs(), i = (y * w + x) * 4;
       if (y < hdr || (x > keep[0] && x < keep[2] + keep[4] && y > keep[1] && y < keep[3])) continue;
-      const v = 120 + b * 110; d[i] = v; d[i + 1] = v * 0.92; d[i + 2] = 255; d[i + 3] = 255;
+      const v = 110 + b * 145; d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
     }
     sky.getContext('2d').putImageData(img, 0, 0);
 
@@ -519,7 +532,7 @@ if (!reduced && window.Lenis) {
     // arc). Towers behind, then rows that step down (and out to the left on
     // wide screens) to the bottom edge, then a low cloud sea along the bottom.
     const rc = seeded(31), wide = W >= 1100, unit = wide ? 1 : 0.72;
-    const OUT = hex('#2a1650'), TONES = ['#fbf3ff', '#e4d6ff', '#c7b1f4', '#a68ae0', '#866bcb', '#6b53b4', '#553f9c', '#46348a'].map(hex);
+    const OUT = hex('#1a1c24'), TONES = ['#ffffff', '#eceef2', '#d4d7de', '#b6bac4', '#979ba7', '#7a7e8a', '#61646f', '#4b4e58'].map(hex);
     img = cloud.getContext('2d').createImageData(w, h); d = img.data;
     const puff = (cx, cy, r, dark, rim) => {
       for (let y = Math.max(0, cy - r); y < Math.min(h, cy + r + 1); y++) {
@@ -607,8 +620,8 @@ if (!reduced && window.Lenis) {
             gl_Position = projectionMatrix * mv;
             gl_PointSize = (1.8 + seed * 2.6) * px * (10.0 / -mv.z);
             float h = clamp(p.y * 0.32 + 0.5, 0.0, 1.0);
-            vec3 blue = vec3(0.03, 0.36, 1.0), violet = vec3(0.54, 0.16, 1.0), lilac = vec3(0.95, 0.9, 1.0);
-            vC = h < 0.55 ? mix(blue, violet, h / 0.55) : mix(violet, lilac, (h - 0.55) / 0.45);
+            // greys rising to white, with one warm spark in thirty (the key words' gold)
+            vC = seed > 0.967 ? vec3(1.0, 0.82, 0.29) : mix(vec3(0.36, 0.37, 0.4), vec3(1.0), h);
             vA = (0.35 + 0.65 * seed) * (0.55 + 0.45 * h);
           }`,
         fragmentShader: `
@@ -768,7 +781,7 @@ if (window.gsap) {
        and the gate is released only once the inline opacity:0 is in place. */
     function playHeroIntro() {
       /* One entrance: a short fade and rise, top to bottom */
-      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta, .hq-logo-img, .hq-tagline, .hq-sub, .hq-statement, .hq-cta',
+      gsap.fromTo('.hero-logo-img, .hero-tagline, .hero-sub, .hero-cta, .hq-logo-img, .hq-tagline, .hq-sub, .hq-statement, .hq-cta, .hq-down',
         { opacity: 0, y: 12 },
         { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
       gsap.fromTo('.site-header',
