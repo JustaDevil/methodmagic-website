@@ -359,6 +359,22 @@ if (!reduced && window.Lenis) {
   }
 
   /* ---- the 16-bit dusk: sky behind, cloud bank in front ---- */
+  /* A few of the brighter stars twinkle: one CSS pixel per star over the sky
+     canvas, blinking in hard steps (opacity only, so it stays on the
+     compositor). The brightest also flash a small pixel cross now and then. */
+  const tw = document.createElement('div');
+  tw.className = 'hq-twinkle';
+  tw.setAttribute('aria-hidden', 'true');
+  sky.after(tw);
+  function twinkle(lit, S) {
+    const r = seeded(17);
+    tw.innerHTML = lit.map(([x, y, b]) => {
+      const dur = (2.6 + r() * 3.4).toFixed(2), del = (-r() * 6).toFixed(2);
+      const v = Math.round(110 + b * 145), col = 'rgb(' + v + ',' + Math.round(v * 0.9) + ',' + Math.round(v * 0.72) + ')';
+      return '<i' + (b > 0.85 ? ' class="hq-glint"' : '') + ' style="left:' + x * S + 'px;top:' + y * S + 'px;--s:' + S + 'px;--c:' + col + ';--d:' + dur + 's;--dl:' + del + 's"></i>';
+    }).join('');
+  }
+
   function draw() {
     const S = W < 600 ? 3 : 4, w = Math.ceil(W / S), h = Math.ceil(H / S);
     for (const c of [sky, cloud]) { c.width = w; c.height = h; }
@@ -380,13 +396,15 @@ if (!reduced && window.Lenis) {
     const rs = seeded(9), cr = root.querySelector('.hq-copy').getBoundingClientRect(), rr = root.getBoundingClientRect();
     const keep = [(cr.left - rr.left) / S - 4, (cr.top - rr.top) / S, (cr.right - rr.left) / S, (cr.bottom - rr.top) / S, (W < 1100 ? 0 : 24)];
     const hdr = 84 / S;   // and none behind the fixed header
+    const lit = [];       // the brighter stars, which twinkle
     for (let n = Math.round(w * h / 900); n--;) {
       const x = Math.floor(rs() * w), y = Math.floor(rs() * tA * 0.85), b = rs(), i = (y * w + x) * 4;
       if (y < hdr || (x > keep[0] && x < keep[2] + keep[4] && y > keep[1] && y < keep[3])) continue;
       if (warm && b < 0.4) continue;   // dawn: fewer, and warm
-      const v = 110 + b * 145; d[i] = v; d[i + 1] = warm ? v * 0.9 : v; d[i + 2] = warm ? v * 0.72 : v; d[i + 3] = 255;
+      lit.push([x, y, b]);   // drawn by twinkle() as blinking pixels instead of in the canvas
     }
     sky.getContext('2d').putImageData(img, 0, 0);
+    twinkle(lit, S);
 
     // cloud: puffs painted back to front, each shaded as a ball lit from the
     // upper left (seven tones, Bayer-dithered where they meet). Towers behind, then rows that step down (and out to the left on

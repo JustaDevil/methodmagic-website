@@ -408,6 +408,39 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 .hq-sky, .hq-cloud { image-rendering: pixelated; image-rendering: crisp-edges; }
 .hq-sky { z-index: 0; }
+/* the stars (script.js twinkle): pixels that blink in hard steps, opacity
+   only; the brightest flash a small pixel cross at their peak */
+.hq-twinkle { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hq-twinkle i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  animation: hqTwinkle var(--d) steps(1, end) var(--dl) infinite;
+}
+.hq-twinkle .hq-glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  box-shadow: var(--s) 0 0 var(--c), calc(-1 * var(--s)) 0 0 var(--c), 0 var(--s) 0 var(--c), 0 calc(-1 * var(--s)) 0 var(--c);
+  animation: hqGlint var(--d) steps(1, end) var(--dl) infinite;
+}
+@keyframes hqTwinkle {
+  0% { opacity: 0.8; }
+  40% { opacity: 0.2; }
+  48% { opacity: 0.8; }
+  70% { opacity: 1; }
+  82% { opacity: 0.8; }
+}
+@keyframes hqGlint {
+  0% { opacity: 0; }
+  70% { opacity: 0.55; }
+  78% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hq-twinkle i, .hq-twinkle i::after { animation: none; }
+}
 .hq-bubbles { z-index: 1; }
 .hq-cloud { z-index: 2; }
 
