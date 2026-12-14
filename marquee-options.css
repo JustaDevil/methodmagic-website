@@ -1,0 +1,238 @@
+/* Services marquee options (preview only, see marquee-options.html).
+   html[data-mq] picks one: now | sunline | tape | led.
+   "now" is the v1 strip untouched; the others hide its track and show
+   .mqx, built by marquee-options.js from the same crawlable #marqueeText. */
+
+.mqx { display: none; }
+html:not([data-mq="now"]) .marquee-track { display: none; }
+html:not([data-mq="now"]) .mqx { display: block; }
+
+.mqx-track {
+  display: flex;
+  width: max-content;
+  animation: mqx-left var(--mq-dur, 40s) linear infinite;
+  will-change: transform;
+}
+.mqx-track.is-right { animation-name: mqx-right; }
+@keyframes mqx-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes mqx-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+.mqx-group { display: flex; align-items: center; flex: 0 0 auto; }
+.mqx-item { white-space: nowrap; }
+
+/* 7x7 pixel sparkle, tinted by currentColor */
+.mqx-spark {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.7em;
+  height: 0.7em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v2H3zM2 2h3v1H2zM0 3h7v1H0zM2 4h3v1H2zM3 5h1v2H3z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v2H3zM2 2h3v1H2zM0 3h7v1H0zM2 4h3v1H2zM3 5h1v2H3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ============ 1. SUNLINE: the dawn reaches the words ============
+   An ember-dark horizon strip. The words pass dim and rust-colored, and turn
+   gold where a 16-bit sun is rising behind them in the middle. */
+html[data-mq="sunline"] .marquee {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: #1a0c09;
+  overflow: hidden;
+}
+html[data-mq="sunline"] .marquee::after {   /* the horizon: the sun sets into a stepped ground row */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  background: linear-gradient(#5a2414 0 2px, #2e130c 2px 4px, #181a2e 4px 6px, #141832 6px 8px);
+  z-index: 2;
+}
+html[data-mq="sunline"] .marquee::before {   /* stepped seam from the cloud bank: 4 hard bands */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: linear-gradient(#c8603a 0 2px, #7a3220 2px 4px, #3e1a10 4px 6px, #260f0a 6px 8px);
+  z-index: 2;
+}
+.mqx-sunline { position: relative; height: clamp(92px, 8.4vw, 120px); }
+.mqx-sun {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(320px, 34vw, 560px);
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.mqx-sunline .mqx-lane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+}
+.mqx-sunline .mqx-item,
+.mqx-sunline .mqx-spark { font-family: var(--pixel); font-weight: 500; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: 0.02em; text-transform: uppercase; }
+.mqx-sunline .mqx-spark { margin: 0 0.9em; }
+.mqx-sunline .is-dim { color: #e3a57c; }
+.mqx-sunline .is-dim .mqx-spark { color: #8a4227; }
+.mqx-sunline .is-lit {
+  color: #fff1b8;
+  /* a hard 2px pixel outline, so the lit words read over the sun */
+  text-shadow: 2px 0 #2a110b, -2px 0 #2a110b, 0 2px #2a110b, 0 -2px #2a110b,
+    2px 2px #2a110b, -2px 2px #2a110b, 2px -2px #2a110b, -2px -2px #2a110b, 0 4px #2a110b;
+  /* the sunlit window, hard pixel steps at its edges */
+  --w: clamp(150px, 17vw, 280px);
+  -webkit-mask-image: linear-gradient(90deg,
+    transparent calc(50% - var(--w) - 24px), rgba(0,0,0,.34) calc(50% - var(--w) - 24px),
+    rgba(0,0,0,.34) calc(50% - var(--w) - 12px), rgba(0,0,0,.67) calc(50% - var(--w) - 12px),
+    rgba(0,0,0,.67) calc(50% - var(--w)), #000 calc(50% - var(--w)),
+    #000 calc(50% + var(--w)), rgba(0,0,0,.67) calc(50% + var(--w)),
+    rgba(0,0,0,.67) calc(50% + var(--w) + 12px), rgba(0,0,0,.34) calc(50% + var(--w) + 12px),
+    rgba(0,0,0,.34) calc(50% + var(--w) + 24px), transparent calc(50% + var(--w) + 24px));
+          mask-image: linear-gradient(90deg,
+    transparent calc(50% - var(--w) - 24px), rgba(0,0,0,.34) calc(50% - var(--w) - 24px),
+    rgba(0,0,0,.34) calc(50% - var(--w) - 12px), rgba(0,0,0,.67) calc(50% - var(--w) - 12px),
+    rgba(0,0,0,.67) calc(50% - var(--w)), #000 calc(50% - var(--w)),
+    #000 calc(50% + var(--w)), rgba(0,0,0,.67) calc(50% + var(--w)),
+    rgba(0,0,0,.67) calc(50% + var(--w) + 12px), rgba(0,0,0,.34) calc(50% + var(--w) + 12px),
+    rgba(0,0,0,.34) calc(50% + var(--w) + 24px), transparent calc(50% + var(--w) + 24px));
+}
+.mqx-sunline .is-lit .mqx-spark { color: #8a4227; }
+
+/* ============ 2. TAPE: two crossing ribbons ============
+   A gold ribbon and a rust ribbon cross at the seam, running opposite ways,
+   with stepped pixel edges. Scrolling speeds them up and flips their direction. */
+html[data-mq="tape"] .marquee {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(#1a0c09, #121527);   /* ember into the night below */
+  overflow: hidden;
+}
+.mqx-tape { position: relative; height: clamp(110px, 9.5vw, 136px); }
+.mqx-tape .mqx-lane {
+  position: absolute;
+  left: -6vw;
+  right: -6vw;
+  top: 50%;
+  padding: clamp(10px, 1vw, 14px) 0;
+  /* stepped pixel teeth on both long edges */
+  --t: 6px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) 0 var(--t) / 100% calc(100% - 2 * var(--t)) no-repeat,
+    linear-gradient(90deg, #000 50%, transparent 50%) 0 0 / calc(var(--t) * 2) var(--t) repeat-x,
+    linear-gradient(90deg, #000 50%, transparent 50%) var(--t) 100% / calc(var(--t) * 2) var(--t) repeat-x;
+          mask:
+    linear-gradient(#000 0 0) 0 var(--t) / 100% calc(100% - 2 * var(--t)) no-repeat,
+    linear-gradient(90deg, #000 50%, transparent 50%) 0 0 / calc(var(--t) * 2) var(--t) repeat-x,
+    linear-gradient(90deg, #000 50%, transparent 50%) var(--t) 100% / calc(var(--t) * 2) var(--t) repeat-x;
+}
+.mqx-tape .mqx-lane.is-back {
+  background: #b9502c;
+  color: #ffd9b8;
+  transform: translateY(-50%) rotate(2.4deg);
+}
+.mqx-tape .mqx-lane.is-front {
+  background: var(--hq-gold);
+  color: #2a120a;
+  transform: translateY(-50%) rotate(-1.8deg);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+.mqx-tape .mqx-item {
+  font-family: var(--pixel);
+  font-weight: 500;
+  font-size: clamp(20px, 2.2vw, 32px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.mqx-tape .mqx-spark { font-size: clamp(20px, 2.2vw, 32px); margin: 0 0.8em; }
+.mqx-tape .is-front .mqx-spark { color: #c8541f; }
+.mqx-tape .is-back .mqx-spark { color: #ffd24a; }
+.mqx-tape .mqx-lane.is-back { background: #6e2c18; color: #b0603c; }
+
+/* ============ 3. LED: an amber dot-matrix sign ============
+   The words run across a board of LEDs, stepping one dot at a time like a
+   real sign; unlit dots stay faintly visible. */
+html[data-mq="led"] .marquee {
+  position: relative;
+  padding: 10px 0;
+  border: 0;
+  background: #0d0807;
+  box-shadow: inset 0 2px 0 #3b1d12, inset 0 -2px 0 #000;
+}
+.mqx-led {
+  --pitch: 5px;
+  position: relative;
+  height: calc(var(--pitch) * 15);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 160, 60, 0.2) 0 1.3px, transparent 1.6px) 0 0 / var(--pitch) var(--pitch),
+    #140b08;
+}
+.mqx-led .mqx-glow { position: absolute; inset: 0; filter: drop-shadow(0 0 6px rgba(255, 150, 40, 0.75)); }
+.mqx-led .mqx-lane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  /* the text only shows through the LED dots, which stay fixed while it moves */
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0 1.7px, transparent 2.1px) 0 0 / var(--pitch) var(--pitch);
+          mask: radial-gradient(circle at 50% 50%, #000 0 1.7px, transparent 2.1px) 0 0 / var(--pitch) var(--pitch);
+}
+.mqx-led .mqx-track { animation-timing-function: steps(var(--mq-steps, 400)); }
+.mqx-led .mqx-item,
+.mqx-led .mqx-spark {
+  font-family: var(--pixel);
+  font-weight: 500;
+  font-size: calc(var(--pitch) * 10);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffb43c;
+}
+.mqx-led .mqx-item:nth-child(4n+1) { color: #ffd24a; }
+.mqx-led .mqx-spark { color: #ff6a2a; margin: 0 1.1em; }
+
+/* ============ preview switcher ============ */
+.mqx-switch {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--consent-h, 0px));
+  z-index: 9999;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(11, 12, 18, 0.92);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font: 500 13px/1 var(--font);
+  backdrop-filter: blur(8px);
+}
+.mqx-switch span { padding: 8px 8px 8px 10px; color: var(--ink-3); }
+.mqx-switch button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+.mqx-switch button:hover { color: var(--ink); }
+.mqx-switch button[aria-pressed="true"] { background: var(--hq-gold); color: #1a0c09; }
+
+@media (max-width: 600px) {
+  .mqx-switch span { display: none; }
+  .mqx-tape .mqx-lane { --t: 4px; }
+  .mqx-led { --pitch: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mqx-track { animation: none !important; }
+}
