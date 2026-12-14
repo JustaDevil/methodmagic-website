@@ -1,0 +1,301 @@
+/* ---------- Selected work (case studies) ----------
+   Homepage: a compact sideways row of game cards (scroll, drag or the
+   arrows); each card opens its case page in work/. Each art resolves out of
+   16-bit pixels as it comes into view, the same crisp pixels as the dawn
+   behind the page. The case pages reuse the art, chart and figure styles
+   below. Uses the tokens from styles.css. */
+
+.work {
+  position: relative;
+  padding: clamp(96px, 14vh, 160px) 0 clamp(48px, 8vh, 96px);
+}
+
+.work-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 clamp(20px, 6vw, 80px);
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+
+.work-kicker {
+  font-family: var(--display);
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.work-nav { display: flex; gap: 8px; }
+
+.work-arrow {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(17, 19, 27, 0.7);
+  color: var(--ink);
+  font: 500 18px/1 var(--font);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease), opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+.work-arrow:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+.work-arrow:active:not(:disabled) { transform: scale(0.94); }
+.work-arrow:disabled { opacity: 0.35; cursor: default; }
+
+/* The row: a native scroller that snaps card by card */
+.work-row {
+  list-style: none;
+  display: flex;
+  gap: clamp(14px, 1.6vw, 24px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(20px, 6vw, 80px);
+  padding: 4px clamp(20px, 6vw, 80px) 12px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.work-row::-webkit-scrollbar { display: none; }
+.work-row.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+.work-row.is-dragging .case-link { pointer-events: none; }
+
+.work-row .case {
+  flex: 0 0 clamp(300px, 38vw, 560px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.case-link {
+  display: block;
+  height: 100%;
+  padding: 10px 10px 18px;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(17, 19, 27, 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color 240ms var(--ease), transform 300ms var(--ease);
+}
+.case-link:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.work-row .case-art { border-radius: 12px; }
+.case-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+
+.work-row .case-art { aspect-ratio: 16 / 10; }
+.work-row .case-art::after { display: none; }
+.case-link .case-art img { transition: transform 700ms var(--ease); }
+.case-link:hover .case-art img { transform: scale(1.03); }
+
+.case-go {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(11, 12, 18, 0.6);
+  color: var(--ink);
+  font-size: 18px;
+  transition: background-color 200ms var(--ease), transform 300ms var(--ease);
+}
+.case-link:hover .case-go { background: var(--accent); transform: translateX(3px); }
+
+.work-row .case-title {
+  margin-top: 16px;
+  padding: 0 8px;
+  font-size: clamp(20px, 1.8vw, 26px);
+  transition: color 200ms var(--ease);
+}
+.case-link:hover .case-title { color: #fff; }
+.work-row .cl-tags { margin-top: 8px; padding: 0 8px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.work-row .cl-tags li { font-size: 15px; color: var(--ink-2); }
+
+/* ---- One case ---- */
+
+.case-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  aspect-ratio: 21 / 9;
+  isolation: isolate;
+}
+
+.case-art img,
+.case-art .case-dissolve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.case-art img {
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+}
+
+/* Shade under the chart so the line and its labels read on any art */
+.case-art::after {
+  content: "";
+  position: absolute;
+  inset: 34% 0 0 0;
+  background: linear-gradient(to bottom, rgba(11, 12, 18, 0) 0%, rgba(11, 12, 18, 0.66) 42%, rgba(11, 12, 18, 0.92) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.case-chart {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 52%;
+  z-index: 2;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.case-dissolve {
+  z-index: 3;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.case-ev {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, calc(-100% - 14px));
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(11, 12, 18, 0.72);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+}
+.case-ev.on { opacity: 1; }
+.case-ev[data-edge="start"] { transform: translate(-14px, calc(-100% - 14px)); }
+.case-ev[data-edge="end"] { transform: translate(calc(-100% + 14px), calc(-100% - 14px)); }
+
+.case-unit {
+  position: absolute;
+  z-index: 4;
+  left: 3%;
+  top: calc(48% + 4px);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(11, 12, 18, 0.72);
+  pointer-events: none;
+}
+
+/* ---- Ledger under the art ---- */
+
+.case-ledger {
+  display: grid;
+  grid-template-columns: 1.15fr 1.25fr 1fr 1.15fr;
+  gap: clamp(20px, 2.4vw, 40px);
+  padding-top: clamp(20px, 3vh, 32px);
+}
+
+.cl-col { min-width: 0; }
+
+.case-title {
+  font-family: var(--display);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 500;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.cl-meta { margin-top: 10px; color: var(--ink-3); font-size: 14px; line-height: 1.5; }
+
+.cl-lbl {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+
+.cl-txt { color: var(--ink-2); font-size: 17px; line-height: 1.55; }
+
+.cl-tags { list-style: none; display: grid; gap: 6px; }
+.cl-tags li { color: var(--ink-2); font-size: 16px; line-height: 1.4; }
+.cl-tags li::before { content: "// "; color: var(--accent-ink); }
+
+.case-fig { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 6px; }
+
+.cf-big {
+  flex-basis: 100%;
+  font-family: var(--display);
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-lbl { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+
+
+/* Marks every invented figure until the real case material is in */
+.ph-tag {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  padding: 3px 6px;
+  line-height: 1;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 1100px) {
+  .case-ledger { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+}
+
+@media (max-width: 1023px) {
+  .case-ledger {
+    margin-top: 12px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(17, 19, 27, 0.8);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+@media (max-width: 640px) {
+  .case-art { aspect-ratio: 4 / 3; border-radius: 12px; }
+  .work-row .case { flex-basis: 82vw; }
+  .work-nav { display: none; }
+  .case-chart { height: 46%; }
+  .case-ledger { grid-template-columns: 1fr; row-gap: 22px; }
+  .case-ev { font-size: 11px; padding: 4px 6px; }
+  .case-unit { display: none; }
+  .cl-txt { font-size: 16px; }
+}
