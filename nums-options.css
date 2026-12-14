@@ -779,3 +779,11 @@ html[data-nums="cards"] .nx-cards { display: block; }
 @media (prefers-reduced-motion: reduce) { .cd-face.cd-front { animation: none; } }
 /* glow starts inside the card so its stepped corners never show a gap */
 .cd-aura { left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); border-radius: 0; }
+
+/* the end of the section lays all six cards out, so the track gets one more beat */
+.cd-track { height: calc(6.4 * 62svh + 100svh); }
+@media (max-width: 900px) { .cd-track { height: calc(6.4 * 56svh + 100svh); } }
+/* laid out small, the captions get a larger size so they stay readable */
+.cd-small .cd-cap { font-size: calc(var(--w) * 0.085); line-height: 1.22; }
+.cd-small .cd-body { gap: calc(var(--w) * 0.03); padding-bottom: calc(var(--w) * 0.08); }
+.cd-small .cd-no { font-size: calc(var(--w) * 0.05); }

@@ -275,7 +275,7 @@
       const r = track.getBoundingClientRect();
       const max = r.height - innerHeight;
       const next = Math.min(N - 1, st.front + 1);
-      const y = r.top + scrollY + max * (next / (N - 0.2)) + 2;
+      const y = r.top + scrollY + max * 0.8 * (next / (N - 0.2)) + 2;
       if (lenis) lenis.scrollTo(y, { duration: 1.1 }); else scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
     });
 
@@ -318,26 +318,72 @@
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; ensureLoop(); }).observe(track);
     addEventListener('resize', () => { if (shine && st.front >= 0) shine.size(faces[st.front].offsetWidth, faces[st.front].offsetHeight); });
 
+    // the deal takes the first part of the track; the rest lays all six out face up
+    const DEAL = 0.8;
+    const kicker = track.querySelector('.nums-kicker');
+    const hand = document.getElementById('cdHand');
+    let G = null;
+    function measure() {
+      // spread layout: the biggest grid of the six that fits between the title and the bar
+      const pr = pin.getBoundingClientRect(), hr = hand.getBoundingClientRect();
+      const kr = kicker.getBoundingClientRect(), br = prog.getBoundingClientRect();
+      const cw = cards[0].offsetWidth, ch = cards[0].offsetHeight;
+      const oy = parseFloat(getComputedStyle(cards[0]).transformOrigin.split(' ')[1]) || ch * 2.1;
+      const m = clamp(innerWidth * 0.045, 16, 64), g = clamp(innerWidth * 0.014, 10, 22);
+      const L = m, R = pr.width - m, T = kr.bottom - pr.top + g * 1.4, B = br.top - pr.top - g * 1.4;
+      const fit = (cols) => {
+        const rows = Math.ceil(N / cols);
+        return { cols, rows, s: Math.min((R - L - (cols - 1) * g) / cols / cw, (B - T - (rows - 1) * g) / rows / ch, 1) };
+      };
+      const opts = [6, 3, 2].map(fit);
+      const best = opts.reduce((x, y) => (y.s > x.s ? y : x));
+      // a single row reads as a hand laid on the table: prefer it when it is nearly as big
+      const pick = opts[0].s >= best.s * 0.9 ? opts[0] : best;
+      const sw = cw * pick.s, shh = ch * pick.s;
+      const x0 = (L + R) / 2 - (pick.cols * sw + (pick.cols - 1) * g) / 2 + sw / 2;
+      const y0 = (T + B) / 2 - (pick.rows * shh + (pick.rows - 1) * g) / 2 + shh / 2;
+      const hx = hr.left - pr.left, hy = hr.top - pr.top;
+      const vy = ch / 2 - oy; // from the rotation origin up to the card's center
+      G = {
+        s: pick.s,
+        pos: cards.map((_, i) => {
+          const col = i % pick.cols, row = Math.floor(i / pick.cols);
+          const dx = x0 + col * (sw + g) - hx, dy = y0 + row * (shh + g) - hy;
+          return { tx: dx, ty: dy + vy * (1 - pick.s) };
+        }),
+      };
+    }
+    addEventListener('resize', () => { G = null; });
+
     listen(() => {
       if (root.dataset.nums !== 'cards') return;
+      if (!G) measure();
       const p = trackProgress(track);
+      const q = clamp(p / DEAL, 0, 1);
       // each card holds a moment at the front: ease the hand between whole positions
-      const raw = clamp(p * (N - 0.2) - 0.2, 0, N - 1);
-      // once the last card is up, square the deck so the hand leaves whole
-      const sq = reduced ? (p > 0.95 ? 1 : 0) : sm(0.9, 0.99, p);
+      const raw = clamp(q * (N - 0.2) - 0.2, 0, N - 1);
       const base = Math.floor(raw), fr = raw - base;
       const a = reduced ? Math.round(raw) : base + ioe(clamp((fr - 0.2) / 0.6, 0, 1));
+      // once the last card has had its moment, all six are laid out face up, left to right
+      const sp = reduced ? (p > DEAL + 0.06 ? 1 : 0) : sm(DEAL + 0.02, 0.97, p);
       const phone = innerWidth < 700;
-      const step = (phone ? 7 : 8) * (1 - sq);
+      const step = phone ? 7 : 8;
       cards.forEach((c, i) => {
         const d = i - a, ad = Math.abs(d);
-        put(c, 'transform', 'rotate(' + (d * step).toFixed(2) + 'deg) scale(' + (1 - Math.min(ad, 3) * 0.06 * (1 - sq)).toFixed(3) + ')');
-        put(c, 'zIndex', String(100 - Math.round(ad * 10)));
+        const e = reduced ? sp : ioe(clamp((sp - i * 0.05) / 0.75, 0, 1));
+        const P = G.pos[i];
+        const rot = d * step * (1 - e);
+        const sc = (1 - Math.min(ad, 3) * 0.06) * (1 - e) + G.s * e;
+        put(c, 'transform', 'translate(' + (P.tx * e).toFixed(1) + 'px,' + (P.ty * e).toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')');
+        put(c, 'zIndex', String(e > 0.5 ? 50 + i : 100 - Math.round(ad * 10)));
         // cards still to come are face down; each turns face up as it reaches the front
         const flip = reduced ? (d > 0.5 ? 180 : 0) : clamp(d, 0, 1) * 180;
-        put(flips[i], 'transform', 'rotateY(' + flip.toFixed(1) + 'deg)');
-        put(shades[i], 'opacity', ad < 0.05 ? '0' : (Math.min(ad, 1.5) * 0.4).toFixed(2));
-        c.classList.toggle('cd-dim', ad > 0.5);
+        put(flips[i], 'transform', 'rotateY(' + (flip * (1 - e)).toFixed(1) + 'deg)');
+        put(shades[i], 'opacity', ad < 0.05 ? '0' : (Math.min(ad, 1.5) * 0.4 * (1 - e)).toFixed(2));
+        // laid out small, a card's caption gets a larger size so it stays readable
+        if (c.classList.contains('cd-small') !== e > 0.5) c.classList.toggle('cd-small', e > 0.5);
+        const dim = ad > 0.5 && e < 0.5;
+        if (c.classList.contains('cd-dim') !== dim) c.classList.toggle('cd-dim', dim);
       });
 
       // shine follows the card at the front; the last card is the rare one
@@ -351,7 +397,7 @@
       segs.forEach((sg, i) => put(sg, '--f', clamp(a + 1 - i, 0, 1).toFixed(3)));
       if (prog.getAttribute('aria-valuenow') !== String(front + 1)) prog.setAttribute('aria-valuenow', String(front + 1));
       // the prompt stays up through the deal and leaves once the last card is in
-      const cueO = 1 - sm(0.78, 0.86, p);
+      const cueO = 1 - sm(DEAL * 0.86, DEAL * 0.93, p);
       put(cue, '--cue', cueO.toFixed(2));
       put(cue, '--cue-vis', cueO < 0.02 ? 'hidden' : 'visible');
       if (cue.classList.contains('is-gone') !== cueO < 0.02) cue.classList.toggle('is-gone', cueO < 0.02);
