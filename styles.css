@@ -404,6 +404,9 @@ body.consent-open .scroll-cue { opacity: 0; }
 
 :root {
   --pixel: "Pixelify Sans", "Hanken Grotesk", monospace;
+  --hq-gold: #ffd24a;        /* the hero's one warm color: key words, the job line */
+  --hq-gold-deep: #c99a12;
+  --hq-amber: #ff9a3d;
   --px-bubble: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR4nGNkgAJuHqH/DHjA1y/vGOEcbh6h/4QA3EBiFCNrYsLnDGxgVAMxgJGBARIXR46fwqvQxtKM4euXd4zw6CY2aQAATrNbavaO1OEAAAAASUVORK5CYII=");
   --px-tail: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGCAYAAAAPDoR2AAAAN0lEQVR4nHXNIRIAIAgAwdMKFvz/F02asTkK49UNh6h5TNQcoBLS1llzlIQ3PBgBAFE7j9QXgA2TcB7L11qbRAAAAABJRU5ErkJggg==");
 }
@@ -480,6 +483,18 @@ html:not([data-hero="nebula"]) .hq-gl { display: none; }
   color: #c3c6d4;
   text-wrap: pretty;
 }
+/* What we do, in the hero's warm color: gold into amber, line by line
+   (no purple or blue) */
+.hq-em {
+  font-weight: 500;
+  color: var(--hq-gold);
+  background: linear-gradient(90deg, var(--hq-gold), var(--hq-amber));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 /* The one statement, on the right, where the questions come from */
 .hq-statement {
@@ -511,12 +526,12 @@ html[data-hero^="cloud"] .hq-statement span { color: #fff; }
 html[data-hero^="cloud"] .hq-q b {
   padding: 0 3px;
   margin: 0 -1px;
-  background: #ffd24a;
-  box-shadow: 0 2px 0 #c99a12;
+  background: var(--hq-gold);
+  box-shadow: 0 2px 0 var(--hq-gold-deep);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-html[data-hero="nebula"] .hq-q b { color: #ffd24a; }
+html[data-hero="nebula"] .hq-q b { color: var(--hq-gold); }
 
 .site-header .logo { transition: opacity 300ms var(--ease); }
 html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
