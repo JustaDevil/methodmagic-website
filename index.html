@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-hero="cloud">
+<html lang="en" data-hero="cloud-dawn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -78,7 +78,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=70">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=71">
+<link rel="stylesheet" href="numbers-cards.css?v=1">
 </head>
 <body>
 
@@ -110,26 +112,12 @@
 
   <!-- HERO -->
   <section class="hero">
-    <canvas id="webgl" aria-hidden="true"></canvas>
-    <div class="hero-content">
-      <h1 class="hero-logo">
-        <span class="sr-only">METHOD//MAGIC - Game Marketing &amp; Publishing Agency: Steam, Paid UA, Creator Strategy</span>
-        <img class="hero-logo-img" src="assets/logo.svg" alt="METHOD//MAGIC" aria-hidden="true">
-      </h1>
-      <p class="hero-tagline">A game success company</p>
-      <p class="hero-sub">Embedded publishing and marketing for PC and console studios that need measurable growth</p>
-      <div class="hero-cta">
-        <a class="btn btn-big" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3-eZpYIkR-X7z-ooDVgRkVobaj-2zDnuNMc5VGC1BmMYOi6sxs30YmFQ1djdeyZneao4YHxhDH" target="_blank" rel="noopener">Book a meeting</a>
-      </div>
-    </div>
-
     <!-- HERO, studio questions (draft copy, needs Ilya's OK). The questions
          below are the crawlable copy; script.js (initHeroQuestions) floats them
-         out of the cloud. html[data-hero] picks the look: "cloud" (16-bit),
-         "cloud-dawn" (16-bit, first light) or "nebula" (particle cloud). -->
+         out of the cloud. The look is the 16-bit cloud at first
+         light (html[data-hero="cloud-dawn"]). -->
     <div class="hq">
       <canvas class="hq-sky" aria-hidden="true"></canvas>
-      <canvas class="hq-gl" aria-hidden="true"></canvas>
       <div class="hq-bubbles" aria-hidden="true"></div>
       <canvas class="hq-cloud" aria-hidden="true"></canvas>
       <div class="hq-copy">
@@ -164,10 +152,6 @@
         </ol>
       </div>
     </div>
-    <div class="scroll-cue" aria-hidden="true">
-      <span class="scroll-cue-label">Scroll</span>
-      <span class="scroll-cue-arrow">↓</span>
-    </div>
   </section>
 
   <!-- MARQUEE -->
@@ -176,68 +160,46 @@
     <div class="marquee-track" id="marqueeTrack" aria-hidden="true"></div>
   </div>
 
-  <!-- THE NUMBERS — zigzag slot reel -->
-  <section class="nums" id="results">
-    <div class="nums-track" id="numsTrack">
-      <div class="nums-pin">
-        <h2 class="nums-kicker"><span class="sl">//</span> The numbers</h2>
-
-        <div class="nums-slide nums-right" data-slide>
-          <div class="nums-col">
-            <div class="nums-mask" aria-hidden="true">
-              <div class="nums-mask-img"></div>
-            </div>
-            <p class="nums-cap">5M+ wishlists across dozens of games</p>
-          </div>
+  <!-- THE NUMBERS: six results dealt as a hand of collectible cards -->
+  <section class="nx nx-cards" id="results" aria-labelledby="cardsTitle">
+    <div class="cd-track" id="cdTrack">
+      <div class="cd-pin">
+        <h2 class="nums-kicker" id="cardsTitle"><span class="sl">//</span> The numbers</h2>
+        <div class="cd-hand" id="cdHand">
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art"><img src="assets/nums-collage.jpg" alt="" loading="lazy"></div>
+            <div class="cd-body"><p class="cd-fig">5M+</p><p class="cd-cap">Wishlists across dozens of games</p></div>
+            <span class="cd-no">1/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil"><span class="cd-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="cd-pip-more"></i></span></div>
+            <div class="cd-body"><p class="cd-fig">15+</p><p class="cd-cap">Games with 10K+ reviews</p></div>
+            <span class="cd-no">2/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil cd-bars" aria-hidden="true"><i style="--h:2"></i><i style="--h:22"></i></div>
+            <div class="cd-body"><p class="cd-fig cd-fig-s">2% → 22%</p><p class="cd-cap">Visit-to-wishlist, a real Steam store-page optimization</p></div>
+            <span class="cd-no">3/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art"><img src="assets/nums-keyart.jpg" alt="Pathfinder: Wrath of the Righteous key art" loading="lazy"></div>
+            <div class="cd-body"><p class="cd-fig">#1</p><p class="cd-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p></div>
+            <span class="cd-no">4/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil"><span class="cd-glyph">$</span></div>
+            <div class="cd-body"><p class="cd-fig cd-fig-s">$1–1.5</p><p class="cd-cap">Cost per wishlist, paid UA</p></div>
+            <span class="cd-no">5/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
+          <article class="cd-card"><div class="cd-flip"><div class="cd-face">
+            <div class="cd-art cd-foil"><img class="cd-steam" src="assets/steam-logo.png" alt="Steam" loading="lazy"></div>
+            <div class="cd-body"><p class="cd-fig">6</p><p class="cd-cap">Games in Steam's Top 100 Most Wishlisted</p></div>
+            <span class="cd-no">6/6</span>
+          </div><div class="cd-back" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></div></article>
         </div>
-
-        <div class="nums-slide nums-left" data-slide>
-          <div class="nums-col">
-            <div class="nums-big">15+</div>
-            <p class="nums-cap">games with 10K+ reviews</p>
-          </div>
-        </div>
-
-        <div class="nums-slide nums-right" data-slide>
-          <div class="nums-col">
-            <div class="nums-big nums-nowrap">2% → 22%</div>
-            <p class="nums-cap">visit-to-wishlist, a real Steam store-page optimization</p>
-          </div>
-        </div>
-
-        <div class="nums-slide nums-left" data-slide>
-          <div class="nums-col">
-            <div class="nums-row">
-              <div class="nums-big">#1</div>
-              <img class="nums-keyart" src="assets/nums-keyart.jpg" alt="Steam Top Seller key art" loading="lazy">
-            </div>
-            <p class="nums-cap">Steam Top Seller, Pathfinder: Wrath of the Righteous</p>
-          </div>
-        </div>
-
-        <div class="nums-slide nums-right" data-slide>
-          <div class="nums-col">
-            <div class="nums-big nums-nowrap nums-money">$1–1.5</div>
-            <p class="nums-cap">cost per wishlist, paid UA</p>
-          </div>
-        </div>
-
-        <div class="nums-slide nums-left" data-slide>
-          <div class="nums-col">
-            <div class="nums-row">
-              <div class="nums-big">6</div>
-              <img class="nums-steam-logo" src="assets/steam-logo.png" alt="Steam logo" loading="lazy">
-            </div>
-            <p class="nums-cap">games in Steam's Top 100 Most Wishlisted</p>
-          </div>
-        </div>
-
-        <div class="nums-rail" aria-hidden="true">
-          <span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span><span data-dot></span>
-        </div>
-        <div class="nums-hint" data-hint aria-hidden="true">
-          <span>Scroll</span>
-          <span class="nums-hint-arrow">↓</span>
+        <div class="cd-hud">
+          <button class="cd-cue" type="button" id="cdCue"><span>Scroll to deal</span><i class="cd-chev" aria-hidden="true"></i></button>
+          <div class="cd-progress" id="cdProgress" role="progressbar" aria-label="Cards dealt" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
@@ -770,10 +732,10 @@
 </div>
 
 <script defer src="cases.js?v=4"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="script.js?v=50"></script>
+<script src="script.js?v=51"></script>
+<script src="numbers-cards.js?v=1"></script>
 </body>
 </html>

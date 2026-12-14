@@ -14,6 +14,11 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!stored) {
     document.body.classList.add('consent-open');
     requestAnimationFrame(() => banner.classList.add('is-visible'));
+    /* phones and tablets: the scroll prompts lift above the open banner */
+    const lift = () => document.documentElement.style.setProperty('--consent-h', banner.offsetHeight + 20 + 'px');
+    lift();
+    addEventListener('resize', lift);
+    banner.__lift = lift;
   }
 
   function setConsent(state) {
@@ -28,6 +33,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
     banner.classList.remove('is-visible');
     document.body.classList.remove('consent-open');
+    if (banner.__lift) removeEventListener('resize', banner.__lift);
+    document.documentElement.style.removeProperty('--consent-h');
+    dispatchEvent(new Event('resize'));
   }
 
   document.getElementById('cookieAccept')?.addEventListener('click', () => setConsent('granted'));
@@ -273,174 +281,19 @@ if (!reduced && window.Lenis) {
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
 })();
 
-/* ---------- three.js particle field ----------
-   Kept deliberately quiet: faint neutral dots, slow swell, so the logo and the
-   button lead. The cursor only lifts nearby dots a little. */
-(function initWebGL() {
-  const canvas = document.getElementById('webgl');
-  /* The studio-questions hero sits on the pixel sky instead: no field, no WebGL context */
-  if (document.documentElement.dataset.hero && document.documentElement.dataset.hero !== 'now') return;
-  if (!canvas || !window.THREE || reduced) { if (canvas && reduced) canvas.style.opacity = 0.35; if (!window.THREE) return; }
-  try {
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
-    camera.position.set(0, 2.2, 9);
-    camera.lookAt(0, 0, 0);
-
-    const COLS = 100, ROWS = 46;
-    const COUNT = COLS * ROWS;
-    const positions = new Float32Array(COUNT * 3);
-    const colors = new Float32Array(COUNT * 3);
-    const dot = new THREE.Color('#7A8194');
-    let i = 0;
-    for (let x = 0; x < COLS; x++) {
-      for (let z = 0; z < ROWS; z++) {
-        positions[i * 3] = (x / (COLS - 1) - 0.5) * 34;
-        positions[i * 3 + 1] = 0;
-        positions[i * 3 + 2] = (z / (ROWS - 1) - 0.5) * 18;
-        colors[i * 3] = dot.r; colors[i * 3 + 1] = dot.g; colors[i * 3 + 2] = dot.b;
-        i++;
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const sprite = (() => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 64;
-      const g = c.getContext('2d');
-      const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grd.addColorStop(0, 'rgba(255,255,255,1)');
-      grd.addColorStop(0.4, 'rgba(255,255,255,0.5)');
-      grd.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = grd;
-      g.fillRect(0, 0, 64, 64);
-      return new THREE.CanvasTexture(c);
-    })();
-
-    const mat = new THREE.PointsMaterial({
-      size: 0.09,
-      map: sprite,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.55,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const points = new THREE.Points(geo, mat);
-    points.position.y = -1.4;
-    scene.add(points);
-
-    let mx = 0, my = 0;
-    addEventListener('pointermove', (e) => {
-      mx = (e.clientX / innerWidth - 0.5) * 2;
-      my = (e.clientY / innerHeight - 0.5) * 2;
-    }, { passive: true });
-
-    function resize() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    resize();
-    addEventListener('resize', resize);
-    renderer.render(scene, camera);
-
-    let visible = true;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-
-    const pos = geo.attributes.position;
-    const col = geo.attributes.color;
-    const base = colors.slice();
-    const clock = new THREE.Clock();
-
-    /* Mouse glow: dots brighten near the cursor's point on the field */
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
-    let gx = 0, gz = 0, glow = 0, wasGlow = false;
-    const GLOW_R2 = 3.4 * 3.4;
-
-    function frame() {
-      const t = clock.getElapsedTime() * 0.55;
-      for (let j = 0; j < COUNT; j++) {
-        const x = pos.array[j * 3];
-        const z = pos.array[j * 3 + 2];
-        pos.array[j * 3 + 1] =
-          Math.sin(x * 0.45 + t * 0.9) * 0.45 +
-          Math.cos(z * 0.55 + t * 0.7) * 0.35 +
-          Math.sin((x + z) * 0.2 + t * 0.4) * 0.25;
-      }
-      pos.needsUpdate = true;
-
-      ndc.set(mx, -my);
-      raycaster.setFromCamera(ndc, camera);
-      const dir = raycaster.ray.direction, org = raycaster.ray.origin;
-      let targetGlow = 0, tx = gx, tz = gz;
-      if (dir.y < -0.001) {
-        const tHit = (points.position.y - org.y) / dir.y;
-        if (tHit > 0) {
-          tx = org.x + dir.x * tHit;
-          tz = org.z + dir.z * tHit;
-          targetGlow = 1;
-        }
-      }
-      gx += (tx - gx) * 0.12;
-      gz += (tz - gz) * 0.12;
-      glow += (targetGlow - glow) * 0.08;
-
-      /* Only touch the color buffer while the glow is active (or fading out). */
-      if (glow > 0.003 || wasGlow) {
-        for (let j = 0; j < COUNT; j++) {
-          const dx = pos.array[j * 3] - gx;
-          const dz = pos.array[j * 3 + 2] - gz;
-          let f = glow * Math.max(0, 1 - (dx * dx + dz * dz) / GLOW_R2);
-          f = f * f * 0.7;
-          col.array[j * 3]     = Math.min(1, base[j * 3]     * (1 + f));
-          col.array[j * 3 + 1] = Math.min(1, base[j * 3 + 1] * (1 + f));
-          col.array[j * 3 + 2] = Math.min(1, base[j * 3 + 2] * (1 + f));
-        }
-        col.needsUpdate = true;
-        wasGlow = glow > 0.003;
-      }
-
-      /* Gentle parallax only. Moving the camera while lookAt() stays fixed reads as
-         the whole field swivelling, so keep the travel small. */
-      camera.position.x += (mx * 0.45 - camera.position.x) * 0.03;
-      camera.position.y += (2.2 - my * 0.26 - camera.position.y) * 0.03;
-      camera.lookAt(0, -0.5, 0);
-      renderer.render(scene, camera);
-    }
-    window.__mmFrame = frame;
-
-    (function tick() {
-      requestAnimationFrame(tick);
-      if (!visible || document.hidden) return;
-      frame();
-    })();
-  } catch (e) {
-    canvas.style.display = 'none';
-  }
-})();
-
-
 /* ---------- Hero: studio questions ----------
    The questions studios always have (#hqSource, the crawlable copy) float up
    out of a cloud, hang for a few seconds and sink back, endlessly. No answers:
    the copy carries the one statement, that we have them.
    "cloud": a 16-bit dusk drawn once per resize on two low-res canvases (sky
    behind the bubbles, cloud bank in front of them, so each bubble rises out of
-   the cloud). "nebula": soft CSS glows; questions drift out of the glow's
-   center, sharpen, and blur back into it. Only transforms/opacity animate; new
+   the cloud), at first light: the sun stays behind the cloud bank, and the
+   page's own dawn below carries on the sunrise. Only transforms/opacity animate; new
    questions stop while the hero is off screen. */
 (function initHeroQuestions() {
   const root = document.querySelector('.hq');
   const src = document.getElementById('hqSource');
-  const mode = document.documentElement.dataset.hero;
-  if (!root || !src || !mode || mode === 'now') return;
+  if (!root || !src) return;
   const questions = [...src.querySelectorAll('li')].map((li) => li.innerHTML.trim());   // our own markup: <b> marks the key words
   const layer = root.querySelector('.hq-bubbles');
   const sky = root.querySelector('.hq-sky');
@@ -459,9 +312,12 @@ if (!reduced && window.Lenis) {
     const cue = () => down.classList.toggle('is-gone', scrollY > 60 || (stacked.matches && hits()));
     addEventListener('scroll', cue, { passive: true });
     addEventListener('resize', cue);
+    addEventListener('load', cue);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(cue);
+    setTimeout(cue, 700);   // after the pill settles above an open cookie banner
     cue();
   }
-  const pixel = mode.startsWith('cloud'), warm = mode === 'cloud-dawn';   // two pixel looks: night, and first light
+  const pixel = true, warm = true;   // the 16-bit cloud at first light
   let bubbleMax = 0, tops = null, topScale = 4, L = 0, W = 0, H = 0, T = 0, slots = [], center = [0, 0], gen = 0, onScreen = true, next = 0;
   const onStage = new Set();
 
@@ -500,7 +356,6 @@ if (!reduced && window.Lenis) {
       center = [W / 2, T - 90];
     }
     if (pixel) draw();
-    if (resizeGL) resizeGL();
   }
 
   /* ---- the 16-bit dusk: sky behind, cloud bank in front ---- */
@@ -607,87 +462,6 @@ if (!reduced && window.Lenis) {
   }
 
 
-  /* ---- nebula: a cloud of points (one three.js draw call, animated in the
-     vertex shader, so the CPU does nothing per frame but set two uniforms) ---- */
-  function particles() {
-    const canvas = root.querySelector('.hq-gl');
-    if (!canvas || !window.THREE) return;
-    try {
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-      camera.position.set(0, 0, 12);
-      const N = innerWidth < 700 ? 4200 : 9000;
-      const pos = new Float32Array(N * 3), seed = new Float32Array(N);
-      const rnd = seeded(5);
-      // the cloud: points inside a few overlapping, flattened balls
-      const balls = [[0, 0, 0, 2.6], [-2.4, -0.5, 0.3, 2.0], [2.5, -0.4, -0.2, 2.1], [0.9, 1.3, 0, 1.7], [-1.2, 1.0, -0.4, 1.5], [3.9, -1.0, 0.2, 1.3], [-3.9, -1.1, 0, 1.2]];
-      for (let i = 0; i < N; i++) {
-        const b = balls[Math.floor(rnd() * balls.length)];
-        let x, y, z;
-        do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; } while (x * x + y * y + z * z > 1);
-        const k = Math.cbrt(rnd()) * 0.35 + 0.65;   // denser toward the surface
-        pos[i * 3] = b[0] + x * b[3] * k;
-        pos[i * 3 + 1] = b[1] + y * b[3] * k * 0.62;
-        pos[i * 3 + 2] = b[2] + z * b[3] * k * 0.7;
-        seed[i] = rnd();
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
-      const mat = new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        uniforms: { t: { value: 0 }, px: { value: renderer.getPixelRatio() } },
-        vertexShader: `
-          attribute float seed; uniform float t; uniform float px; varying vec3 vC; varying float vA;
-          void main() {
-            vec3 p = position;
-            float s = seed * 6.2831;
-            p += 0.14 * vec3(sin(t * 0.35 + s + p.y), cos(t * 0.3 + s * 1.3 + p.x * 0.5), sin(t * 0.25 + s * 0.7));
-            p.y += 0.12 * sin(t * 0.2 + p.x * 0.6);
-            vec4 mv = modelViewMatrix * vec4(p, 1.0);
-            gl_Position = projectionMatrix * mv;
-            gl_PointSize = (1.8 + seed * 2.6) * px * (10.0 / -mv.z);
-            float h = clamp(p.y * 0.32 + 0.5, 0.0, 1.0);
-            // greys rising to white, with one warm spark in thirty (the key words' gold)
-            vC = seed > 0.967 ? vec3(1.0, 0.82, 0.29) : mix(vec3(0.36, 0.37, 0.4), vec3(1.0), h);
-            vA = (0.35 + 0.65 * seed) * (0.55 + 0.45 * h);
-          }`,
-        fragmentShader: `
-          varying vec3 vC; varying float vA;
-          void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vC, vA * smoothstep(0.5, 0.1, d)); }`
-      });
-      const pts = new THREE.Points(geo, mat);
-      scene.add(pts);
-      function size() {
-        const w = canvas.clientWidth, h = canvas.clientHeight;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-        // put the cloud's center on the questions' center
-        const ndcX = center[0] / w * 2 - 1, ndcY = -(center[1] / h * 2 - 1);
-        const v = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera).sub(camera.position).normalize();
-        const dist = 12 / -v.z;
-        pts.position.copy(camera.position).add(v.multiplyScalar(dist));
-        const sc = w < 1100 ? Math.min(1, w / 640) * 0.75 : Math.min(1, (w - L) / 760) * 0.85;
-        pts.scale.setScalar(sc);
-      }
-      size();
-      resizeGL = size;
-      let mx = 0, my = 0;
-      addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
-      const t0 = performance.now();
-      (function tick(now) {
-        requestAnimationFrame(tick);
-        if (!onScreen || document.hidden) return;
-        mat.uniforms.t.value = reduced ? 0 : (now - t0) / 1000;
-        pts.rotation.y += ((reduced ? 0 : mx * 0.35) - pts.rotation.y) * 0.04;
-        pts.rotation.x += ((reduced ? 0 : my * 0.15) - pts.rotation.x) * 0.04;
-        renderer.render(scene, camera);
-      })(t0);
-    } catch (e) { canvas.style.display = 'none'; }
-  }
-  let resizeGL = null;
 
   /* ---- questions in flight ---- */
   function pick() {
@@ -780,7 +554,7 @@ if (!reduced && window.Lenis) {
     lastW = innerWidth;
     clearTimeout(rt); rt = setTimeout(start, 200);
   });
-  const boot = () => { start(); if (!pixel) particles(); };
+  const boot = start;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
 })();
 
@@ -894,97 +668,6 @@ const header = document.querySelector('.site-header');
 addEventListener('scroll', () => {
   header.classList.toggle('scrolled', scrollY > 40);
 }, { passive: true });
-
-/* ---------- The Numbers: zigzag slot reel ---------- */
-(function initNumbers() {
-  const track = document.getElementById('numsTrack');
-  if (!track) return;
-  const slides = [...track.querySelectorAll('[data-slide]')];
-  const cols = slides.map((s) => s.querySelector('.nums-col') || s);
-  const dots = [...track.querySelectorAll('[data-dot]')];
-  const hint = track.querySelector('[data-hint]');
-  const N = slides.length;
-  if (!N) return;
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-  function run() {
-    const rect = track.getBoundingClientRect();
-    const max = rect.height - innerHeight;
-    const p = max > 0 ? clamp(-rect.top / max, 0, 1) : 0;
-    const idx = p * (N - 1);
-    for (let i = 0; i < N; i++) {
-      const s = slides[i];
-      const d = i - idx;
-      const ad = Math.abs(d);
-      const vis = ad < 1.05;
-      s.style.visibility = vis ? 'visible' : 'hidden';
-      s.classList.toggle('is-out', !vis);
-      if (!vis) continue;
-      const a = clamp(d, -1, 1);
-      const dir = i % 2 === 0 ? 1 : -1;
-      s.style.opacity = String(clamp(1 - ad * 1.15, 0, 1));
-      if (reduced) {
-        s.style.transform = 'none';
-        cols[i].style.filter = 'none';
-      } else {
-        s.style.transform =
-          'translateX(' + (dir * d * 55) + '%) translateY(' + (d * 18) + '%) ' +
-          'rotateY(' + (dir * -a * 62) + 'deg) rotateX(' + (-a * 24) + 'deg) ' +
-          'translateZ(' + (-ad * 160) + 'px)';
-        /* Light blur, capped low. It goes on the content column, not the slide:
-           slides are full-viewport, and a blur costs by the area it covers. */
-        cols[i].style.filter = ad > 0.04 ? 'blur(' + Math.min(ad * 2.2, 2.4).toFixed(2) + 'px)' : 'none';
-      }
-    }
-    const act = clamp(Math.round(idx), 0, N - 1);
-    for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === act);
-    if (hint) hint.style.opacity = p < 0.02 ? '1' : '0';
-  }
-
-  let raf = 0;
-  const onScroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; run(); }); };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  if (lenis) lenis.on('scroll', onScroll);
-  run();
-  setTimeout(run, 400);
-
-  /* Let What We Do rise into the empty space under the last stat when the
-     reel releases, instead of scrolling past most of an empty screen. The CSS
-     fallback (phones) is half a screen; here it's measured, so a tall stat on
-     a short screen never gets covered. */
-  const nums = track.closest('.nums');
-  const pin = track.querySelector('.nums-pin');
-  const lastCol = cols[N - 1];
-  function fitTail() {
-    if (!nums || !pin || !lastCol) return;
-    const H = pin.clientHeight;
-    const bottom = lastCol.offsetTop + lastCol.offsetHeight; /* layout box, ignores the reel transforms */
-    const m = -Math.round(clamp(H - bottom - 24, 0, H / 2)) + 'px';
-    if (nums.style.marginBottom !== m) {
-      nums.style.marginBottom = m;
-      if (window.ScrollTrigger) ScrollTrigger.refresh();
-    }
-  }
-  fitTail();
-  addEventListener('resize', fitTail);
-  addEventListener('load', fitTail);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTail);
-})();
-
-/* ---------- Numbers: lazy-load the collage background image ---------- */
-(function initNumsImage() {
-  const el = document.querySelector('.nums-mask-img');
-  if (!el) return;
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      el.classList.add('is-loaded');
-      io.disconnect();
-    });
-  }, { rootMargin: '100px 0px' });
-  io.observe(el);
-})();
 
 /* ---------- Navigation ---------- */
 (function initNav() {
