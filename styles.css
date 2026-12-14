@@ -393,6 +393,277 @@ body.consent-open .scroll-cue { opacity: 0; }
   .nums-hint-arrow { animation: cueNudge 2.4s var(--ease) infinite; }
 }
 
+
+/* ---------- Hero: studio questions ----------
+   Its own ground (not the dawn sky the rest of the page sits on). The big logo
+   and the positioning lead; the questions studios always have float up out of
+   a cloud, hang there, and sink back, endlessly. html[data-hero] picks the
+   look: "cloud" (16-bit night, pixel speech bubbles), "cloud-dawn" (the same
+   just before sunrise, in warm color) or "nebula" (a particle cloud). Neutral ink, white and grey, one warm highlight for key words: no
+   purple or blue grades. "now" is the v1 hero. */
+
+:root {
+  --pixel: "Pixelify Sans", "Hanken Grotesk", monospace;
+  --hq-gold: #ffd24a;        /* the hero's one warm color: key words, the job line */
+  --hq-gold-deep: #c99a12;
+  --hq-amber: #ff9a3d;
+  --px-bubble: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR4nGNkgAJuHqH/DHjA1y/vGOEcbh6h/4QA3EBiFCNrYsLnDGxgVAMxgJGBARIXR46fwqvQxtKM4euXd4zw6CY2aQAATrNbavaO1OEAAAAASUVORK5CYII=");
+  --px-tail: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAGCAYAAAAPDoR2AAAAN0lEQVR4nHXNIRIAIAgAwdMKFvz/F02asTkK49UNh6h5TNQcoBLS1llzlIQ3PBgBAFE7j9QXgA2TcB7L11qbRAAAAABJRU5ErkJggg==");
+}
+
+html:not([data-hero="now"]) #webgl,
+html:not([data-hero="now"]) .hero-content,
+html:not([data-hero="now"]) .scroll-cue { display: none; }
+html[data-hero="now"] .hq { display: none; }
+.hero:has(.hq) { align-items: stretch; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.pre-anim .hq-logo-img,
+  html.pre-anim .hq-tagline,
+  html.pre-anim .hq-sub,
+  html.pre-anim .hq-statement,
+  html.pre-anim .hq-cta,
+  html.pre-anim .hq-down { opacity: 0; }
+}
+
+.hq {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hq-sky, .hq-cloud, .hq-bubbles, .hq-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hq-sky, .hq-cloud { image-rendering: pixelated; image-rendering: crisp-edges; }
+.hq-sky { z-index: 0; }
+.hq-gl { z-index: 0; }
+html:not([data-hero="nebula"]) .hq-gl { display: none; }
+.hq-bubbles { z-index: 1; }
+.hq-cloud { z-index: 2; }
+
+.hq-copy {
+  position: relative;
+  z-index: 3;
+  padding: 112px clamp(20px, 6vw, 80px) 96px;
+  max-width: 760px;
+}
+
+.hq-logo { margin: 0; }
+.hq-logo-img { display: block; width: min(620px, 74vw); height: auto; }
+/* side by side, the hero fits one screen even on short laptop screens, so the
+   scroll pill at its bottom is always in view: the logo gives up the height */
+@media (min-width: 1100px) {
+  .hq-logo-img { width: clamp(360px, calc((100svh - 450px) * 2.36), 620px); }
+}
+
+.hq-tagline {
+  margin-top: 32px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hq-sub {
+  margin-top: 12px;
+  max-width: 40ch;
+  font-size: clamp(18px, 1.5vw, 20px);
+  line-height: 1.5;
+  color: #c3c6d4;
+  text-wrap: pretty;
+}
+/* What we do, in the hero's warm color: gold into amber, line by line
+   (no purple or blue) */
+.hq-em {
+  font-weight: 500;
+  color: var(--hq-gold);
+  background: linear-gradient(90deg, var(--hq-gold), var(--hq-amber));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The one statement, on the right, where the questions come from */
+.hq-statement {
+  position: absolute;
+  z-index: 3;
+  right: max(40px, 5vw);
+  bottom: 88px;
+  text-align: right;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+}
+.hq-statement span { display: block; color: var(--ink); }
+/* on the pixel cloud: a dark 16-bit plaque, the answer to the light question bubbles */
+html[data-hero^="cloud"] .hq-statement {
+  padding: 10px 18px 12px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  color: var(--ink-2);
+}
+html[data-hero^="cloud"] .hq-statement span { color: #fff; }
+
+/* Key words in each question: one warm highlight, the dawn's gold */
+.hq-q b { font-weight: 500; }
+html[data-hero^="cloud"] .hq-q b {
+  padding: 0 3px;
+  margin: 0 -1px;
+  background: var(--hq-gold);
+  box-shadow: 0 2px 0 var(--hq-gold-deep);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html[data-hero="nebula"] .hq-q b { color: var(--hq-gold); }
+
+.site-header .logo { transition: opacity 300ms var(--ease); }
+html.hq-logo-in .site-header .logo { opacity: 0; pointer-events: none; }
+
+.hq-cta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Scroll prompt: the same pill and hopping pixel chevron as the Cards numbers */
+.hq-down {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  width: max-content;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font: 500 16px/1 var(--font);
+  color: var(--ink);
+  text-decoration: none;
+}
+/* gone once the visitor starts scrolling (the children fade: the intro tween owns the link's own opacity) */
+.hq-down > * { transition: opacity 400ms var(--ease); }
+.hq-down.is-gone { pointer-events: none; }
+.hq-down.is-gone > * { opacity: 0; }
+.hq-down span {
+  padding: 11px 20px;
+  border: 1px solid rgba(238, 239, 245, 0.42);
+  border-radius: 999px;
+  background: rgba(11, 12, 18, 0.85);
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.hq-down:hover span { border-color: var(--ink); background: #161820; }
+.hq-down:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.hq-chev {
+  width: 4px;
+  height: 4px;
+  margin-right: 16px;
+  background: currentColor;
+  box-shadow: 4px 4px currentColor, 8px 8px currentColor, 12px 4px currentColor, 16px 0 currentColor;
+  /* a dark pixel outline, so the sprite reads on the white cloud too */
+  filter: drop-shadow(2px 0 0 #0b0c12) drop-shadow(-2px 0 0 #0b0c12) drop-shadow(0 2px 0 #0b0c12) drop-shadow(0 -2px 0 #0b0c12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hq-chev { animation: hqHop 1.2s steps(2, jump-none) infinite; }
+}
+@keyframes hqHop { 50% { transform: translateY(4px); } }
+/* the cookie banner (z 200) sits over the pill on a first visit; once it is answered the pill is there */
+
+.hq-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A question in flight; script.js moves it with the Web Animations API */
+.hq-q {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 300px;
+  will-change: transform, opacity;
+}
+
+/* ---- 1. Cloud: 16-bit night, pixel speech bubbles ---- */
+html[data-hero^="cloud"] .hero,
+html[data-hero^="cloud"] .hq { background: #08090d; }
+html[data-hero="cloud-dawn"] .hero,
+html[data-hero="cloud-dawn"] .hq { background: #0e0707; }
+html[data-hero^="cloud"] .hq-q {
+  padding: 4px 8px 5px;
+  border: 12px solid transparent;
+  border-image: var(--px-bubble) 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  font-family: var(--pixel);
+  font-size: 18px;
+  line-height: 1.3;
+  color: #0b0c12;
+}
+html[data-hero^="cloud"] .hq-q::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  bottom: -27px;
+  width: 21px;
+  height: 18px;
+  background: var(--px-tail) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+html[data-hero^="cloud"] .hq-q.is-flip::after { left: auto; right: 20px; transform: scaleX(-1); }
+html[data-hero^="cloud"] .hq-cloud { animation: hqBob 3.2s steps(2, jump-none) infinite; }
+@keyframes hqBob { from { transform: translateY(0); } to { transform: translateY(3px); } }
+
+/* ---- 2. Nebula: a grey-white particle cloud on near black ---- */
+html[data-hero="nebula"] .hero,
+html[data-hero="nebula"] .hq { background: #060709; }
+html[data-hero="nebula"] .hq-sky,
+html[data-hero="nebula"] .hq-cloud { display: none; }
+
+html[data-hero="nebula"] .hq-q {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(18px, 1.55vw, 23px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 0 2px #060709, 0 0 8px #060709;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-hero^="cloud"] .hq-cloud { animation: none; }
+}
+
+/* Stacked: copy on top, the cloud and its questions below */
+@media (max-width: 1099px) {
+  .hq { flex-direction: column; align-items: stretch; }
+  .hq-copy { padding-bottom: 420px; max-width: none; }
+  .hq-statement { bottom: 100px; }
+  /* stacked, the hero runs taller than the screen: the pill waits at the
+     bottom of the screen instead, until the first scroll */
+  .hq-down { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+  html[data-hero^="cloud"] .hq-q { font-size: 16px; max-width: 250px; }
+  html[data-hero="nebula"] .hq-q { max-width: 260px; }
+}
+@media (max-width: 600px) {
+  .hq-copy { padding-top: 104px; padding-bottom: 400px; }
+  .hq-tagline { margin-top: 24px; }
+  .hq-cta { margin-top: 24px; }
+  .hq-statement { right: 16px; bottom: 32px; font-size: 21px; }
+  html[data-hero^="cloud"] .hq-statement { padding: 4px 10px 6px; }
+  html[data-hero^="cloud"] .hq-q { font-size: 15px; max-width: calc(50vw - 18px); padding: 2px 4px 3px; }
+  html[data-hero="nebula"] .hq-q { font-size: 17px; max-width: calc(50vw - 18px); }
+}
+
 /* ---------- Marquee ---------- */
 
 .marquee {
