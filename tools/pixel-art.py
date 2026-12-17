@@ -1,7 +1,7 @@
 """Pixel art for the What we do diagrams (pixel versions).
 Each sprite is drawn by hand below, one string per row (# = lit).
 Masks are saved at 8 device px per art px so they stay crisp at 1x and 2x;
-the flag is saved at 1 px per art px and shown with image-rendering: pixelated.
+the flag is a sheet of four 4x frames that wwd-pixel.css steps through.
 Run: python3 tools/pixel-art.py  ->  assets/pixel/*.png"""
 from pathlib import Path
 from PIL import Image
@@ -151,23 +151,62 @@ SPRITES = {
     ],
 }
 
-# China market entrance: the flag, 30x20, r = red, y = yellow
-FLAG = [
-    'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr',
-    'rrrrrrrrryrrrrrrrrrrrrrrrrrrrr',
-    'rrrrrrrryyyrrrrrrrrrrrrrrrrrrr',
-    'rrrrryrrryrryrrrrrrrrrrrrrrrrr',
-    'rrrryyyrrrryyyrrrrrrrrrrrrrrrr',
-    'rryyyyyyyrrryrrrrrrrrrrrrrrrrr',
-    'rrryyyyyrrrrrrrrrrrrrrrrrrrrrr',
-    'rrrryyyrrrrrryrrrrrrrrrrrrrrrr',
-    'rrryyryyrrrryyyrrrrrrrrrrrrrrr',
-    'rrryrrryrrrrryrrrrrrrrrrrrrrrr',
-    'rrrrrrrrrryrrrrrrrrrrrrrrrrrrr',
-    'rrrrrrrrryyyrrrrrrrrrrrrrrrrrr',
-    'rrrrrrrrrryrrrrrrrrrrrrrrrrrrr',
-] + ['r' * 30] * 7
-COLORS = {'r': (222, 41, 16, 255), 'y': (255, 222, 0, 255)}
+# China market entrance: the flag, waving. 52x34 art px plus 1 row of wave
+# room above and below, four frames stacked in one sheet, 4px per art px.
+import math
+FW, FH, PAD, FR, FS = 52, 34, 1, 4, 4
+RED = {'l': (234, 58, 32, 255), 'm': (222, 41, 16, 255), 'd': (196, 34, 14, 255)}
+GOLD = {'l': (255, 232, 64, 255), 'm': (255, 222, 0, 255), 'd': (240, 198, 0, 255)}
+SMALL = ['.#.', '###', '#.#']
+
+
+def in_star(px, py, cx, cy, ro):
+    ri = ro * 0.382
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        r = ro if k % 2 == 0 else ri
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    inside = False
+    for i in range(10):
+        (x1, y1), (x2, y2) = pts[i], pts[i - 1]
+        if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def flag_cells():
+    k = FW / 30
+    gold = set()
+    for y in range(FH):
+        for x in range(FW):
+            if in_star(x + 0.5, y + 0.5, 5 * k, 5 * k, 3 * k):
+                gold.add((x, y))
+    for cx, cy in [(10, 2), (12, 4), (12, 7), (10, 9)]:
+        ox, oy = round(cx * k - 1.5), round(cy * k - 1.5)
+        for j, r in enumerate(SMALL):
+            for i, ch in enumerate(r):
+                if ch == '#':
+                    gold.add((ox + i, oy + j))
+    return gold
+
+
+def save_flag():
+    gold = flag_cells()
+    rows = FH + 2 * PAD
+    im = Image.new('RGBA', (FW * FS, rows * FS * FR), (0, 0, 0, 0))
+    for f in range(FR):
+        for x in range(FW):
+            ph = 2 * math.pi * (x / 40 - f / FR)
+            off = round(math.sin(ph) * (0.2 + 0.9 * x / (FW - 1)))
+            c = math.cos(ph)
+            tone = 'l' if c > 0.55 else 'd' if c < -0.55 else 'm'
+            for y in range(FH):
+                col = (GOLD if (x, y) in gold else RED)[tone]
+                yy = (f * rows + PAD + y + off) * FS
+                im.paste(col, (x * FS, yy, x * FS + FS, yy + FS))
+    im.save(OUT / 'flag-china.png')
+    print('flag', FW, 'x', rows, 'x', FR, 'frames')
 
 
 def save_mask(name, rows):
@@ -180,15 +219,6 @@ def save_mask(name, rows):
                 im.paste((255, 255), (x * S, y * S, x * S + S, y * S + S))
     im.save(OUT / f'{name}.png')
     print(name, w, 'x', len(rows))
-
-
-def save_flag():
-    assert all(len(r) == 30 for r in FLAG) and len(FLAG) == 20
-    im = Image.new('RGBA', (30, 20))
-    for y, r in enumerate(FLAG):
-        for x, ch in enumerate(r):
-            im.putpixel((x, y), COLORS[ch])
-    im.save(OUT / 'flag-china.png')
 
 
 if __name__ == '__main__':

@@ -123,6 +123,37 @@
     });
   }
 
+  // ---------- The pick hops between the creator / genre cards on its own ----------
+  const HOP = 1800;
+  const decks = items.map((it) => {
+    const cards = [...it.querySelectorAll('.dg-cards > .dg-card')];
+    const home = cards.findIndex((c) => c.classList.contains('is-pick'));
+    return home < 0 ? null : { cards, home, at: home, timer: 0, wait: 0 };
+  });
+  function show(d, i) {
+    d.at = i;
+    d.cards.forEach((c, k) => c.classList.toggle('wp-on', k === i));
+  }
+  function startDeck(i) {
+    const d = decks[i];
+    if (!d) return;
+    clearTimeout(d.wait);
+    clearInterval(d.timer);
+    d.cards.forEach((c) => c.classList.remove('wp-on'));
+    if (!isPixel()) return;
+    // land on the usual pick once the cards are dealt, then hop
+    d.wait = setTimeout(() => {
+      show(d, d.home);
+      if (!reducedMotion) d.timer = setInterval(() => show(d, (d.at + 1) % d.cards.length), HOP);
+    }, 720);
+  }
+  function stopDeck(i) {
+    const d = decks[i];
+    if (!d) return;
+    clearTimeout(d.wait);
+    clearInterval(d.timer);
+  }
+
   // ---------- The pixelate filter (used by wwd-pixel.css on the diagrams) ----------
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   defs.setAttribute('width', '0');
@@ -218,6 +249,14 @@
   new MutationObserver((recs) => {
     if (recs.some((r) => r.target.classList.contains('is-leaving') && !(r.oldValue || '').includes('is-leaving'))) dissolve();
     if (recs.some((r) => r.target.classList.contains('is-open'))) flash();
+    recs.forEach((r) => {
+      const i = items.indexOf(r.target);
+      if (i < 0) return;
+      const was = (r.oldValue || '').split(' ').includes('is-open');
+      const now = r.target.classList.contains('is-open');
+      if (now && !was) startDeck(i);
+      if (!now && was) stopDeck(i);
+    });
   }).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
 
   // Card: the foil band crosses the art window once per switch

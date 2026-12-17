@@ -53,21 +53,34 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
     -webkit-mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
     mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
   }
-  /* the spotlight falls in three hard bands instead of a smooth glow */
-  & .dg-spot {
-    background:
-      radial-gradient(ellipse 50% 90% at 50% 0%,
-        color-mix(in srgb, var(--hue) 16%, transparent) 0 30%,
-        color-mix(in srgb, var(--hue) 10%, transparent) 30% 50%,
-        color-mix(in srgb, var(--hue) 5%, transparent) 50% 70%,
-        transparent 70%);
-  }
+  /* Creator strategy and Product evaluation: no glow; the pick hops from card
+     to card on its own (wwd-pixel.js moves .wp-on), each hop a hard step */
+  & .dg-spot { display: none; }
+  & .wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick { animation: dgDeal 620ms steps(6, end) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+  & .wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick :is(.dg-ico, .dg-card-label),
+  & .wwd-item:is(.is-open, .is-leaving) .dg-creator.is-pick { animation: none; }
+  & .wwd-item:is(.is-open, .is-leaving) .dg-creator.is-pick .dg-sil { animation: dgStage 620ms steps(6, end) var(--enter, 0ms) both; }
+  & .dg-cards > .dg-card { transition: translate 240ms steps(3, end); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) { border-color: var(--line-strong); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-ico { background-color: var(--ink-3); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-card-label { color: var(--ink-2); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-sil { background-color: #4A5062; }
+  & .dg-cards > .dg-card.wp-on { border-color: var(--hue); translate: 0 -8px; }
+  & .dg-cards > .dg-card.wp-on :is(.dg-ico, .dg-sil) { background-color: var(--hue); }
+  & .dg-cards > .dg-card.wp-on .dg-card-label { color: var(--hue); }
+  /* the flag: four frames of a waving sprite, stepped through */
   & .dg-flag.is-px {
-    width: 210px;
+    width: 208px;
+    height: 144px;
     border-radius: 0;
+    box-shadow: none;
+    object-fit: none;
+    object-position: 0 0;
     image-rendering: pixelated;
   }
-  & .wwd-item:is(.is-open, .is-leaving) .dg-flag.is-px { animation-name: wpUnfurl; }
+  & .wwd-item:is(.is-open, .is-leaving) .dg-flag.is-px {
+    animation: wpUnfurl 800ms steps(6, end) calc(var(--enter, 0ms) + var(--d, 0ms)) both, wpWave 1000ms steps(4, jump-none) infinite;
+  }
   & .dg-svg text { font-family: var(--pixel); font-size: 13px; }
   /* big figures stay in the site font so 2% and 22% read at a glance */
   & .dg-svg .t-big { font-family: var(--font); font-size: 16px; }
@@ -104,6 +117,7 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
   to { clip-path: inset(0); }
 }
 @keyframes wpHold { to { opacity: 1; } }
+@keyframes wpWave { to { object-position: 0 -432px; } }
 /* the flag's swing, with square corners */
 @keyframes wpUnfurl {
   0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: perspective(700px) rotateY(-38deg) translateX(-24px); }
