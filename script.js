@@ -102,7 +102,30 @@ if (!reduced && window.Lenis) {
   // the hero cloud's tones, light to dark, and its outline
   const TONES = ['#fff5e0', '#ffdfb0', '#ffc183', '#f79a62', '#dc744f', '#b65444', '#8a3b37', '#5f282a'].map(hex);
   const OUT = hex('#8f3a2a');
-  for (const k of ['ember', 'ink']) Object.assign(LOOKS[k], {
+  /* Three scenes with no sun at all, same warm dark sky and hero tones:
+     clouds: above a sea of the hero's pixel cumulus, which rises as you scroll;
+     stars: a night of blinking stars where constellations (a sword, a gamepad,
+     the // mark) join up as you scroll; sparks: embers drifting up from a low
+     warm glow (CSS pixels, .sky-sparks). */
+  Object.assign(LOOKS, {
+    clouds: {
+      scene: 'clouds',
+      early: [[0, '#0e0707'], [0.4, '#110808'], [0.7, '#160a09'], [0.85, '#1d0d0a'], [1, '#2f130d']],
+      full: [[0, '#0e0707'], [0.4, '#130908'], [0.65, '#1a0c0a'], [0.8, '#2a120c'], [0.9, '#4a2018'], [1, '#6e2f26']]
+    },
+    stars: {
+      scene: 'stars',
+      early: [[0, '#0b0606'], [0.5, '#0e0707'], [0.85, '#130908'], [1, '#1a0c0a']],
+      full: [[0, '#0e0707'], [0.5, '#110808'], [0.85, '#180b09'], [1, '#230f0b']]
+    },
+    sparks: {
+      scene: 'sparks',
+      early: [[0, '#0e0707'], [0.6, '#110808'], [0.85, '#1a0c0a'], [0.95, '#2a110c'], [1, '#3a170f']],
+      full: [[0, '#0e0707'], [0.5, '#130908'], [0.75, '#1d0d0a'], [0.88, '#36150e'], [0.95, '#5f282a'], [1, '#8a3b37']]
+    }
+  });
+  for (const k of ['clouds', 'stars', 'sparks']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
+  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks']) Object.assign(LOOKS[k], {
     star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
     farRim: TONES[3], nearRim: TONES[5], hero: true
   });
@@ -149,7 +172,11 @@ if (!reduced && window.Lenis) {
   tw.className = 'hq-twinkle sky-twinkle';
   canvas.after(tw);
 
-  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, drawn = -1;
+  const sparks = document.createElement('div');
+  sparks.className = 'sky-sparks';
+  tw.after(sparks);
+
+  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, sea, figures, drawn = -1;
 
   function layout() {
     S = innerWidth < 700 ? 3 : 4;
@@ -164,7 +191,8 @@ if (!reduced && window.Lenis) {
     far = ridge(W, 1127, 0.56).map((v, x) => Math.round((5 + v * 24) * valley(x)) + 2);
     near = ridge(W, 2026, 0.62).map(v => Math.round(1 + v * 6));
     const rnd = seeded(77);
-    stars = Array.from({ length: Math.round(W * H / 1500) }, () => [Math.floor(rnd() * W), Math.floor(rnd() * hz * 0.5), rnd()]);
+    const night = L.scene === 'stars';
+    stars = Array.from({ length: Math.round(W * H / (night ? 1100 : 1500)) }, () => [Math.floor(rnd() * W), Math.floor(rnd() * hz * (night ? 0.97 : 0.5)), rnd()]);
     // clouds: a row of half-puffs sitting on one flat base (x, base row as a fraction of the horizon, size)
     clouds = [[0.86, 0.34, 1], [0.08, 0.58, 0.8], [0.9, 0.74, 0.6]].map(([cx, u, k]) => {
       const crnd = seeded(Math.round(cx * 1000 + u * 100));
@@ -195,7 +223,148 @@ if (!reduced && window.Lenis) {
       const v = Math.round(110 + b * 145), col = 'rgb(' + v + ',' + Math.round(v * 0.9) + ',' + Math.round(v * 0.72) + ')';
       return '<i' + (b > 0.9 ? ' class="hq-glint"' : '') + ' style="left:' + x * S2 + 'px;top:' + y * S2 + 'px;--s:' + S2 + 'px;--c:' + col + ';--d:' + dur + 's;--dl:' + del + 's"></i>';
     }).join('');
+    sea = L.scene === 'clouds' ? cloudSea() : null;
+    figures = L.scene === 'stars' ? constellations() : null;
+    sparks.innerHTML = L.scene === 'sparks' ? emberField() : '';
     drawn = -1;
+  }
+
+  const bay4 = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+
+  /* clouds: one wide bank in the hero's build (towers behind, rows of round
+     puffs in front, each shaded as a ball lit from the upper left, one rust
+     outline), drawn once per layout as tone indexes; draw() lifts it with the
+     scroll and sinks it into the sky */
+  function cloudSea() {
+    const h = Math.round(H * 0.5), tone = new Int8Array(W * h).fill(-1), r = seeded(31), unit = W < 180 ? 0.62 : 1;
+    const puff = (cx, cy, rad, dark) => {
+      for (let y = Math.max(0, cy - rad); y < Math.min(h, cy + rad + 1); y++) {
+        for (let x = Math.max(0, cx - rad); x < Math.min(W, cx + rad + 1); x++) {
+          const dx = (x - cx) / rad, dy = (y - cy) / rad, dist = Math.hypot(dx, dy);
+          if (dist * rad > rad - 0.5) continue;
+          const light = -(dy * 0.82 + dx * 0.4) * Math.min(1, 0.4 + dist);
+          tone[y * W + x] = Math.max(0, Math.min(7, Math.round((1 - light) / 2 * 5 + dark + (bay4(x, y) - 0.5) * 0.9)));
+        }
+      }
+    };
+    const base = Math.round(20 * unit);
+    for (let x = -10; x < W + 20;) {                       // towers, behind
+      const rad = Math.round((9 + r() * 11) * unit);
+      if (r() < 0.75) puff(x, base + Math.round(rad * 0.6) - Math.round((2 + r() * 8) * unit), rad, 0.2);
+      x += Math.round((rad * 1.5 + 6 + r() * 16) * unit);
+    }
+    for (let k = 0, y = base + Math.round(12 * unit); y < h + 20; k++, y += Math.round(14 * unit)) {   // rows, front-most last
+      for (let x = (k % 2 ? 8 : -4); x < W + 20;) {
+        const rad = Math.round((11 + r() * 9) * unit * (k ? 1.2 : 1));
+        puff(x, y + Math.round(r() * 4), rad, Math.min(2.4, 0.6 + k * 0.6));
+        x += Math.round(rad * 1.25);
+      }
+    }
+    const out = new Uint8Array(W * h);                    // the outline: top and sides of the silhouette
+    for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (tone[i] < 0) continue;
+      const solid = (xx, yy) => yy >= 0 && (xx < 0 || xx >= W || yy >= h || tone[yy * W + xx] >= 0);
+      if (!solid(x, y - 1) || !solid(x - 1, y) || !solid(x + 1, y)) out[i] = 1;
+    }
+    return { h, tone, out };
+  }
+
+  /* stars: three figures in the hero's gold, on a coarse grid (x, y as
+     fractions of the screen), whose segments join one by one as you scroll */
+  function constellations() {
+    const narrow = W < 180;
+    const shapes = [
+      { at: narrow ? [0.06, 0.08] : [0.04, 0.12], k: narrow ? 0.9 : 1,   // a sword, point up
+        pts: [[6, 0], [6, 14], [2, 14], [10, 14], [6, 14], [6, 19]] },
+      { at: narrow ? [0.62, 0.36] : [0.83, 0.3], k: narrow ? 0.8 : 1,     // the // mark
+        pts: [[4, 0], [0, 12], null, [10, 0], [6, 12]] },
+      { at: narrow ? [0.08, 0.62] : [0.06, 0.6], k: narrow ? 0.8 : 1,     // a gamepad
+        pts: [[2, 3], [5, 0], [17, 0], [20, 3], [22, 10], [18, 11], [15, 7], [7, 7], [4, 11], [0, 10], [2, 3]] }
+    ];
+    const cell = narrow ? 3 : 4;
+    return shapes.map(({ at, k, pts }) => {
+      const ox = Math.round(W * at[0]), oy = Math.round(hz * at[1]), segs = [], nodes = [];
+      let prev = null;
+      for (const q of pts) {
+        if (!q) { prev = null; continue; }
+        const n = [ox + Math.round(q[0] * cell * k), oy + Math.round(q[1] * cell * k)];
+        if (!nodes.some((m) => m[0] === n[0] && m[1] === n[1])) nodes.push(n);
+        if (prev) segs.push([prev, n]);
+        prev = n;
+      }
+      return { segs, nodes };
+    });
+  }
+
+  /* sparks: embers in the hero's warm tones that rise from the bottom of the
+     screen in hard steps and wink out, one CSS pixel each (compositor only) */
+  function emberField() {
+    const r = seeded(5), n = W < 180 ? 18 : 36, col = ['#ffdfb0', '#ffc183', '#f79a62', '#dc744f', '#ffd24a'];
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const x = Math.round(r() * W) * S, rise = Math.round((0.35 + r() * 0.4) * innerHeight / S) * S;
+      const dur = (7 + r() * 9).toFixed(1), del = (-r() * 16).toFixed(1), drift = Math.round((r() - 0.5) * 10) * S;
+      const sz = r() < 0.2 ? S * 2 : S, steps = Math.round(rise / S / 2);
+      html += '<i style="left:' + x + 'px;--s:' + sz + 'px;--c:' + col[Math.floor(r() * col.length)] + ';--rise:-' + rise + 'px;--dx:' + drift + 'px;--d:' + dur + 's;--dl:' + del + 's;--n:' + steps + '"></i>';
+    }
+    return html;
+  }
+
+  function drawScene(p, put, rowSky) {
+    if (L.scene === 'clouds') {
+      // the bank's top climbs from 86% of the screen to 70% as you scroll, sunk into the sky
+      const top = Math.round(H * (0.86 - p * 0.16)), sink = 0.74 - p * 0.16;
+      for (let y = 0; y < sea.h; y++) {
+        const sy = top + y; if (sy < 0 || sy >= H) continue;
+        const sky = rowSky[Math.min(rowSky.length - 1, sy)] ? rowSky[Math.min(rowSky.length - 1, sy)][0] : rowSky[rowSky.length - 1][0];
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x, t = sea.tone[i];
+          if (t < 0) continue;
+          put(x, sy, snap(mix(sea.out[i] ? OUT : TONES[t], sky, Math.min(0.9, sink + y / sea.h * 0.3))));
+        }
+      }
+      // below the bank: its shadowed underside down to the bottom of the screen
+      for (let sy = top + sea.h; sy < H; sy++) for (let x = 0; x < W; x++) put(x, sy, snap(mix(TONES[7], rowSky[rowSky.length - 1][0], 0.85)));
+    } else if (L.scene === 'stars') {
+      // segments appear one at a time through the scroll, dotted, then the stars at the joints
+      const total = figures.reduce((a, f) => a + f.segs.length, 0);
+      let shown = Math.round(clamp01(p * 1.25) * total);
+      const line = [120, 86, 40], star = [255, 210, 74];
+      for (const f of figures) {
+        const lit = new Set();
+        for (const [a, b] of f.segs) {
+          if (shown-- <= 0) break;
+          const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+          for (let j = 1; j < n; j++) {
+            if (j % 2) continue;
+            const x = Math.round(a[0] + (b[0] - a[0]) * j / n), y = Math.round(a[1] + (b[1] - a[1]) * j / n);
+            if (y >= 0 && y < rowSky.length) put(x, y, snap(mix(rowSky[y][0], line, 0.55)));
+          }
+          lit.add(a.join()); lit.add(b.join());
+        }
+        for (const nd of f.nodes) {
+          const on = lit.has(nd.join()), [x, y] = nd;
+          if (y < 1 || y >= rowSky.length - 1) continue;
+          const c = snap(mix(rowSky[y][0], star, on ? 0.8 : 0.3));
+          put(x, y, c);
+          if (on) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + dx, y + dy, snap(mix(rowSky[y][0], star, 0.28)));
+        }
+      }
+      // the floor: a dark line of hills along the bottom, no sun
+      for (let x = 0; x < W; x++) for (let y = hz - near[x]; y < H; y++) put(x, y, [12, 6, 6]);
+    } else if (L.scene === 'sparks') {
+      // a low warm glow, dithered between four levels so it fades into the sky with no hard band
+      const glowTop = Math.round(H - H * (0.2 + p * 0.1));
+      for (let y = glowTop; y < H; y++) {
+        const sky = rowSky[Math.min(rowSky.length - 1, y)][0], t = ((y - glowTop) / (H - glowTop)) ** 1.3;
+        const lv = [null, mix(TONES[7], sky, 0.7), mix(TONES[6], sky, 0.62), mix(TONES[5], sky, 0.58)].map((c) => c && snap(c));
+        for (let x = 0; x < W; x++) {
+          const k = Math.max(0, Math.min(3, Math.floor(t * 3.4 + bay4(x, y) - 0.2)));
+          if (k) put(x, y, lv[k]);
+        }
+      }
+    }
   }
 
   function draw(p) {
@@ -207,14 +376,15 @@ if (!reduced && window.Lenis) {
     const NB = 18, bands = [];
     for (let k = 0; k <= NB; k++) bands.push(snap(skyAt(Math.min(1, ((k + 0.5) / NB) ** (1 / 1.5)), p)));
     const rowSky = [];
-    for (let y = 0; y < hz; y++) {
-      const t = (y / hz) ** 1.5 * NB, k = Math.floor(t), edge = (t - k - 0.78) / 0.22;   // dither only the seam
+    const skyRows = L.scene ? H : hz;
+    for (let y = 0; y < skyRows; y++) {
+      const t = Math.min(1, y / hz) ** 1.5 * NB, k = Math.min(NB, Math.floor(t)), edge = (t - k - 0.78) / 0.22;   // dither only the seam
       rowSky.push([bands[k], bands[Math.min(NB, k + 1)], edge]);
       for (let x = 0; x < W; x++) put(x, y, edge > bayer(x, y) ? bands[Math.min(NB, k + 1)] : bands[k]);
     }
 
     // stars, gone by mid-dawn (hero looks: the dim ones here, the bright ones blink in .sky-twinkle)
-    const starFade = clamp01(1 - p / 0.55);
+    const starFade = L.scene === 'stars' ? 1 : L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
     tw.style.opacity = L.hero ? starFade.toFixed(2) : 0;
     if (starFade > 0) {
       for (const [x, y, b] of stars) {
@@ -223,6 +393,8 @@ if (!reduced && window.Lenis) {
         put(x, y, snap(mix(base, L.star, starFade * (0.25 + 0.45 * b))));
       }
     }
+
+    if (L.scene) { drawScene(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
 
     // sun: rises from below the horizon into the gap in the mountains
     const R = W < 180 ? 7 : 9;
@@ -332,7 +504,7 @@ if (!reduced && window.Lenis) {
   const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); update(); }, 120); });
-  addEventListener('bgchange', () => { setLook(); drawn = -1; update(); });   // the preview's look switcher
+  addEventListener('bgchange', () => { setLook(); layout(); update(); });   // the preview's look switcher
   if (!reduced) {
     addEventListener('scroll', onScroll, { passive: true });
     if (lenis) lenis.on('scroll', onScroll);

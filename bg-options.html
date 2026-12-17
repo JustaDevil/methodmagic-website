@@ -43,7 +43,7 @@
 <script>
   (function () {
     var v = location.hash.slice(1);
-    if (["now", "ember", "ink"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
+    if (["now", "ember", "ink", "clouds", "stars", "sparks"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
   })();
 </script>
 
@@ -81,7 +81,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=73">
+<link rel="stylesheet" href="styles.css?v=74">
 <link rel="stylesheet" href="numbers-cards.css?v=1">
 <link rel="stylesheet" href="wwd-pixel.css?v=8">
 </head>
@@ -729,11 +729,15 @@
 </footer>
 
 <!-- PAGE BACKGROUND: three looks of the 16-bit dawn behind the sections
-     (switch with #now, #ember, #ink; script.js initPixelDawn) -->
+     (switch with #now, #ember, #ink, #clouds, #stars, #sparks; script.js initPixelDawn) -->
+<style>@media (max-width: 600px) { .bg-switch { flex-wrap: wrap; justify-content: center; border-radius: 18px; } .bg-switch a { padding: 6px 9px; } }</style>
 <nav class="wp-switch bg-switch" aria-label="Background versions">
 <a href="#now">1. Now</a>
 <a href="#ember">2. Ember</a>
 <a href="#ink">3. Ink</a>
+<a href="#clouds">4. Cloud sea</a>
+<a href="#stars">5. Stars</a>
+<a href="#sparks">6. Sparks</a>
 </nav>
 
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
@@ -748,7 +752,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="script.js?v=53"></script>
+<script src="script.js?v=54"></script>
 <script src="numbers-cards.js?v=1"></script>
 <script src="wwd-pixel.js?v=6"></script>
 <script>

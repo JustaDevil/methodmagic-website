@@ -89,8 +89,28 @@ button:focus-visible {
 }
 
 /* blinking stars over the dawn, only in the looks drawn from the hero */
-.sky-twinkle { display: none; }
-html:is([data-bg="ember"], [data-bg="ink"]) .sky-twinkle { display: block; }
+.sky-twinkle, .sky-sparks { display: none; }
+html:is([data-bg="ember"], [data-bg="ink"], [data-bg="clouds"], [data-bg="stars"], [data-bg="sparks"]) .sky-twinkle { display: block; }
+/* sparks: embers rising from the glow in hard steps (script.js emberField) */
+html[data-bg="sparks"] .sky-sparks { display: block; position: absolute; inset: 0; pointer-events: none; }
+.sky-sparks i {
+  position: absolute;
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  opacity: 0;
+  animation: skySpark var(--d) steps(var(--n), end) var(--dl) infinite;
+}
+@keyframes skySpark {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  60% { opacity: 0.7; }
+  100% { transform: translate(var(--dx), var(--rise)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-sparks i { animation: none; opacity: 0.6; transform: translateY(calc(var(--rise) * 0.4)); }
+}
 
 main, .site-footer { position: relative; z-index: 1; }
 
