@@ -1,0 +1,271 @@
+/* Why us, three quiet versions. Built from the parts the site already has:
+   the Numbers cards (stepped pixel corners, magenta-to-blue frame, dark face,
+   "n/6" numbering) and the Dawn hero (the one warm gold, the dark pixel plaque).
+   Pick one with html[data-why] = hand | plaque | line. */
+
+.ws {
+  --ws-frame: linear-gradient(160deg, #f000ff, #8a28ff 45%, #075bff);
+  --ws-px: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+}
+.ws-v { display: none; }
+html:not([data-why]) .ws-hand,
+html[data-why="hand"] .ws-hand { display: block; }
+html[data-why="plaque"] .ws-plaque { display: grid; }
+html[data-why="line"] .ws-line { display: block; }
+html[data-why="row"] .ws-row { display: block; }
+
+.ws h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* the wishlist chart: drawn by why-subtle.js */
+.ws-chart { display: block; width: 100%; height: auto; overflow: visible; shape-rendering: crispEdges; }
+.ws-bars rect { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.ws-chart.is-in rect { transform: scaleY(1); transition: transform 420ms steps(5, end); transition-delay: calc(var(--i) * 28ms); }
+
+/* ---------- 1. Hand ---------- */
+.wsh-row {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+.wsh-card { perspective: 1200px; }
+.wsh-face {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  background: var(--ws-frame);
+  clip-path: var(--ws-px);
+  transition: transform 500ms var(--ease);
+}
+.wsh-face::before { content: ""; position: absolute; inset: 3px; background: #11131b; clip-path: var(--ws-px); }
+.wsh-face > * { position: relative; }
+.wsh-art {
+  position: relative;
+  margin: 9px 9px 0;
+  aspect-ratio: 16 / 9;
+  padding: 16px 18px 12px;
+  background: #1a1d27;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.wsh-art-names {
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+  font-family: var(--pixel);
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.2;
+  color: rgba(238, 239, 245, 0.92);
+}
+.wsh-art-names .wsh-ex { font-size: 0.8em; color: var(--hq-gold); margin-bottom: 2px; }
+.wsh-tag {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.wsh-art .ws-chart { height: 72%; width: 100%; }
+.wsh-launches {
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  width: 42%;
+}
+.wsh-launches i { aspect-ratio: 1; background: rgba(238, 239, 245, 0.86); transform: scale(0); }
+.wsh-launches .wsh-next { background: var(--hq-gold); }
+.ws-hand.is-in .wsh-launches i { transform: scale(1); transition: transform 240ms steps(3, end); transition-delay: calc(var(--i) * 70ms + 300ms); }
+.ws-hand.is-in .wsh-launches .wsh-next { animation: wsh-blink 1.6s steps(2, jump-none) 1.4s infinite; }
+@keyframes wsh-blink { 50% { opacity: 0.25; } }
+.wsh-body { flex: 1; padding: 16px 18px 34px; }
+.wsh-body h3 { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.2; }
+.wsh-body p { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.wsh-no { position: absolute; right: 16px; bottom: 12px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+
+/* dealt in from one stack, then squared up; a small lift on hover */
+.ws-hand .wsh-card { opacity: 0; transform: translateX(calc((1 - var(--n)) * 105%)) rotate(calc((var(--n) - 1) * -4deg)); }
+.ws-hand.is-in .wsh-card { opacity: 1; transform: none; transition: transform 700ms var(--ease), opacity 200ms linear; transition-delay: calc(var(--n) * 120ms); }
+@media (hover: hover) {
+  .wsh-card:hover .wsh-face { transform: translateY(-6px) rotateX(4deg); }
+}
+
+@media (max-width: 900px) {
+  .wsh-row { grid-template-columns: 1fr; max-width: 440px; }
+  .wsh-art { aspect-ratio: 2 / 1; }
+  .ws-hand .wsh-card { transform: translateY(24px); }
+}
+
+/* ---------- 2. Plaque ---------- */
+.ws-plaque { align-items: center; }
+.wsp-list b { font-weight: 500; color: var(--hq-gold); }
+.wsp-plaque {
+  margin: 0;
+  padding: 22px 26px 24px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  max-width: 460px;
+  justify-self: end;
+  width: 100%;
+}
+.wsp-plaque figcaption { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 2px; margin-bottom: 20px; }
+.wsp-k { font-size: 15px; color: var(--ink-2); }
+.wsp-v {
+  grid-row: span 2;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(36px, 3.4vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--hq-gold);
+  font-variant-numeric: tabular-nums;
+}
+.wsp-s { font-size: 13px; color: var(--ink-3); }
+.wsp-plaque .ws-chart { image-rendering: auto; }
+@media (max-width: 900px) {
+  .ws-plaque { grid-template-columns: 1fr; gap: 40px; }
+  .wsp-plaque { justify-self: stretch; max-width: none; padding: 16px 16px 18px; }
+}
+
+/* ---------- 3. Line ---------- */
+.wsl-lead {
+  max-width: 34ch;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.wsl-em {
+  color: var(--hq-gold);
+  background: linear-gradient(90deg, var(--hq-gold), var(--hq-amber));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.wsl-cols {
+  list-style: none;
+  margin-top: clamp(40px, 6vh, 64px);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: clamp(24px, 3vw, 48px);
+}
+.wsl-cols li { position: relative; padding-top: 18px; border-top: 1px solid var(--line-strong); }
+/* the top rule fills in, card by card, like the numbers' progress bar */
+.wsl-cols li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: -1px;
+  width: 100%; height: 2px;
+  background: var(--ws-frame);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.ws-line.is-in .wsl-cols li::before { transform: scaleX(1); transition: transform 600ms steps(12, end); transition-delay: calc(var(--n) * 180ms); }
+.wsl-no { position: absolute; right: 0; top: 18px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wsl-cols h3 { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.2; padding-right: 40px; }
+.wsl-cols p { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--ink-2); max-width: 32ch; }
+.wsl-graph .ws-chart { margin-top: 16px; height: 96px; }
+.ws-step path { vector-effect: non-scaling-stroke; }
+.ws-step path { fill: none; stroke: var(--hq-gold); stroke-width: 3; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
+.ws-step .ws-area { fill: rgba(255, 210, 74, 0.08); stroke: none; opacity: 0; }
+.ws-step.is-in path { stroke-dashoffset: 0; transition: stroke-dashoffset 1600ms steps(40, end) 300ms; }
+.ws-step.is-in .ws-area { opacity: 1; transition: opacity 600ms linear 1600ms; }
+.wsl-ends { display: flex; justify-content: space-between; font-size: 13px !important; color: var(--ink-3) !important; max-width: none !important; }
+.wsl-ends b { color: var(--hq-gold); font-weight: 500; }
+@media (max-width: 900px) {
+  .wsl-cols { grid-template-columns: 1fr; }
+}
+
+/* ---------- 4. Row: compact, on the 3px pixel grid of the pixel What we do ---------- */
+/* section header as the hero's pixel plaque, same as the pixel looks */
+html[data-why="row"] .ws .eyebrow {
+  width: fit-content;
+  padding: 6px 18px 8px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #fff;
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+html[data-why="row"] .ws .eyebrow .sl { color: var(--ink-2); }
+
+.ws-row { --wsr-line: #3a3f52; max-width: 1120px; }
+.wsr-team { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.wsr-ex { margin-right: 6px; font-size: 17px; color: var(--ink-2); }
+.wsr-tag {
+  padding: 6px 12px;
+  border: 3px solid var(--wsr-line);
+  background: #11131b;
+  font: 400 15px/1 var(--pixel);
+  color: var(--ink);
+}
+/* the tags step in one by one, then rest */
+.ws-row .wsr-tag { opacity: 0; }
+.ws-row.is-in .wsr-tag { opacity: 1; transition: opacity 300ms steps(3, end); transition-delay: calc(var(--i) * 120ms); }
+
+.wsr-tiles {
+  list-style: none;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 18px;
+}
+.wsr-tile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 21px;
+  border: 3px solid var(--wsr-line);
+  background: #11131b;
+  transition: border-color 240ms steps(2, end);
+}
+.wsr-tile h3 { font-size: 20px; line-height: 1.2; }
+.wsr-tile p { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.wsr-sprite { flex: none; width: 36px; height: 36px; shape-rendering: crispEdges; color: #4a5066; transition: color 240ms steps(2, end); }
+/* the one quiet motion: a gold pick that hops between the two tiles, like the pixel tabs */
+.wsr-tile.is-on { border-color: var(--hq-gold); }
+.wsr-tile.is-on .wsr-sprite { color: var(--hq-gold); }
+
+.wsr-chart { flex-direction: column; align-items: stretch; gap: 8px; padding-block: 15px 12px; }
+.wsr-chart-top { display: flex; justify-content: space-between; align-items: baseline; }
+.wsr-total { font: 500 24px/1 var(--display); letter-spacing: -0.01em; color: var(--hq-gold); }
+.wsr-chart .ws-chart { height: 42px; }
+.wsr-chart p { margin: 0; font-size: 13px; color: var(--ink-3); }
+.wsr-bars rect:last-child { animation: wsr-blink 2.4s steps(2, jump-none) 2s infinite; }
+@keyframes wsr-blink { 50% { opacity: 0.55; } }
+
+@media (max-width: 900px) {
+  .wsr-tiles { grid-template-columns: 1fr; gap: 12px; }
+  .wsr-tag { font-size: 14px; padding: 5px 9px; }
+  .wsr-ex { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws *, .ws *::before { transition: none !important; animation: none !important; }
+  .ws-hand .wsh-card, .ws-bars rect, .wsh-launches i { opacity: 1; transform: none; }
+  .wsl-cols li::before { transform: scaleX(1); }
+  .ws-step path { stroke-dashoffset: 0; }
+  .ws-row .wsr-tag { opacity: 1; }
+}
+
+/* switcher (options page only) */
+.ws-switch { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(17, 19, 27, 0.92); border: 1px solid var(--line-strong); }
+.ws-switch a { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--ink-2); text-decoration: none; }
+.ws-switch a[aria-current="true"] { background: var(--ink); color: #11131b; }
