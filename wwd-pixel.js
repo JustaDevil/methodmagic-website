@@ -98,6 +98,31 @@
     if (copy) copy.dataset.n = `${i + 1}/${items.length}`;
   });
 
+  // ---------- Pixel versions of the picture assets (assets/pixel, tools/pixel-art.py) ----------
+  // wwd-pixel.css only uses them under the pixel looks; "now" keeps the originals
+  const SIL = { left: [22, 25], center: [22, 28], right: [22, 24] }; // art px, drawn at 4px each
+  document.querySelectorAll('.wwd-tabs .dg-sil').forEach((el) => {
+    const m = (el.getAttribute('style') || '').match(/silhouette_(left|center|right)\.png/);
+    if (!m) return;
+    const [w, h] = SIL[m[1]];
+    el.style.setProperty('--pw', w * 4 + 'px');
+    el.style.setProperty('--ph', h * 4 + 'px');
+    el.style.setProperty('--px-sil', `url('assets/pixel/silhouette-${m[1]}.png')`);
+  });
+  document.querySelectorAll('.wwd-tabs .dg-ico').forEach((el) => {
+    const m = (el.getAttribute('style') || '').match(/icon-(swords|shield|knight)\.png/);
+    if (m) el.style.setProperty('--px-ico', `url('assets/pixel/icon-${m[1]}.png')`);
+  });
+  const flags = [...document.querySelectorAll('.wwd-tabs .dg-flag')];
+  const flagSrc = flags.map((f) => f.getAttribute('src'));
+  function swapFlags() {
+    flags.forEach((f, i) => {
+      const px = isPixel() && /flag-china\.png$/.test(flagSrc[i]);
+      f.classList.toggle('is-px', px);
+      f.setAttribute('src', px ? 'assets/pixel/flag-china.png' : flagSrc[i]);
+    });
+  }
+
   // ---------- The pixelate filter (used by wwd-pixel.css on the diagrams) ----------
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   defs.setAttribute('width', '0');
@@ -207,6 +232,7 @@
   function apply() {
     const v = location.hash.slice(1);
     if (['now', 'sprite', 'card', 'plaque'].includes(v)) root.dataset.wwd = v;
+    swapFlags();
     links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + root.dataset.wwd)));
     // replay the open service so its entrance plays in the new look
     const open = items.find((it) => it.classList.contains('is-open'));

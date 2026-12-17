@@ -37,14 +37,43 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
 
   /* 3. Diagrams: shapes drawn through a 3px pixel grid, labels in the hero's
         pixel font, motion in hard steps like a sprite */
-  & .dg-svg :is(path, line, circle, rect, polyline, polygon, ellipse),
-  & .dg-ico,
-  & .dg-sil,
-  & .dg-flag { filter: url(#wpPx); }
+  & .dg-svg :is(path, line, circle, rect, polyline, polygon, ellipse) { filter: url(#wpPx); }
+  /* the picture assets are hand-drawn sprites (assets/pixel, made by
+     tools/pixel-art.py), swapped in by wwd-pixel.js: one art pixel is 3px on
+     the genre icons, 4px on the creators, 7px on the flag */
+  & .dg-ico[style*="--px-ico"] {
+    width: 48px;
+    height: 48px;
+    -webkit-mask: var(--px-ico) center / 48px 48px no-repeat;
+    mask: var(--px-ico) center / 48px 48px no-repeat;
+  }
+  & .dg-sil[style*="--px-sil"] {
+    width: var(--pw);
+    height: var(--ph);
+    -webkit-mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
+    mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
+  }
+  /* the spotlight falls in three hard bands instead of a smooth glow */
+  & .dg-spot {
+    background:
+      radial-gradient(ellipse 50% 90% at 50% 0%,
+        color-mix(in srgb, var(--hue) 16%, transparent) 0 30%,
+        color-mix(in srgb, var(--hue) 10%, transparent) 30% 50%,
+        color-mix(in srgb, var(--hue) 5%, transparent) 50% 70%,
+        transparent 70%);
+  }
+  & .dg-flag.is-px {
+    width: 210px;
+    border-radius: 0;
+    image-rendering: pixelated;
+  }
+  & .wwd-item:is(.is-open, .is-leaving) .dg-flag.is-px { animation-name: wpUnfurl; }
   & .dg-svg text { font-family: var(--pixel); font-size: 13px; }
   /* big figures stay in the site font so 2% and 22% read at a glance */
   & .dg-svg .t-big { font-family: var(--font); font-size: 16px; }
   & :is(.dg-cap, .dg-card-label, .dg-tag) { font-family: var(--pixel); }
+  /* figures in captions stay in the site font: Pixelify's 5 reads as an S or 8 */
+  & .dg-cap .acc { font-family: var(--font); font-weight: 500; }
   & :is(.dg-svg text, .dg-cap, .dg-card-label, .dg-tag) { font-variant-ligatures: none; }
   & .dg-cap { font-size: 14px; }
   & .dg-card { border-radius: 0; }
@@ -75,6 +104,12 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
   to { clip-path: inset(0); }
 }
 @keyframes wpHold { to { opacity: 1; } }
+/* the flag's swing, with square corners */
+@keyframes wpUnfurl {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: perspective(700px) rotateY(-38deg) translateX(-24px); }
+  25% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0); transform: none; }
+}
 
 :root {
   /* stepped pixel corners, 4px steps (the Cards numbers' corner) */
