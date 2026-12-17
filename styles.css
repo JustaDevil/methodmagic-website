@@ -88,6 +88,10 @@ button:focus-visible {
   image-rendering: pixelated;
 }
 
+/* blinking stars over the dawn, only in the looks drawn from the hero */
+.sky-twinkle { display: none; }
+html:is([data-bg="ember"], [data-bg="ink"]) .sky-twinkle { display: block; }
+
 main, .site-footer { position: relative; z-index: 1; }
 
 

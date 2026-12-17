@@ -66,15 +66,54 @@ if (!reduced && window.Lenis) {
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const stops = list => list.map(([u, c]) => [u, hex(c)]);
-  // sky colour from the top (0) to the horizon (1). Everything above u = 0.88 stays deep
-  // enough for --ink-2 body text to keep at least 4.8:1 at every scroll position; the warm
-  // light is packed into the last few bands above the mountains.
-  const EARLY = stops([[0, '#0b0d17'], [0.3, '#0d1229'], [0.6, '#101a3d'], [0.8, '#16234c'], [0.88, '#1e2c55'],
-    [0.94, '#3a3d58'], [0.975, '#5f4c48'], [1, '#7c5a3a']]);
-  const FULL = stops([[0, '#0c0f1e'], [0.2, '#0f1630'], [0.4, '#131f45'], [0.6, '#182a58'], [0.75, '#1d3262'],
-    [0.86, '#24396a'], [0.91, '#4a4a6a'], [0.95, '#a0745a'], [0.98, '#d8964f'], [1, '#e3a552']]);
+  /* Looks (html[data-bg]): "now" is the v1 blue dawn. "ember" and "ink" are
+     drawn from the hero's Dawn cloud: its warm cream-to-rust cloud tones light
+     the horizon, the sun, the ridges and the clouds; clouds are shaded pixel
+     puffs with the hero's rust outline; the stars blink like the hero's.
+     ember: the hero's warm dark sky carries on down the page.
+     ink: the sky is the site's neutral ink, only the horizon is warm.
+     Everything above u = 0.88 stays deep enough for --ink-2 body text to keep at
+     least 4.8:1 at every scroll position; the warm light is packed into the last
+     few bands above the mountains. */
+  const LOOKS = {
+    now: {
+      early: [[0, '#0b0d17'], [0.3, '#0d1229'], [0.6, '#101a3d'], [0.8, '#16234c'], [0.88, '#1e2c55'],
+        [0.94, '#3a3d58'], [0.975, '#5f4c48'], [1, '#7c5a3a']],
+      full: [[0, '#0c0f1e'], [0.2, '#0f1630'], [0.4, '#131f45'], [0.6, '#182a58'], [0.75, '#1d3262'],
+        [0.86, '#24396a'], [0.91, '#4a4a6a'], [0.95, '#a0745a'], [0.98, '#d8964f'], [1, '#e3a552']],
+      star: [210, 220, 240], sunCore: [[246, 196, 120], [255, 236, 190]], sunRim: [[214, 140, 80], [244, 178, 98]],
+      far: [[22, 27, 54], [48, 46, 78]], farRim: [226, 156, 96], near: [15, 17, 25], nearRim: [196, 128, 80]
+    },
+    ember: {
+      early: [[0, '#0e0707'], [0.3, '#110808'], [0.6, '#150a09'], [0.8, '#1a0c0a'], [0.88, '#1f0e0b'],
+        [0.94, '#2f130d'], [0.975, '#5f282a'], [1, '#8a3b37']],
+      full: [[0, '#0e0707'], [0.3, '#130908'], [0.55, '#180b09'], [0.72, '#1d0d0a'], [0.82, '#230f0b'],
+        [0.88, '#2f130d'], [0.92, '#5f282a'], [0.955, '#b65444'], [0.98, '#f79a62'], [1, '#ffc183']],
+      far: [[34, 16, 14], [72, 30, 30]], near: [16, 8, 8]
+    },
+    ink: {
+      early: [[0, '#07080b'], [0.3, '#0b0c11'], [0.6, '#0e0f14'], [0.8, '#111318'], [0.88, '#14161c'],
+        [0.94, '#2a1c1c'], [0.975, '#5f282a'], [1, '#8a3b37']],
+      full: [[0, '#0b0c12'], [0.3, '#0e0f14'], [0.55, '#111318'], [0.72, '#14161c'], [0.82, '#181a21'],
+        [0.88, '#2a1f22'], [0.92, '#5f282a'], [0.955, '#b65444'], [0.98, '#f79a62'], [1, '#ffc183']],
+      far: [[24, 20, 24], [60, 34, 36]], near: [10, 10, 13]
+    }
+  };
+  // the hero cloud's tones, light to dark, and its outline
+  const TONES = ['#fff5e0', '#ffdfb0', '#ffc183', '#f79a62', '#dc744f', '#b65444', '#8a3b37', '#5f282a'].map(hex);
+  const OUT = hex('#8f3a2a');
+  for (const k of ['ember', 'ink']) Object.assign(LOOKS[k], {
+    star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
+    farRim: TONES[3], nearRim: TONES[5], hero: true
+  });
+  let L, EARLY, FULL;
+  const setLook = () => {
+    L = LOOKS[document.documentElement.dataset.bg] || LOOKS.now;
+    EARLY = stops(L.early); FULL = stops(L.full);
+  };
+  setLook();
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  const snap = c => c.map(v => Math.max(0, Math.min(248, Math.round(v / 8) * 8)));
+  const snap = c => L.hero ? c.map(v => Math.round(v)) : c.map(v => Math.max(0, Math.min(248, Math.round(v / 8) * 8)));
   const at = (list, u) => {
     for (let i = 1; i < list.length; i++) {
       if (u <= list[i][0]) {
@@ -104,7 +143,13 @@ if (!reduced && window.Lenis) {
     return Array.from({ length: n }, (_, i) => (a[i] - lo) / (hi - lo || 1));
   }
 
-  let S, W, H, hz, sunX, far, near, stars, clouds, drawn = -1;
+  /* hero looks: the brighter stars blink as CSS pixels over the canvas, in the
+     hero's hard steps (its .hq-twinkle rules), and fade out as the dawn comes */
+  const tw = document.createElement('div');
+  tw.className = 'hq-twinkle sky-twinkle';
+  canvas.after(tw);
+
+  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, drawn = -1;
 
   function layout() {
     S = innerWidth < 700 ? 3 : 4;
@@ -130,6 +175,26 @@ if (!reduced && window.Lenis) {
       }
       return { base: Math.round(hz * u), puffs };
     });
+    // hero looks: small cumulus in the hero's build (round puffs on a flat base),
+    // far away at the page's edges: [x, base row as a fraction of the horizon, size]
+    const narrow = W < 180;
+    puffClouds = (narrow ? [[0.9, 0.3, 0.6], [0.06, 0.62, 0.5], [0.94, 0.8, 0.45]]
+      : [[0.9, 0.3, 1], [0.07, 0.56, 0.8], [0.93, 0.76, 0.62]]).map(([cx, u, k], j) => {
+      const r = seeded(401 + j * 37), n = narrow ? 4 : 6, len = Math.round((narrow ? 30 : 64) * k), puffs = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), rad = Math.max(4, Math.round((4 + Math.sin(t * Math.PI) * 7 + r() * 2.5) * k));
+        puffs.push([Math.round(W * cx - len / 2 + t * len), rad]);
+      }
+      return { base: Math.round(hz * u), puffs };
+    });
+    // the stars that blink: positions are fixed per layout
+    const S2 = S, lit = stars.filter(([, , b]) => b > 0.55);
+    const tr = seeded(17);
+    tw.innerHTML = lit.map(([x, y, b]) => {
+      const dur = (2.6 + tr() * 3.4).toFixed(2), del = (-tr() * 6).toFixed(2);
+      const v = Math.round(110 + b * 145), col = 'rgb(' + v + ',' + Math.round(v * 0.9) + ',' + Math.round(v * 0.72) + ')';
+      return '<i' + (b > 0.9 ? ' class="hq-glint"' : '') + ' style="left:' + x * S2 + 'px;top:' + y * S2 + 'px;--s:' + S2 + 'px;--c:' + col + ';--d:' + dur + 's;--dl:' + del + 's"></i>';
+    }).join('');
     drawn = -1;
   }
 
@@ -148,39 +213,77 @@ if (!reduced && window.Lenis) {
       for (let x = 0; x < W; x++) put(x, y, edge > bayer(x, y) ? bands[Math.min(NB, k + 1)] : bands[k]);
     }
 
-    // stars, gone by mid-dawn
+    // stars, gone by mid-dawn (hero looks: the dim ones here, the bright ones blink in .sky-twinkle)
     const starFade = clamp01(1 - p / 0.55);
+    tw.style.opacity = L.hero ? starFade.toFixed(2) : 0;
     if (starFade > 0) {
       for (const [x, y, b] of stars) {
+        if (L.hero && b > 0.55) continue;
         const base = rowSky[y][0];
-        put(x, y, snap(mix(base, [210, 220, 240], starFade * (0.25 + 0.45 * b))));
+        put(x, y, snap(mix(base, L.star, starFade * (0.25 + 0.45 * b))));
       }
     }
 
     // sun: rises from below the horizon into the gap in the mountains
     const R = W < 180 ? 7 : 9;
     const cy = Math.round(hz + R + 1 - p * (R + 15));
-    const core = snap(mix([246, 196, 120], [255, 236, 190], p)), rim = snap(mix([214, 140, 80], [244, 178, 98], p));
+    const core = snap(mix(L.sunCore[0], L.sunCore[1], p)), rim = snap(mix(L.sunRim[0], L.sunRim[1], p));
     for (let y = cy - R - 3; y <= cy + R + 3; y++) {
       if (y < 0 || y >= hz) continue;
       for (let x = sunX - R - 3; x <= sunX + R + 3; x++) {
         const dd = Math.hypot(x - sunX, y - cy);
-        if (dd <= R - 1.2) put(x, y, core);
+        if (L.hero) {   // shaded like a hero puff: lit from the upper left, dithered where tones meet
+          if (dd > R + 0.4) { if (dd <= R + 2.6 && p > 0.15 && ((x + y) & 1) === 0) put(x, y, snap(mix(rowSky[y][0], rim, 0.45))); continue; }
+          if (dd > R - 0.6) { put(x, y, rim); continue; }
+          const light = -((y - cy) * 0.82 + (x - sunX) * 0.4) / R;
+          const t = (1 - light) / 2 * 2.4 + (bayer(x, y) - 0.5) * 0.9 - p * 0.6;
+          put(x, y, TONES[Math.max(0, Math.min(3, Math.round(t)))]);
+        } else if (dd <= R - 1.2) put(x, y, core);
         else if (dd <= R + 0.4) put(x, y, rim);
         else if (dd <= R + 2.6 && p > 0.15 && ((x + y) & 1) === 0) put(x, y, snap(mix(rowSky[y][0], rim, 0.45)));
       }
     }
 
-    // puffy clouds: cool on top, lit warm from underneath as the sun comes up
-    const cBody = snap(mix([22, 29, 58], [46, 56, 100], p)), cMid = snap(mix([30, 36, 66], [84, 74, 100], p)),
-      cLit = snap(mix([44, 44, 72], [176, 128, 96], p));
-    for (const c of clouds) {
-      const top = Math.min(...c.puffs.map(([, r]) => c.base - r));
-      for (let y = top; y <= c.base; y++) {
-        const fromBase = c.base - y, col = fromBase === 0 ? cLit : fromBase === 1 ? cMid : cBody;
+    if (L.hero) {
+      /* puffy clouds in the hero's build: round puffs, each shaded as a ball
+         lit from the upper left in the hero's tones (dithered where they meet),
+         one rust outline on top and at the sides. Far away, so the tones are
+         sunk into the sky at night and lift toward the hero's as the sun rises. */
+      const sink = 0.8 - p * 0.3;
+      for (const c of puffClouds) {
+        const mask = new Map();   // x,y -> tone index, so the outline can be found after
         for (const [px, r] of c.puffs) {
-          for (let x = px - r * 2; x <= px + r * 2; x++) {
-            if (((x - px) / 2) ** 2 + (y - c.base) ** 2 <= r * r + r) put(x, y, col);   // half-puffs, twice as wide as tall
+          const cyp = c.base - Math.round(r * 0.35);
+          for (let y = cyp - r; y <= Math.min(c.base, cyp + r); y++) {
+            for (let x = px - r; x <= px + r; x++) {
+              const dx = (x - px) / r, dy = (y - cyp) / r, dist = Math.hypot(dx, dy);
+              if (dist * r > r - 0.5) continue;
+              const light = -(dy * 0.82 + dx * 0.4) * Math.min(1, 0.4 + dist);
+              const fromBase = c.base - y;
+              const t = (1 - light) / 2 * 5 + (fromBase < 2 ? 1.5 : 0.6) + (bayer(x, y) - 0.5) * 0.9;
+              mask.set(x + ',' + y, Math.max(0, Math.min(TONES.length - 1, Math.round(t))));
+            }
+          }
+        }
+        for (const [key, ti] of mask) {
+          const [x, y] = key.split(',').map(Number);
+          if (y < 0 || y >= hz) continue;
+          const edge = !mask.has(x + ',' + (y - 1)) || !mask.has((x - 1) + ',' + y) || !mask.has((x + 1) + ',' + y);
+          put(x, y, snap(mix(edge ? OUT : TONES[ti], rowSky[y][0], sink)));
+        }
+      }
+    } else {
+      // puffy clouds: cool on top, lit warm from underneath as the sun comes up
+      const cBody = snap(mix([22, 29, 58], [46, 56, 100], p)), cMid = snap(mix([30, 36, 66], [84, 74, 100], p)),
+        cLit = snap(mix([44, 44, 72], [176, 128, 96], p));
+      for (const c of clouds) {
+        const top = Math.min(...c.puffs.map(([, r]) => c.base - r));
+        for (let y = top; y <= c.base; y++) {
+          const fromBase = c.base - y, col = fromBase === 0 ? cLit : fromBase === 1 ? cMid : cBody;
+          for (const [px, r] of c.puffs) {
+            for (let x = px - r * 2; x <= px + r * 2; x++) {
+              if (((x - px) / 2) ** 2 + (y - c.base) ** 2 <= r * r + r) put(x, y, col);   // half-puffs, twice as wide as tall
+            }
           }
         }
       }
@@ -188,13 +291,13 @@ if (!reduced && window.Lenis) {
 
     // far range (backlit, a warm rim near the sun), then near hills down to the shore
     const shore = hz + 2;
-    const farCol = snap(mix([22, 27, 54], [48, 46, 78], p)), nearCol = [15, 17, 25];
+    const farCol = snap(mix(L.far[0], L.far[1], p)), nearCol = L.near;
     for (let x = 0; x < W; x++) {
       const light = p * clamp01(1 - Math.abs(x - sunX) / (W * 0.38));
       const top = hz - far[x];
-      for (let y = top; y < hz; y++) put(x, y, y === top ? snap(mix(farCol, [226, 156, 96], light * 0.7)) : farCol);
+      for (let y = top; y < hz; y++) put(x, y, y === top ? snap(mix(farCol, L.farRim, light * 0.7)) : farCol);
       const ntop = hz - near[x];
-      for (let y = ntop; y <= shore; y++) put(x, y, y === ntop ? snap(mix(nearCol, [196, 128, 80], light * 0.55)) : nearCol);
+      for (let y = ntop; y <= shore; y++) put(x, y, y === ntop ? snap(mix(nearCol, L.nearRim, light * 0.55)) : nearCol);
     }
 
     // still lake: mirror everything above the shore, darker, with rippled rows
@@ -229,6 +332,7 @@ if (!reduced && window.Lenis) {
   const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); update(); }, 120); });
+  addEventListener('bgchange', () => { setLook(); drawn = -1; update(); });   // the preview's look switcher
   if (!reduced) {
     addEventListener('scroll', onScroll, { passive: true });
     if (lenis) lenis.on('scroll', onScroll);
