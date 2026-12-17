@@ -141,6 +141,7 @@ if (!reduced && window.Lenis) {
      nearer they are, and a bank of them rises along the bottom; the blue
      brightens toward midday. Kept deep enough at text height for --ink-2. */
   const DAY_TONES = ['#ffffff', '#f4f8ff', '#e2ecfb', '#cbdcf4', '#b0c8ec', '#93b1e0', '#7898cf', '#5e7fbb'].map(hex), DAY_OUT = hex('#4a6aa8');
+  const SUN = ['#fffdf2', '#fff4c8', '#ffe596', '#ffc95a'].map(hex), SUN_HALO = hex('#fff0b8'), RIM = hex('#ffd36a'), SKY_LIFT = hex('#5c9fe6');
   Object.assign(LOOKS, {
     day: { scene: 'day',
       early: [[0, '#0f2459'], [0.5, '#143270'], [0.8, '#1a4085'], [0.92, '#22509a'], [1, '#3a72c4']],
@@ -456,6 +457,49 @@ if (!reduced && window.Lenis) {
       // below the bank: its shadowed underside down to the bottom of the screen
       for (let sy = top + sea.h; sy < H; sy++) for (let x = 0; x < W; x++) put(x, sy, snap(mix(TONES[7], rowSky[rowSky.length - 1][0], 0.85)));
     } else if (L.scene === 'day') {
+      /* the sun comes up from behind the bottom bank as you scroll, faster than
+         the bank climbs, off to the right of the text column. Its light: a
+         stepped halo that warms the sky around it, short pixel rays, and gold
+         rims on the cloud edges that face it. vis = how far it is out. */
+      const top = Math.round(H * (0.88 - p * 0.14)), narrowS = W < 180;
+      const R = narrowS ? 7 : 10, sx = Math.round(W * (narrowS ? 0.78 : 0.86));
+      const q = clamp01((p - 0.08) / 0.8), rise = q * q * (3 - 2 * q), sy0 = top + R + 4;
+      const scy = Math.round(sy0 - rise * (sy0 - H * (narrowS ? 0.64 : 0.6)));
+      const vis = clamp01((top + R * 0.4 - scy) / (R * 2.2));
+      const lightAt = (x, y) => clamp01(1 - Math.hypot(x - sx, (y - scy) * 1.15) / (R * (narrowS ? 6 : 9))) * (0.25 + 0.75 * vis);
+      // halo: four stepped rings, dithered at their seams
+      const HR = R * (narrowS ? 5 : 7);
+      for (let y = Math.max(0, scy - HR); y < Math.min(H, scy + HR); y++) {
+        for (let x = Math.max(0, sx - HR); x < Math.min(W, sx + HR); x++) {
+          const t = 1 - Math.hypot(x - sx, y - scy) / HR; if (t <= 0) continue;
+          const k = Math.floor(t * 4 + bay4(x, y) - 0.5); if (k <= 0) continue;
+          const kk = Math.min(4, k);   // outer rings brighten the blue, inner ones warm toward the sun
+          put(x, y, mix(rowSky[Math.min(rowSky.length - 1, y)][0], kk > 2 ? SUN_HALO : SKY_LIFT, (kk > 2 ? kk * 0.06 : kk * 0.14) * (0.35 + 0.65 * vis)).map(Math.round));
+        }
+      }
+      // rays: twelve, long and short in turn, turning slowly with the scroll
+      if (vis > 0.05) for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6 + p * 0.5, len = R * (k % 2 ? 1.7 : 2.9) * (0.4 + 0.6 * vis);
+        for (let r = R + 3; r < R + 3 + len; r++) {
+          const x = Math.round(sx + Math.cos(a) * r), y = Math.round(scy + Math.sin(a) * r);
+          const f = (r - R - 3) / len;
+          if (y < 0 || y >= H || (f > 0.5 && ((x + y) & 1))) continue;   // solid, then dotted toward the tip
+          put(x, y, mix(rowSky[Math.min(rowSky.length - 1, y)][0], SUN_HALO, 0.5 * vis * (1 - f * 0.7)).map(Math.round));
+        }
+      }
+      // the disc, shaded like a hero puff (lit from the upper left), one gold rim
+      for (let y = scy - R - 1; y <= scy + R + 1; y++) for (let x = sx - R - 1; x <= sx + R + 1; x++) {
+        const dd = Math.hypot(x - sx, y - scy); if (dd > R + 0.4) continue;
+        if (dd > R - 0.6) { put(x, y, SUN[3]); continue; }
+        const light = -((y - scy) * 0.82 + (x - sx) * 0.4) / R;
+        put(x, y, SUN[Math.max(0, Math.min(2, Math.round((1 - light) / 2 * 2.4 + (bay4(x, y) - 0.5) * 0.9)))]);
+      }
+      // a cloud pixel near the sun warms; its outline turns to a gold rim on the sun's side
+      const lit = (c, x, y, edge) => {
+        const l = lightAt(x, y); if (l <= 0) return c;
+        if (edge) return mix(c, (y <= scy + R) ? RIM : SUN_HALO, Math.min(1, l * 1.6));
+        return mix(c, SUN_HALO, l * 0.45);
+      };
       // edge clouds in the hero's build, rising past as you scroll (nearer ones faster)
       puffClouds.forEach((c, j) => {
         const dy = -Math.round(p * hz * (0.35 + j * 0.2)) + Math.round(hz * 0.15 * j), mask = new Map();
@@ -474,17 +518,16 @@ if (!reduced && window.Lenis) {
           const [x, y] = key.split(',').map(Number);
           if (y < 0 || y >= H) continue;
           const edge = !mask.has(x + ',' + (y - 1)) || !mask.has((x - 1) + ',' + y) || !mask.has((x + 1) + ',' + y);
-          put(x, y, mix(edge ? DAY_OUT : DAY_TONES[ti], rowSky[Math.min(rowSky.length - 1, y)][0], 0.35).map(Math.round));
+          put(x, y, lit(mix(edge ? DAY_OUT : DAY_TONES[ti], rowSky[Math.min(rowSky.length - 1, y)][0], 0.35), x, y, edge).map(Math.round));
         }
       });
-      // the bank along the bottom: climbs from 88% of the screen to 74%
-      const top = Math.round(H * (0.88 - p * 0.14));
+      // the bank along the bottom: climbs from 88% of the screen to 74%, in front of the sun
       for (let y = 0; y < sea.h; y++) {
         const sy = top + y; if (sy >= H) break;
         const sky = rowSky[Math.min(rowSky.length - 1, sy)][0];
         for (let x = 0; x < W; x++) {
           const i = y * W + x, t = sea.tone[i]; if (t < 0) continue;
-          put(x, sy, mix(sea.out[i] ? DAY_OUT : DAY_TONES[t], sky, Math.min(0.6, 0.12 + y / sea.h * 0.4)).map(Math.round));
+          put(x, sy, lit(mix(sea.out[i] ? DAY_OUT : DAY_TONES[t], sky, Math.min(0.6, 0.12 + y / sea.h * 0.4)), x, sy, sea.out[i]).map(Math.round));
         }
       }
       for (let sy = top + sea.h; sy < H; sy++) for (let x = 0; x < W; x++) put(x, sy, mix(DAY_TONES[6], rowSky[rowSky.length - 1][0], 0.5).map(Math.round));
