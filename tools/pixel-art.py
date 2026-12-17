@@ -1,7 +1,7 @@
 """Pixel art for the What we do diagrams (pixel versions).
 Each sprite is drawn by hand below, one string per row (# = lit).
 Masks are saved at 8 device px per art px so they stay crisp at 1x and 2x;
-the flag is a sheet of four 4x frames that wwd-pixel.css steps through.
+the flag is a sheet of four 3x frames that wwd-pixel.css steps through.
 Run: python3 tools/pixel-art.py  ->  assets/pixel/*.png"""
 from pathlib import Path
 from PIL import Image
@@ -151,13 +151,13 @@ SPRITES = {
     ],
 }
 
-# China market entrance: the flag, waving. 52x34 art px plus 1 row of wave
-# room above and below, four frames stacked in one sheet, 4px per art px.
+# China market entrance: the flag, waving. 70x46 art px plus 1 row of wave
+# room above and below, four frames stacked in one sheet, 3px per art px.
 import math
-FW, FH, PAD, FR, FS = 52, 34, 1, 4, 4
+FW, FH, PAD, FR, FS = 70, 46, 1, 4, 3
 RED = {'l': (234, 58, 32, 255), 'm': (222, 41, 16, 255), 'd': (196, 34, 14, 255)}
 GOLD = {'l': (255, 232, 64, 255), 'm': (255, 222, 0, 255), 'd': (240, 198, 0, 255)}
-SMALL = ['.#.', '###', '#.#']
+SMALL = ['..#..', '.###.', '#####', '.###.', '.#.#.']
 
 
 def in_star(px, py, cx, cy, ro):
@@ -183,7 +183,7 @@ def flag_cells():
             if in_star(x + 0.5, y + 0.5, 5 * k, 5 * k, 3 * k):
                 gold.add((x, y))
     for cx, cy in [(10, 2), (12, 4), (12, 7), (10, 9)]:
-        ox, oy = round(cx * k - 1.5), round(cy * k - 1.5)
+        ox, oy = round(cx * k - 2.5), round(cy * k - 2.5)
         for j, r in enumerate(SMALL):
             for i, ch in enumerate(r):
                 if ch == '#':
@@ -197,7 +197,7 @@ def save_flag():
     im = Image.new('RGBA', (FW * FS, rows * FS * FR), (0, 0, 0, 0))
     for f in range(FR):
         for x in range(FW):
-            ph = 2 * math.pi * (x / 40 - f / FR)
+            ph = 2 * math.pi * (x / 54 - f / FR)
             off = round(math.sin(ph) * (0.2 + 0.9 * x / (FW - 1)))
             c = math.cos(ph)
             tone = 'l' if c > 0.55 else 'd' if c < -0.55 else 'm'

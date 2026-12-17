@@ -100,13 +100,16 @@
 
   // ---------- Pixel versions of the picture assets (assets/pixel, tools/pixel-art.py) ----------
   // wwd-pixel.css only uses them under the pixel looks; "now" keeps the originals
-  const SIL = { left: [22, 25], center: [22, 28], right: [22, 24] }; // art px, drawn at 4px each
+  const SIL = { left: [22, 25], center: [22, 28], right: [22, 24] }; // art px, drawn at 3px each
   document.querySelectorAll('.wwd-tabs .dg-sil').forEach((el) => {
     const m = (el.getAttribute('style') || '').match(/silhouette_(left|center|right)\.png/);
     if (!m) return;
     const [w, h] = SIL[m[1]];
-    el.style.setProperty('--pw', w * 4 + 'px');
-    el.style.setProperty('--ph', h * 4 + 'px');
+    el.style.setProperty('--pw', w * 3 + 'px');
+    el.style.setProperty('--ph', h * 3 + 'px');
+    // the card keeps the same headroom over the smaller figure
+    const card = el.closest('.dg-creator');
+    if (card) card.style.setProperty('--wp-card-h', h * 3 + 36 + 'px');
     el.style.setProperty('--px-sil', `url('assets/pixel/silhouette-${m[1]}.png')`);
   });
   document.querySelectorAll('.wwd-tabs .dg-ico').forEach((el) => {
@@ -134,6 +137,33 @@
     d.at = i;
     d.cards.forEach((c, k) => c.classList.toggle('wp-on', k === i));
   }
+  // selector arrows, so a visitor can flip through the cards; a click takes over from the timer
+  const ARROW = ['#...', '##..', '###.', '####', '###.', '##..', '#...'];
+  root.style.setProperty('--wp-arrow', `url("${(() => {
+    const c = document.createElement('canvas');
+    c.width = 4 * 8; c.height = 7 * 8;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    ARROW.forEach((r, y) => [...r].forEach((ch, i) => { if (ch === '#') x.fillRect(i * 8, y * 8, 8, 8); }));
+    return c.toDataURL('image/png');
+  })()}")`);
+  decks.forEach((d, i) => {
+    if (!d) return;
+    const row = d.cards[0].parentElement;
+    const what = row.querySelector('.dg-creator') ? 'creator' : 'genre';
+    [['prev', -1, 'Previous'], ['next', 1, 'Next']].forEach(([k, step, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `wp-arrow is-${k}`;
+      b.setAttribute('aria-label', `${label} ${what}`);
+      b.addEventListener('click', () => {
+        clearTimeout(d.wait);
+        clearInterval(d.timer);
+        show(d, (d.at + step + d.cards.length) % d.cards.length);
+      });
+      if (step < 0) row.prepend(b); else row.append(b);
+    });
+  });
   function startDeck(i) {
     const d = decks[i];
     if (!d) return;

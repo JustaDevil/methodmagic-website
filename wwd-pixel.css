@@ -6,7 +6,7 @@
    html[data-wwd] = now (the live version) | sprite | card | plaque.
    wwd-pixel.js draws the icon sprites, the pixelate filter and the veil. */
 
-.wp-ico, .wp-veil, .wp-stars { display: none; }
+.wp-ico, .wp-veil, .wp-stars, .wp-arrow { display: none; }
 
 /* ======================================================================
    Shared by the three pixel versions
@@ -39,8 +39,9 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
         pixel font, motion in hard steps like a sprite */
   & .dg-svg :is(path, line, circle, rect, polyline, polygon, ellipse) { filter: url(#wpPx); }
   /* the picture assets are hand-drawn sprites (assets/pixel, made by
-     tools/pixel-art.py), swapped in by wwd-pixel.js: one art pixel is 3px on
-     the genre icons, 4px on the creators, 7px on the flag */
+     tools/pixel-art.py), swapped in by wwd-pixel.js. Everything in the
+     diagrams sits on one 3px grid: sprites, card and tag borders, arrows,
+     the lift, the pixelate filter */
   & .dg-ico[style*="--px-ico"] {
     width: 48px;
     height: 48px;
@@ -53,6 +54,7 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
     -webkit-mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
     mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
   }
+  & .dg-creator[style*="--wp-card-h"] { height: var(--wp-card-h) !important; }
   /* Creator strategy and Product evaluation: no glow; the pick hops from card
      to card on its own (wwd-pixel.js moves .wp-on), each hop a hard step */
   & .dg-spot { display: none; }
@@ -65,12 +67,39 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
   & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-ico { background-color: var(--ink-3); }
   & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-card-label { color: var(--ink-2); }
   & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-sil { background-color: #4A5062; }
-  & .dg-cards > .dg-card.wp-on { border-color: var(--hue); translate: 0 -8px; }
+  & .dg-cards > .dg-card.wp-on { border-color: var(--hue); translate: 0 -9px; }
   & .dg-cards > .dg-card.wp-on :is(.dg-ico, .dg-sil) { background-color: var(--hue); }
   & .dg-cards > .dg-card.wp-on .dg-card-label { color: var(--hue); }
+  /* selector arrows beside the cards: 4x7 pixel triangles, 44px targets */
+  & .wp-arrow {
+    display: grid;
+    place-items: center;
+    flex: none;
+    align-self: center;
+    width: 36px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color 120ms steps(2, end);
+  }
+  & .wp-arrow::before {
+    content: "";
+    width: 12px;
+    height: 21px;
+    background: currentColor;
+    -webkit-mask: var(--wp-arrow) 0 0 / 100% 100% no-repeat;
+    mask: var(--wp-arrow) 0 0 / 100% 100% no-repeat;
+  }
+  & .wp-arrow.is-prev::before { transform: scaleX(-1); }
+  & .wp-arrow:hover, & .wp-arrow:focus-visible { color: var(--hue); }
+  & .wp-arrow:active::before { translate: 0 3px; }
+  & .wp-arrow:focus-visible { outline: 3px solid var(--hue); outline-offset: 0; }
   /* the flag: four frames of a waving sprite, stepped through */
   & .dg-flag.is-px {
-    width: 208px;
+    width: 210px;
     height: 144px;
     border-radius: 0;
     box-shadow: none;
@@ -89,8 +118,8 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
   & .dg-cap .acc { font-family: var(--font); font-weight: 500; }
   & :is(.dg-svg text, .dg-cap, .dg-card-label, .dg-tag) { font-variant-ligatures: none; }
   & .dg-cap { font-size: 14px; }
-  & .dg-card { border-radius: 0; }
-  & .dg-tag { border-radius: 0; }
+  & .dg-card { border-radius: 0; border-width: 3px; }
+  & .dg-tag { border-radius: 0; border-width: 3px; padding: 6px 12px; }
   & .wwd-item:is(.is-open, .is-leaving) :is(.a-fade, .a-up, .a-left, .a-pop, .a-ring, .a-rise, .a-growx, .a-deal, .a-flip, .a-stage, .a-drop, .a-unfurl, .a-stack, .dg-spot) {
     animation-timing-function: steps(6, end);
   }
@@ -294,4 +323,13 @@ html[data-wwd="plaque"] {
 @media (max-width: 600px) {
   .wp-switch { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; }
   .wp-switch a { padding: 8px 10px; font-size: 13px; }
+}
+
+/* phones: narrower arrows, and the three cards make room for them */
+@media (max-width: 600px) {
+  html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
+    & .wp-arrow { width: 24px; }
+    & .dg-cards:has(.wp-arrow) { gap: 6px; }
+    & .dg-cards:has(.wp-arrow) > .dg-card { max-width: calc((100% - 72px) / 3); }
+  }
 }
