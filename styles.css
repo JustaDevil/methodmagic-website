@@ -89,8 +89,23 @@ button:focus-visible {
 }
 
 /* blinking stars over the dawn, only in the looks drawn from the hero */
-.sky-twinkle, .sky-sparks { display: none; }
-html:is([data-bg="ember"], [data-bg="ink"], [data-bg="clouds"], [data-bg="stars"], [data-bg="sparks"]) .sky-twinkle { display: block; }
+.sky-twinkle, .sky-sparks, .sky-flies { display: none; }
+html:is([data-bg="ember"], [data-bg="ink"], [data-bg="clouds"], [data-bg="stars"], [data-bg="sparks"], [data-bg="balloons"], [data-bg="village"]) .sky-twinkle { display: block; }
+/* village: fireflies wander in small stepped loops and blink (script.js fireflies) */
+html[data-bg="village"] .sky-flies { display: block; position: absolute; inset: 0; pointer-events: none; }
+.sky-flies i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  background: #e8ff8a;
+  animation: skyFly var(--d) steps(6, end) var(--dl) infinite alternate;
+}
+@keyframes skyFly {
+  0% { transform: translate(0, 0); opacity: 0.2; }
+  40% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) { .sky-flies i { animation: none; opacity: 0.7; } }
 /* sparks: embers rising from the glow in hard steps (script.js emberField) */
 html[data-bg="sparks"] .sky-sparks { display: block; position: absolute; inset: 0; pointer-events: none; }
 .sky-sparks i {
@@ -1695,3 +1710,12 @@ html[data-hero^="cloud"] .hq-cloud { animation: hqBob 3.2s steps(2, jump-none) i
   .cookie-banner { padding: 14px 16px; gap: 10px; }
   .cookie-banner-text { font-size: 13px; }
 }
+
+/* hero, blue-sky option (html[data-hero-sky="blue"]): the blue "magic", the
+   gray line and the blue button would sink into the sky, so they get a hard
+   navy pixel shadow and the line turns white */
+html[data-hero-sky="blue"] .hq-logo-img { filter: drop-shadow(4px 4px 0 #0b1f55); }
+html[data-hero-sky="blue"] .hq-sub { color: #f4f8ff; text-shadow: 2px 2px 0 #0b1f55; }
+html[data-hero-sky="blue"] .hq-copy .btn { box-shadow: 4px 4px 0 #0b1f55; }
+html[data-hero-sky="blue"] .hq-twinkle { display: none; }
+html[data-hero-sky="blue"] .hq-sub .hq-em { text-shadow: none; }
