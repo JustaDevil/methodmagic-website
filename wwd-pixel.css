@@ -3,10 +3,11 @@
    has: the Dawn cloud hero (16-bit pixels, Pixelify Sans, the one warm gold,
    the dark pixel plaque, blinking stars) and the Cards numbers (stepped
    pixel corners, magenta-to-blue frame, dark card face, "n/6" numbering).
-   html[data-wwd] = now (the live version) | sprite | card | plaque.
+   html[data-wwd] = now (the live version) | sprite | card | plaque
+   (+ data-wwd-tone="color" for Color plaque).
    wwd-pixel.js draws the icon sprites, the pixelate filter and the veil. */
 
-.wp-ico, .wp-veil, .wp-stars { display: none; }
+.wp-ico, .wp-veil, .wp-stars, .wp-arrow { display: none; }
 
 /* ======================================================================
    Shared by the three pixel versions
@@ -37,18 +38,96 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
 
   /* 3. Diagrams: shapes drawn through a 3px pixel grid, labels in the hero's
         pixel font, motion in hard steps like a sprite */
-  & .dg-svg :is(path, line, circle, rect, polyline, polygon, ellipse),
-  & .dg-ico,
-  & .dg-sil,
-  & .dg-flag { filter: url(#wpPx); }
+  & .dg-svg :is(path, line, circle, rect, polyline, polygon, ellipse) { filter: url(#wpPx); }
+  /* the picture assets are hand-drawn sprites (assets/pixel, made by
+     tools/pixel-art.py), swapped in by wwd-pixel.js. Everything in the
+     diagrams sits on one 3px grid: sprites, card and tag borders, arrows,
+     the lift, the pixelate filter */
+  & .dg-ico[style*="--px-ico"] {
+    width: 48px;
+    height: 48px;
+    -webkit-mask: var(--px-ico) center / 48px 48px no-repeat;
+    mask: var(--px-ico) center / 48px 48px no-repeat;
+  }
+  & .dg-sil[style*="--px-sil"] {
+    width: var(--pw);
+    height: var(--ph);
+    -webkit-mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
+    mask: var(--px-sil) bottom center / var(--pw) var(--ph) no-repeat;
+  }
+  & .dg-creator[style*="--wp-card-h"] { height: var(--wp-card-h) !important; }
+  /* Creator strategy and Product evaluation: no glow; the pick hops from card
+     to card on its own (wwd-pixel.js moves .wp-on), each hop a hard step */
+  & .dg-spot { display: none; }
+  & .wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick { animation: dgDeal 620ms steps(6, end) calc(var(--enter, 0ms) + var(--d, 0ms)) both; }
+  & .wwd-item:is(.is-open, .is-leaving) .a-deal.is-pick :is(.dg-ico, .dg-card-label),
+  & .wwd-item:is(.is-open, .is-leaving) .dg-creator.is-pick { animation: none; }
+  & .wwd-item:is(.is-open, .is-leaving) .dg-creator.is-pick .dg-sil { animation: dgStage 620ms steps(6, end) var(--enter, 0ms) both; }
+  & .dg-cards > .dg-card { transition: translate 240ms steps(3, end); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) { border-color: var(--line-strong); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-ico { background-color: var(--ink-3); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-card-label { color: var(--ink-2); }
+  & .dg-cards > .dg-card.is-pick:not(.wp-on) .dg-sil { background-color: #4A5062; }
+  & .dg-cards > .dg-card.wp-on { border-color: var(--hue); translate: 0 -9px; }
+  & .dg-cards > .dg-card.wp-on :is(.dg-ico, .dg-sil) { background-color: var(--hue); }
+  & .dg-cards > .dg-card.wp-on .dg-card-label { color: var(--hue); }
+  /* tab arrows on the left and right of the diagram: 4x7 pixel triangles, 44px targets */
+  & .wp-arrow {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    width: 44px;
+    height: 56px;
+    margin-top: -28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color 120ms steps(2, end);
+  }
+  & .wp-arrow.is-prev { left: 4px; }
+  & .wp-arrow.is-next { right: 4px; }
+  /* the arrows get gutters of their own, so the diagram never runs under them */
+  & .wwd-stage { padding-inline: 52px; }
+  & .wwd-stage > .dg { min-width: 0; max-width: 100%; }
+  & .wp-arrow::before {
+    content: "";
+    width: 12px;
+    height: 21px;
+    background: currentColor;
+    -webkit-mask: var(--wp-arrow) 0 0 / 100% 100% no-repeat;
+    mask: var(--wp-arrow) 0 0 / 100% 100% no-repeat;
+  }
+  & .wp-arrow.is-prev::before { transform: scaleX(-1); }
+  & .wp-arrow:hover, & .wp-arrow:focus-visible { color: var(--hue); }
+  & .wp-arrow:active::before { translate: 0 3px; }
+  & .wp-arrow:focus-visible { outline: 3px solid var(--hue); outline-offset: 0; }
+  /* the flag: four frames of a waving sprite, stepped through */
+  & .dg-flag.is-px {
+    width: 210px;
+    height: 144px;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: none;
+    object-position: 0 0;
+    image-rendering: pixelated;
+  }
+  & .wwd-item:is(.is-open, .is-leaving) .dg-flag.is-px {
+    animation: wpUnfurl 800ms steps(6, end) calc(var(--enter, 0ms) + var(--d, 0ms)) both, wpWave 1000ms steps(4, jump-none) infinite;
+  }
   & .dg-svg text { font-family: var(--pixel); font-size: 13px; }
   /* big figures stay in the site font so 2% and 22% read at a glance */
   & .dg-svg .t-big { font-family: var(--font); font-size: 16px; }
   & :is(.dg-cap, .dg-card-label, .dg-tag) { font-family: var(--pixel); }
+  /* figures in captions stay in the site font: Pixelify's 5 reads as an S or 8 */
+  & .dg-cap .acc { font-family: var(--font); font-weight: 500; }
   & :is(.dg-svg text, .dg-cap, .dg-card-label, .dg-tag) { font-variant-ligatures: none; }
   & .dg-cap { font-size: 14px; }
-  & .dg-card { border-radius: 0; }
-  & .dg-tag { border-radius: 0; }
+  & .dg-card { border-radius: 0; border-width: 3px; }
+  & .dg-tag { border-radius: 0; border-width: 3px; padding: 6px 12px; }
   & .wwd-item:is(.is-open, .is-leaving) :is(.a-fade, .a-up, .a-left, .a-pop, .a-ring, .a-rise, .a-growx, .a-deal, .a-flip, .a-stage, .a-drop, .a-unfurl, .a-stack, .dg-spot) {
     animation-timing-function: steps(6, end);
   }
@@ -75,6 +154,13 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
   to { clip-path: inset(0); }
 }
 @keyframes wpHold { to { opacity: 1; } }
+@keyframes wpWave { to { object-position: 0 -432px; } }
+/* the flag's swing, with square corners */
+@keyframes wpUnfurl {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: perspective(700px) rotateY(-38deg) translateX(-24px); }
+  25% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0); transform: none; }
+}
 
 :root {
   /* stepped pixel corners, 4px steps (the Cards numbers' corner) */
@@ -217,6 +303,51 @@ html[data-wwd="plaque"] {
   55% { opacity: 0.4; }
 }
 
+/* ======================================================================
+   5. Color plaque: Plaque with a 16-bit palette. Every service gets its own
+      bright pixel color (marker, icon, title, picked card, diagram accents),
+      the stars blink in the same colors. html[data-wwd="plaque"] plus
+      html[data-wwd-tone="color"]; wwd-pixel.js numbers the tabs.
+   ====================================================================== */
+html[data-wwd="plaque"][data-wwd-tone="color"] {
+  & .wwd-item[data-wp-tone="0"] { --hue: #ffd24a; }
+  & .wwd-item[data-wp-tone="1"] { --hue: #ff9f43; }
+  & .wwd-item[data-wp-tone="2"] { --hue: #4fd6c4; }
+  & .wwd-item[data-wp-tone="3"] { --hue: #ff6b8b; }
+  & .wwd-item[data-wp-tone="4"] { --hue: #c58bff; }
+  & .wwd-item[data-wp-tone="5"] { --hue: #6cc4ff; }
+  & .wwd-item[data-wp-tone="6"] { --hue: #6fe08a; }
+  & .wwd-item[data-wp-tone="7"] { --hue: #ffb3e0; }
+  & .wwd-item[data-wp-tone="8"] { --hue: #ff5d5d; }
+  & .wwd-item[data-wp-tone="9"] { --hue: #b4ec51; }
+  & .wwd-item[data-wp-tone] { --hue-solid: color-mix(in srgb, var(--hue) 75%, #000); }
+  /* the full stack: one color per layer */
+  & .wwd-item[data-wp-tone] [data-hue="china"] { --hue: #ff6b8b; }
+  & .wwd-item[data-wp-tone] [data-hue="reach"] { --hue: #ffd24a; }
+  & .wwd-item[data-wp-tone] [data-hue="steam"] { --hue: #4fd6c4; }
+  & .wwd-item.is-open .wp-mark {
+    background: var(--hue);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--hue) 60%, #000);
+  }
+  & .wwd-tab:hover .wp-ico { color: var(--hue); }
+  & .wwd-title {
+    color: var(--hue);
+    background: linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 55%, #fff));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  & .wp-stars i:nth-child(1) { background: #ffd24a; }
+  & .wp-stars i:nth-child(2) { background: #4fd6c4; }
+  & .wp-stars i:nth-child(3) { background: #ff6b8b; }
+  & .wp-stars i:nth-child(4) { background: #c58bff; }
+  & .wp-stars i:nth-child(5) { background: #6cc4ff; }
+  & .wp-stars i:nth-child(6) { background: #6fe08a; }
+  & .wp-stars i:nth-child(7) { background: #ff9f43; }
+}
+@media (max-width: 900px) {
+  html[data-wwd="plaque"][data-wwd-tone="color"] .wwd-item.is-open .wp-mark { background: none; box-shadow: none; color: var(--hue); }
+}
+
 /* ---------- Phones (accordion): icons, fonts and surfaces only ---------- */
 @media (max-width: 900px) {
   html[data-wwd="card"] .wwd-tabs,
@@ -245,4 +376,27 @@ html[data-wwd="plaque"] {
 @media (max-width: 600px) {
   .wp-switch { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; }
   .wp-switch a { padding: 8px 10px; font-size: 13px; }
+}
+
+/* Section headers as the hero's dark 16-bit plaque: pixel border, the "//"
+   in the plaque's gray, the name in white, same type as the hero statement */
+html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) :is(.eyebrow, .nums-kicker, .wwd-kicker, .work-kicker) {
+  width: fit-content;
+  padding: 6px 18px 8px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) :is(.eyebrow, .nums-kicker, .wwd-kicker, .work-kicker) .sl { color: var(--ink-2); }
+/* centered sections keep their header centered */
+html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) .clients .eyebrow { margin-inline: auto; }
+
+/* phones: the services are an accordion there, so no tab arrows */
+@media (max-width: 900px) {
+  html .wp-arrow { display: none !important; }
+  html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) .wwd-stage { padding-inline: 0; }
 }

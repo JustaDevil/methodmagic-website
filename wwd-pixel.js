@@ -3,7 +3,7 @@
    - 16x16 pixel sprites for the ten tab icons (drawn here into CSS masks);
    - the pixelate filter the diagrams use (wwd-pixel.css);
    - a dithered dissolve over the diagram when you switch tabs;
-   - the switcher: html[data-wwd] = now | sprite | card | plaque. */
+   - the switcher: html[data-wwd] = now | sprite | card | plaque (#color = plaque + data-wwd-tone). */
 (function () {
   const root = document.documentElement;
   const tabs = document.querySelector('.wwd-tabs');
@@ -78,6 +78,7 @@
   }
 
   items.forEach((it, i) => {
+    it.dataset.wpTone = i; // Color plaque: one palette color per service
     const svg = it.querySelector('.wwd-ico');
     if (!svg || !SPRITES[i]) return;
     const s = document.createElement('span');
@@ -97,6 +98,92 @@
     const copy = it.querySelector('.wwd-copy');
     if (copy) copy.dataset.n = `${i + 1}/${items.length}`;
   });
+
+  // ---------- Pixel versions of the picture assets (assets/pixel, tools/pixel-art.py) ----------
+  // wwd-pixel.css only uses them under the pixel looks; "now" keeps the originals
+  const SIL = { left: [22, 25], center: [22, 28], right: [22, 24] }; // art px, drawn at 3px each
+  document.querySelectorAll('.wwd-tabs .dg-sil').forEach((el) => {
+    const m = (el.getAttribute('style') || '').match(/silhouette_(left|center|right)\.png/);
+    if (!m) return;
+    const [w, h] = SIL[m[1]];
+    el.style.setProperty('--pw', w * 3 + 'px');
+    el.style.setProperty('--ph', h * 3 + 'px');
+    // the card keeps the same headroom over the smaller figure
+    const card = el.closest('.dg-creator');
+    if (card) card.style.setProperty('--wp-card-h', h * 3 + 36 + 'px');
+    el.style.setProperty('--px-sil', `url('assets/pixel/silhouette-${m[1]}.png')`);
+  });
+  document.querySelectorAll('.wwd-tabs .dg-ico').forEach((el) => {
+    const m = (el.getAttribute('style') || '').match(/icon-(swords|shield|knight)\.png/);
+    if (m) el.style.setProperty('--px-ico', `url('assets/pixel/icon-${m[1]}.png')`);
+  });
+  const flags = [...document.querySelectorAll('.wwd-tabs .dg-flag')];
+  const flagSrc = flags.map((f) => f.getAttribute('src'));
+  function swapFlags() {
+    flags.forEach((f, i) => {
+      const px = isPixel() && /flag-china\.png$/.test(flagSrc[i]);
+      f.classList.toggle('is-px', px);
+      f.setAttribute('src', px ? 'assets/pixel/flag-china.png' : flagSrc[i]);
+    });
+  }
+
+  // ---------- The pick hops between the creator / genre cards on its own ----------
+  const HOP = 1800;
+  const decks = items.map((it) => {
+    const cards = [...it.querySelectorAll('.dg-cards > .dg-card')];
+    const home = cards.findIndex((c) => c.classList.contains('is-pick'));
+    return home < 0 ? null : { cards, home, at: home, timer: 0, wait: 0 };
+  });
+  function show(d, i) {
+    d.at = i;
+    d.cards.forEach((c, k) => c.classList.toggle('wp-on', k === i));
+  }
+  // tab arrows: left and right of the diagram, a second way to step through the services
+  const ARROW = ['#...', '##..', '###.', '####', '###.', '##..', '#...'];
+  root.style.setProperty('--wp-arrow', `url("${(() => {
+    const c = document.createElement('canvas');
+    c.width = 4 * 8; c.height = 7 * 8;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    ARROW.forEach((r, y) => [...r].forEach((ch, i) => { if (ch === '#') x.fillRect(i * 8, y * 8, 8, 8); }));
+    return c.toDataURL('image/png');
+  })()}")`);
+  const names = items.map((it) => (it.querySelector('.wwd-name')?.textContent || '').trim());
+  items.forEach((it, i) => {
+    const st = it.querySelector('.wwd-stage');
+    if (!st) return;
+    [['prev', -1, 'Previous'], ['next', 1, 'Next']].forEach(([k, step, label]) => {
+      const to = (i + step + items.length) % items.length;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `wp-arrow is-${k}`;
+      b.setAttribute('aria-label', `${label} service: ${names[to]}`);
+      b.addEventListener('click', () => {
+        const tab = items[to].querySelector('.wwd-tab');
+        if (tab) { tab.click(); tab.focus({ preventScroll: true }); }
+      });
+      st.append(b);
+    });
+  });
+  function startDeck(i) {
+    const d = decks[i];
+    if (!d) return;
+    clearTimeout(d.wait);
+    clearInterval(d.timer);
+    d.cards.forEach((c) => c.classList.remove('wp-on'));
+    if (!isPixel()) return;
+    // land on the usual pick once the cards are dealt, then hop
+    d.wait = setTimeout(() => {
+      show(d, d.home);
+      if (!reducedMotion) d.timer = setInterval(() => show(d, (d.at + 1) % d.cards.length), HOP);
+    }, 720);
+  }
+  function stopDeck(i) {
+    const d = decks[i];
+    if (!d) return;
+    clearTimeout(d.wait);
+    clearInterval(d.timer);
+  }
 
   // ---------- The pixelate filter (used by wwd-pixel.css on the diagrams) ----------
   const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -193,6 +280,14 @@
   new MutationObserver((recs) => {
     if (recs.some((r) => r.target.classList.contains('is-leaving') && !(r.oldValue || '').includes('is-leaving'))) dissolve();
     if (recs.some((r) => r.target.classList.contains('is-open'))) flash();
+    recs.forEach((r) => {
+      const i = items.indexOf(r.target);
+      if (i < 0) return;
+      const was = (r.oldValue || '').split(' ').includes('is-open');
+      const now = r.target.classList.contains('is-open');
+      if (now && !was) startDeck(i);
+      if (!now && was) stopDeck(i);
+    });
   }).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
 
   // Card: the foil band crosses the art window once per switch
@@ -206,8 +301,13 @@
   const links = [...document.querySelectorAll('.wp-switch a')];
   function apply() {
     const v = location.hash.slice(1);
-    if (['now', 'sprite', 'card', 'plaque'].includes(v)) root.dataset.wwd = v;
-    links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + root.dataset.wwd)));
+    if (['now', 'sprite', 'card', 'plaque', 'color'].includes(v)) {
+      root.dataset.wwd = v === 'color' ? 'plaque' : v;
+      if (v === 'color') root.dataset.wwdTone = 'color'; else delete root.dataset.wwdTone;
+    }
+    swapFlags();
+    const cur = root.dataset.wwdTone === 'color' ? 'color' : root.dataset.wwd;
+    links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + cur)));
     // replay the open service so its entrance plays in the new look
     const open = items.find((it) => it.classList.contains('is-open'));
     if (open) {
