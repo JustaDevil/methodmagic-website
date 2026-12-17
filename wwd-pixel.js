@@ -137,7 +137,7 @@
     d.at = i;
     d.cards.forEach((c, k) => c.classList.toggle('wp-on', k === i));
   }
-  // selector arrows, so a visitor can flip through the cards; a click takes over from the timer
+  // tab arrows: left and right of the diagram, a second way to step through the services
   const ARROW = ['#...', '##..', '###.', '####', '###.', '##..', '#...'];
   root.style.setProperty('--wp-arrow', `url("${(() => {
     const c = document.createElement('canvas');
@@ -147,21 +147,21 @@
     ARROW.forEach((r, y) => [...r].forEach((ch, i) => { if (ch === '#') x.fillRect(i * 8, y * 8, 8, 8); }));
     return c.toDataURL('image/png');
   })()}")`);
-  decks.forEach((d, i) => {
-    if (!d) return;
-    const row = d.cards[0].parentElement;
-    const what = row.querySelector('.dg-creator') ? 'creator' : 'genre';
+  const names = items.map((it) => (it.querySelector('.wwd-name')?.textContent || '').trim());
+  items.forEach((it, i) => {
+    const st = it.querySelector('.wwd-stage');
+    if (!st) return;
     [['prev', -1, 'Previous'], ['next', 1, 'Next']].forEach(([k, step, label]) => {
+      const to = (i + step + items.length) % items.length;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `wp-arrow is-${k}`;
-      b.setAttribute('aria-label', `${label} ${what}`);
+      b.setAttribute('aria-label', `${label} service: ${names[to]}`);
       b.addEventListener('click', () => {
-        clearTimeout(d.wait);
-        clearInterval(d.timer);
-        show(d, (d.at + step + d.cards.length) % d.cards.length);
+        const tab = items[to].querySelector('.wwd-tab');
+        if (tab) { tab.click(); tab.focus({ preventScroll: true }); }
       });
-      if (step < 0) row.prepend(b); else row.append(b);
+      st.append(b);
     });
   });
   function startDeck(i) {

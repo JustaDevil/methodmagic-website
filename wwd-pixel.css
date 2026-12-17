@@ -70,14 +70,16 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
   & .dg-cards > .dg-card.wp-on { border-color: var(--hue); translate: 0 -9px; }
   & .dg-cards > .dg-card.wp-on :is(.dg-ico, .dg-sil) { background-color: var(--hue); }
   & .dg-cards > .dg-card.wp-on .dg-card-label { color: var(--hue); }
-  /* selector arrows beside the cards: 4x7 pixel triangles, 44px targets */
+  /* tab arrows on the left and right of the diagram: 4x7 pixel triangles, 44px targets */
   & .wp-arrow {
     display: grid;
     place-items: center;
-    flex: none;
-    align-self: center;
-    width: 36px;
-    height: 44px;
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    width: 44px;
+    height: 56px;
+    margin-top: -28px;
     padding: 0;
     border: 0;
     background: none;
@@ -85,6 +87,8 @@ html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
     cursor: pointer;
     transition: color 120ms steps(2, end);
   }
+  & .wp-arrow.is-prev { left: 6px; }
+  & .wp-arrow.is-next { right: 6px; }
   & .wp-arrow::before {
     content: "";
     width: 12px;
@@ -325,11 +329,7 @@ html[data-wwd="plaque"] {
   .wp-switch a { padding: 8px 10px; font-size: 13px; }
 }
 
-/* phones: narrower arrows, and the three cards make room for them */
-@media (max-width: 600px) {
-  html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) {
-    & .wp-arrow { width: 24px; }
-    & .dg-cards:has(.wp-arrow) { gap: 6px; }
-    & .dg-cards:has(.wp-arrow) > .dg-card { max-width: calc((100% - 72px) / 3); }
-  }
+/* phones: the services are an accordion there, so no tab arrows */
+@media (max-width: 900px) {
+  html .wp-arrow { display: none !important; }
 }
