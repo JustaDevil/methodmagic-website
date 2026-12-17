@@ -136,6 +136,16 @@ if (!reduced && window.Lenis) {
     balloons: { scene: 'balloons', early: WHIM_EARLY, full: WHIM_FULL },
     village: { scene: 'village', early: WHIM_EARLY, full: WHIM_FULL }
   });
+  /* day: the blue-sky hero carried on down the page. Its white pixel clouds
+     (same tones and outline) drift up past the edges as you scroll, faster the
+     nearer they are, and a bank of them rises along the bottom; the blue
+     brightens toward midday. Kept deep enough at text height for --ink-2. */
+  const DAY_TONES = ['#ffffff', '#f4f8ff', '#e2ecfb', '#cbdcf4', '#b0c8ec', '#93b1e0', '#7898cf', '#5e7fbb'].map(hex), DAY_OUT = hex('#4a6aa8');
+  Object.assign(LOOKS, {
+    day: { scene: 'day',
+      early: [[0, '#0f2459'], [0.5, '#143270'], [0.8, '#1a4085'], [0.92, '#22509a'], [1, '#3a72c4']],
+      full: [[0, '#12296a'], [0.5, '#183a80'], [0.8, '#204b98'], [0.92, '#2c60b4'], [1, '#539ce6']] }
+  });
   const PASTEL = ['#fff4f0', '#ffd9e4', '#f7b8d2', '#e39cc6', '#c487c8', '#9b74b8', '#715d9e', '#4e4782'].map(hex), PLUM = hex('#3a2f66');
   const SPRITES = ['balloon-1', 'balloon-2', 'balloon-3', 'balloon-4', 'balloon-5', 'balloon-6', 'blimp', 'kite-1', 'kite-2',
     'mush-red', 'mush-mint', 'mush-lilac', 'windmill', 'tree-pink', 'tree-mint', 'lamp', 'hobbit', 'fence'];
@@ -155,8 +165,8 @@ if (!reduced && window.Lenis) {
       im.src = 'assets/bg/sprites/' + n + '.png';
     }
   }
-  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
-  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village']) Object.assign(LOOKS[k], {
+  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
+  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day']) Object.assign(LOOKS[k], {
     star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
     farRim: TONES[3], nearRim: TONES[5], hero: true
   });
@@ -257,7 +267,7 @@ if (!reduced && window.Lenis) {
       const v = Math.round(110 + b * 145), col = 'rgb(' + v + ',' + Math.round(v * 0.9) + ',' + Math.round(v * 0.72) + ')';
       return '<i' + (b > 0.9 ? ' class="hq-glint"' : '') + ' style="left:' + x * S2 + 'px;top:' + y * S2 + 'px;--s:' + S2 + 'px;--c:' + col + ';--d:' + dur + 's;--dl:' + del + 's"></i>';
     }).join('');
-    sea = L.scene === 'clouds' ? cloudSea(31) : null;
+    sea = L.scene === 'clouds' || L.scene === 'day' ? cloudSea(31) : null;
     figures = L.scene === 'stars' ? constellations() : null;
     sparks.innerHTML = L.scene === 'sparks' ? emberField() : '';
     flies.innerHTML = L.scene === 'village' ? fireflies() : '';
@@ -445,6 +455,39 @@ if (!reduced && window.Lenis) {
       }
       // below the bank: its shadowed underside down to the bottom of the screen
       for (let sy = top + sea.h; sy < H; sy++) for (let x = 0; x < W; x++) put(x, sy, snap(mix(TONES[7], rowSky[rowSky.length - 1][0], 0.85)));
+    } else if (L.scene === 'day') {
+      // edge clouds in the hero's build, rising past as you scroll (nearer ones faster)
+      puffClouds.forEach((c, j) => {
+        const dy = -Math.round(p * hz * (0.35 + j * 0.2)) + Math.round(hz * 0.15 * j), mask = new Map();
+        for (const [px, r] of c.puffs) {
+          const cyp = c.base + dy - Math.round(r * 0.35);
+          for (let y = cyp - r; y <= Math.min(c.base + dy, cyp + r); y++) {
+            for (let x = px - r; x <= px + r; x++) {
+              const ddx = (x - px) / r, ddy = (y - cyp) / r, dist = Math.hypot(ddx, ddy);
+              if (dist * r > r - 0.5) continue;
+              const light = -(ddy * 0.82 + ddx * 0.4) * Math.min(1, 0.4 + dist);
+              mask.set(x + ',' + y, Math.max(0, Math.min(7, Math.round((1 - light) / 2 * 5 + (c.base + dy - y < 2 ? 1.5 : 0.4) + (bay4(x, y) - 0.5) * 0.9))));
+            }
+          }
+        }
+        for (const [key, ti] of mask) {
+          const [x, y] = key.split(',').map(Number);
+          if (y < 0 || y >= H) continue;
+          const edge = !mask.has(x + ',' + (y - 1)) || !mask.has((x - 1) + ',' + y) || !mask.has((x + 1) + ',' + y);
+          put(x, y, mix(edge ? DAY_OUT : DAY_TONES[ti], rowSky[Math.min(rowSky.length - 1, y)][0], 0.35).map(Math.round));
+        }
+      });
+      // the bank along the bottom: climbs from 88% of the screen to 74%
+      const top = Math.round(H * (0.88 - p * 0.14));
+      for (let y = 0; y < sea.h; y++) {
+        const sy = top + y; if (sy >= H) break;
+        const sky = rowSky[Math.min(rowSky.length - 1, sy)][0];
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x, t = sea.tone[i]; if (t < 0) continue;
+          put(x, sy, mix(sea.out[i] ? DAY_OUT : DAY_TONES[t], sky, Math.min(0.6, 0.12 + y / sea.h * 0.4)).map(Math.round));
+        }
+      }
+      for (let sy = top + sea.h; sy < H; sy++) for (let x = 0; x < W; x++) put(x, sy, mix(DAY_TONES[6], rowSky[rowSky.length - 1][0], 0.5).map(Math.round));
     } else if (L.scene === 'stars') {
       // segments appear one at a time through the scroll, dotted, then the stars at the joints
       const total = figures.reduce((a, f) => a + f.segs.length, 0);
@@ -503,7 +546,7 @@ if (!reduced && window.Lenis) {
     }
 
     // stars, gone by mid-dawn (hero looks: the dim ones here, the bright ones blink in .sky-twinkle)
-    const starFade = L.scene === 'stars' ? 1 :  L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
+    const starFade = L.scene === 'day' ? 0 : L.scene === 'stars' ? 1 :  L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
     tw.style.opacity = L.hero ? starFade.toFixed(2) : 0;
     if (starFade > 0) {
       for (const [x, y, b] of stars) {

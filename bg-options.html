@@ -43,7 +43,8 @@
 <script>
   (function () {
     var v = location.hash.slice(1);
-    if (["now", "ember", "ink", "clouds", "stars", "sparks", "balloons", "village"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
+    if (["now", "ember", "ink", "clouds", "stars", "sparks", "balloons", "village", "day"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
+    if (v === "day") document.documentElement.dataset.heroSky = "blue";   // the blue day pairs with the blue-sky hero
   })();
 </script>
 
@@ -729,7 +730,7 @@
 </footer>
 
 <!-- PAGE BACKGROUND: three looks of the 16-bit dawn behind the sections
-     (switch with #now, #ember, #ink, #clouds, #stars, #sparks, #balloons, #village; script.js initPixelDawn) -->
+     (switch with #now, #ember, #ink, #clouds, #stars, #sparks, #balloons, #village, #day; script.js initPixelDawn) -->
 <style>.hero-switch { bottom: 68px; }
 @media (max-width: 600px) { .hero-switch { bottom: 104px; left: auto; } .bg-switch { flex-wrap: wrap; justify-content: center; border-radius: 18px; } .bg-switch a { padding: 6px 9px; } }</style>
 <nav class="wp-switch hero-switch" aria-label="Hero sky">
@@ -745,6 +746,7 @@
 <a href="#sparks">6. Sparks</a>
 <a href="#balloons">7. Balloons</a>
 <a href="#village">8. Village</a>
+<a href="#day">9. Blue day</a>
 </nav>
 
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
@@ -759,7 +761,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="script.js?v=58"></script>
+<script src="script.js?v=59"></script>
 <script src="numbers-cards.js?v=1"></script>
 <script src="wwd-pixel.js?v=6"></script>
 <script>
@@ -774,10 +776,16 @@
         history.replaceState(null, '', a.getAttribute('href'));
         mark();
         dispatchEvent(new Event('bgchange'));
+        if (document.documentElement.dataset.bg === 'day' && document.documentElement.dataset.heroSky !== 'blue') {   // pair with the blue-sky hero
+          document.documentElement.dataset.heroSky = 'blue';
+          if (window.markSky) markSky();
+          dispatchEvent(new Event('herochange'));
+        }
       });
     });
     mark();
     var sky = [].slice.call(document.querySelectorAll('.hero-switch a'));
+    window.markSky = markSky;
     function markSky() { sky.forEach(function (a) { a.setAttribute('aria-current', String(a.dataset.sky === (document.documentElement.dataset.heroSky || 'dusk'))); }); }
     sky.forEach(function (a) {
       a.addEventListener('click', function (e) {
