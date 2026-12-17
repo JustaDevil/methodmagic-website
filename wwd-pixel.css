@@ -3,7 +3,8 @@
    has: the Dawn cloud hero (16-bit pixels, Pixelify Sans, the one warm gold,
    the dark pixel plaque, blinking stars) and the Cards numbers (stepped
    pixel corners, magenta-to-blue frame, dark card face, "n/6" numbering).
-   html[data-wwd] = now (the live version) | sprite | card | plaque.
+   html[data-wwd] = now (the live version) | sprite | card | plaque
+   (+ data-wwd-tone="color" for Color plaque).
    wwd-pixel.js draws the icon sprites, the pixelate filter and the veil. */
 
 .wp-ico, .wp-veil, .wp-stars, .wp-arrow { display: none; }
@@ -300,6 +301,51 @@ html[data-wwd="plaque"] {
   0%, 100% { opacity: 0.2; }
   40% { opacity: 0.85; }
   55% { opacity: 0.4; }
+}
+
+/* ======================================================================
+   5. Color plaque: Plaque with a 16-bit palette. Every service gets its own
+      bright pixel color (marker, icon, title, picked card, diagram accents),
+      the stars blink in the same colors. html[data-wwd="plaque"] plus
+      html[data-wwd-tone="color"]; wwd-pixel.js numbers the tabs.
+   ====================================================================== */
+html[data-wwd="plaque"][data-wwd-tone="color"] {
+  & .wwd-item[data-wp-tone="0"] { --hue: #ffd24a; }
+  & .wwd-item[data-wp-tone="1"] { --hue: #ff9f43; }
+  & .wwd-item[data-wp-tone="2"] { --hue: #4fd6c4; }
+  & .wwd-item[data-wp-tone="3"] { --hue: #ff6b8b; }
+  & .wwd-item[data-wp-tone="4"] { --hue: #c58bff; }
+  & .wwd-item[data-wp-tone="5"] { --hue: #6cc4ff; }
+  & .wwd-item[data-wp-tone="6"] { --hue: #6fe08a; }
+  & .wwd-item[data-wp-tone="7"] { --hue: #ffb3e0; }
+  & .wwd-item[data-wp-tone="8"] { --hue: #ff5d5d; }
+  & .wwd-item[data-wp-tone="9"] { --hue: #b4ec51; }
+  & .wwd-item[data-wp-tone] { --hue-solid: color-mix(in srgb, var(--hue) 75%, #000); }
+  /* the full stack: one color per layer */
+  & .wwd-item[data-wp-tone] [data-hue="china"] { --hue: #ff6b8b; }
+  & .wwd-item[data-wp-tone] [data-hue="reach"] { --hue: #ffd24a; }
+  & .wwd-item[data-wp-tone] [data-hue="steam"] { --hue: #4fd6c4; }
+  & .wwd-item.is-open .wp-mark {
+    background: var(--hue);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--hue) 60%, #000);
+  }
+  & .wwd-tab:hover .wp-ico { color: var(--hue); }
+  & .wwd-title {
+    color: var(--hue);
+    background: linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 55%, #fff));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  & .wp-stars i:nth-child(1) { background: #ffd24a; }
+  & .wp-stars i:nth-child(2) { background: #4fd6c4; }
+  & .wp-stars i:nth-child(3) { background: #ff6b8b; }
+  & .wp-stars i:nth-child(4) { background: #c58bff; }
+  & .wp-stars i:nth-child(5) { background: #6cc4ff; }
+  & .wp-stars i:nth-child(6) { background: #6fe08a; }
+  & .wp-stars i:nth-child(7) { background: #ff9f43; }
+}
+@media (max-width: 900px) {
+  html[data-wwd="plaque"][data-wwd-tone="color"] .wwd-item.is-open .wp-mark { background: none; box-shadow: none; color: var(--hue); }
 }
 
 /* ---------- Phones (accordion): icons, fonts and surfaces only ---------- */

@@ -3,7 +3,7 @@
    - 16x16 pixel sprites for the ten tab icons (drawn here into CSS masks);
    - the pixelate filter the diagrams use (wwd-pixel.css);
    - a dithered dissolve over the diagram when you switch tabs;
-   - the switcher: html[data-wwd] = now | sprite | card | plaque. */
+   - the switcher: html[data-wwd] = now | sprite | card | plaque (#color = plaque + data-wwd-tone). */
 (function () {
   const root = document.documentElement;
   const tabs = document.querySelector('.wwd-tabs');
@@ -78,6 +78,7 @@
   }
 
   items.forEach((it, i) => {
+    it.dataset.wpTone = i; // Color plaque: one palette color per service
     const svg = it.querySelector('.wwd-ico');
     if (!svg || !SPRITES[i]) return;
     const s = document.createElement('span');
@@ -300,9 +301,13 @@
   const links = [...document.querySelectorAll('.wp-switch a')];
   function apply() {
     const v = location.hash.slice(1);
-    if (['now', 'sprite', 'card', 'plaque'].includes(v)) root.dataset.wwd = v;
+    if (['now', 'sprite', 'card', 'plaque', 'color'].includes(v)) {
+      root.dataset.wwd = v === 'color' ? 'plaque' : v;
+      if (v === 'color') root.dataset.wwdTone = 'color'; else delete root.dataset.wwdTone;
+    }
     swapFlags();
-    links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + root.dataset.wwd)));
+    const cur = root.dataset.wwdTone === 'color' ? 'color' : root.dataset.wwd;
+    links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + cur)));
     // replay the open service so its entrance plays in the new look
     const open = items.find((it) => it.classList.contains('is-open'));
     if (open) {

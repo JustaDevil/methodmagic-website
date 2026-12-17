@@ -44,6 +44,7 @@
   (function () {
     var v = location.hash.slice(1);
     if (["now", "sprite", "card", "plaque"].indexOf(v) > -1) document.documentElement.dataset.wwd = v;
+    if (v === "color") { document.documentElement.dataset.wwd = "plaque"; document.documentElement.dataset.wwdTone = "color"; }
   })();
 </script>
 
@@ -83,7 +84,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=72">
 <link rel="stylesheet" href="numbers-cards.css?v=1">
-<link rel="stylesheet" href="wwd-pixel.css?v=7">
+<link rel="stylesheet" href="wwd-pixel.css?v=8">
 </head>
 <body>
 
@@ -209,7 +210,7 @@
   </section>
 
   <!-- WHAT WE DO: four versions on this page, same tabs and copy, different art
-       (switch with #now, #sprite, #card, #plaque; wwd-pixel.css/js) -->
+       (switch with #now, #sprite, #card, #plaque, #color; wwd-pixel.css/js) -->
   <!-- WHAT WE DO — tabs (desktop) / accordion (phones)
        Desktop: the ten services as a row of tabs, the open service's diagram
        and copy below. Phones: the same markup reads as an accordion. -->
@@ -728,7 +729,7 @@
   <address class="footer-legal">VELVETSECONDS - UNIPESSOAL LDA · Rua de Alemanha 130, 2775-397 Carcavelos, Lisboa, Portugal</address>
 </footer>
 
-<nav class="wp-switch" aria-label="What we do versions"><a href="#now">1. Now</a><a href="#sprite">2. Sprite</a><a href="#card">3. Card</a><a href="#plaque">4. Plaque</a></nav>
+<nav class="wp-switch" aria-label="What we do versions"><a href="#now">1. Now</a><a href="#sprite">2. Sprite</a><a href="#card">3. Card</a><a href="#plaque">4. Plaque</a><a href="#color">5. Color plaque</a></nav>
 
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
   <p class="cookie-banner-text">We use cookies to understand how visitors use this site. No data is sold or shared with third parties.</p>
@@ -744,6 +745,6 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script src="script.js?v=52"></script>
 <script src="numbers-cards.js?v=1"></script>
-<script src="wwd-pixel.js?v=5"></script>
+<script src="wwd-pixel.js?v=6"></script>
 </body>
 </html>
