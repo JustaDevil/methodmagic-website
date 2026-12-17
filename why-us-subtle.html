@@ -76,7 +76,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=72">
 <link rel="stylesheet" href="numbers-cards.css?v=1">
-<link rel="stylesheet" href="why-subtle.css?v=1">
+<link rel="stylesheet" href="why-subtle.css?v=2">
 </head>
 <body>
 
@@ -714,6 +714,25 @@
         </li>
       </ol>
     </div>
+    <!-- 4. Row: compact, one line of studios and three small pixel tiles -->
+    <div class="ws-v ws-row" data-v="row">
+      <p class="wsr-team"><span class="wsr-ex">Our team is ex-</span><span class="wsr-tag">Blizzard</span><span class="wsr-tag">Funcom</span><span class="wsr-tag">Activision</span><span class="wsr-tag">Bungie</span><span class="wsr-tag">Double Fine</span></p>
+      <ul class="wsr-tiles">
+        <li class="wsr-tile">
+          <svg class="wsr-sprite" data-sprite="bars" aria-hidden="true"></svg>
+          <div><h3>Data driven</h3><p>We know what good KPIs look like.</p></div>
+        </li>
+        <li class="wsr-tile">
+          <svg class="wsr-sprite" data-sprite="flag" aria-hidden="true"></svg>
+          <div><h3>Always launching</h3><p>New games all the time, on our own tools.</p></div>
+        </li>
+        <li class="wsr-tile wsr-chart">
+          <div class="wsr-chart-top"><h3>Wishlists</h3><span class="wsr-total">385K</span></div>
+          <svg class="ws-chart ws-bars wsr-bars" data-bars="24" data-grid="3" role="img" aria-label="Wishlists over one campaign: about 385 thousand by launch (placeholder figures)"></svg>
+          <p>one campaign, 40 weeks</p>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <!-- CLIENTS -->
@@ -768,7 +787,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script src="script.js?v=52"></script>
 <script src="numbers-cards.js?v=1"></script>
-<script src="why-subtle.js?v=1"></script>
-<nav class="ws-switch" aria-label="Why us versions"><a href="#hand">1. Hand</a><a href="#plaque">2. Plaque</a><a href="#line">3. Line</a></nav>
+<script src="why-subtle.js?v=2"></script>
+<nav class="ws-switch" aria-label="Why us versions"><a href="#hand">1. Hand</a><a href="#plaque">2. Plaque</a><a href="#line">3. Line</a><a href="#row">4. Row</a></nav>
 </body>
 </html>

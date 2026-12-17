@@ -16,14 +16,15 @@
 
   // Bars: one per sample, heights snapped to a 4-unit pixel grid
   document.querySelectorAll('.ws-bars').forEach((svg) => {
-    const n = +svg.dataset.bars || 20;
-    const H = 96, W = n * 8;
+    const n = +svg.dataset.bars || 20, g = +svg.dataset.grid || 4;
+    const H = g === 3 ? 42 : 96, step = g === 3 ? 9 : 8, bw = g === 3 ? 6 : 6, W = n * step - (step - bw);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    if (g === 3) svg.setAttribute('preserveAspectRatio', 'none');
     for (let i = 0; i < n; i++) {
       const v = CUM[Math.round(((i + 1) / n) * CUM.length) - 1];
-      const h = Math.max(4, Math.round(((v / TOTAL) * H) / 4) * 4);
+      const h = Math.max(g, Math.round(((v / TOTAL) * H) / g) * g);
       const last = i === n - 1;
-      const r = el('rect', { x: i * 8, y: H - h, width: 6, height: h, fill: last ? '#ffd24a' : 'rgba(238,239,245,0.78)' });
+      const r = el('rect', { x: i * step, y: H - h, width: bw, height: h, fill: last ? '#ffd24a' : 'rgba(238,239,245,0.78)' });
       r.style.setProperty('--i', i);
       svg.appendChild(r);
     }
@@ -47,6 +48,34 @@
     const len = Math.ceil(line.getTotalLength() * 3);
     line.style.setProperty('--len', len);
     svg.appendChild(el('rect', { x: W - 6, y: y0 - 3, width: 6, height: 6, fill: '#ffd24a' }));
+  });
+
+  // Row: 12x12 pixel sprites, drawn on the 3px grid
+  const SPRITES = {
+    bars: ['..........##', '..........##', '.......##.##', '.......##.##', '....##.##.##', '....##.##.##', '.##.##.##.##', '.##.##.##.##', '.##.##.##.##', '............', '############', '............'],
+    flag: ['.##.........', '.#######....', '.#########..', '.########...', '.#######....', '.##.........', '.##.........', '.##.........', '.##.........', '.##.........', '####........', '####........']
+  };
+  document.querySelectorAll('.wsr-sprite').forEach((svg) => {
+    const rows = SPRITES[svg.dataset.sprite] || [];
+    svg.setAttribute('viewBox', '0 0 12 12');
+    rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') svg.appendChild(el('rect', { x, y, width: 1, height: 1, fill: 'currentColor' })); }));
+  });
+  document.querySelectorAll('.wsr-tag').forEach((t, i) => t.style.setProperty('--i', i));
+
+  // Row: the gold pick hops between the two tiles every few seconds; hover takes it
+  document.querySelectorAll('.ws-row').forEach((row) => {
+    const tiles = [...row.querySelectorAll('.wsr-tile:not(.wsr-chart)')];
+    if (!tiles.length) return;
+    let on = 0, timer = 0;
+    const set = (k) => { on = k; tiles.forEach((t, j) => t.classList.toggle('is-on', j === k)); };
+    set(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const run = () => { clearInterval(timer); timer = setInterval(() => set((on + 1) % tiles.length), 3600); };
+    tiles.forEach((t, j) => {
+      t.addEventListener('pointerenter', () => { clearInterval(timer); set(j); });
+      t.addEventListener('pointerleave', run);
+    });
+    run();
   });
 
   document.querySelectorAll('.wsh-card, .wsl-cols li').forEach((c, i, all) => {
@@ -76,10 +105,10 @@
   }, { threshold: 0.3 });
   document.querySelectorAll('.ws-v').forEach((v) => io.observe(v));
 
-  // options page: #hand, #plaque, #line
+  // options page: #hand, #plaque, #line, #row
   const pick = () => {
     const v = (location.hash || '#hand').slice(1);
-    if (!['hand', 'plaque', 'line'].includes(v)) return;
+    if (!['hand', 'plaque', 'line', 'row'].includes(v)) return;
     document.documentElement.dataset.why = v;
     document.querySelectorAll('.ws-switch a').forEach((a) => a.setAttribute('aria-current', a.hash === '#' + v));
   };

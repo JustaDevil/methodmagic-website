@@ -12,6 +12,7 @@ html:not([data-why]) .ws-hand,
 html[data-why="hand"] .ws-hand { display: block; }
 html[data-why="plaque"] .ws-plaque { display: grid; }
 html[data-why="line"] .ws-line { display: block; }
+html[data-why="row"] .ws-row { display: block; }
 
 .ws h3 {
   font-family: var(--display);
@@ -189,11 +190,79 @@ html[data-why="line"] .ws-line { display: block; }
   .wsl-cols { grid-template-columns: 1fr; }
 }
 
+/* ---------- 4. Row: compact, on the 3px pixel grid of the pixel What we do ---------- */
+/* section header as the hero's pixel plaque, same as the pixel looks */
+html[data-why="row"] .ws .eyebrow {
+  width: fit-content;
+  padding: 6px 18px 8px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #fff;
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+html[data-why="row"] .ws .eyebrow .sl { color: var(--ink-2); }
+
+.ws-row { --wsr-line: #3a3f52; max-width: 1120px; }
+.wsr-team { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.wsr-ex { margin-right: 6px; font-size: 17px; color: var(--ink-2); }
+.wsr-tag {
+  padding: 6px 12px;
+  border: 3px solid var(--wsr-line);
+  background: #11131b;
+  font: 400 15px/1 var(--pixel);
+  color: var(--ink);
+}
+/* the tags step in one by one, then rest */
+.ws-row .wsr-tag { opacity: 0; }
+.ws-row.is-in .wsr-tag { opacity: 1; transition: opacity 300ms steps(3, end); transition-delay: calc(var(--i) * 120ms); }
+
+.wsr-tiles {
+  list-style: none;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 18px;
+}
+.wsr-tile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 21px;
+  border: 3px solid var(--wsr-line);
+  background: #11131b;
+  transition: border-color 240ms steps(2, end);
+}
+.wsr-tile h3 { font-size: 20px; line-height: 1.2; }
+.wsr-tile p { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.wsr-sprite { flex: none; width: 36px; height: 36px; shape-rendering: crispEdges; color: #4a5066; transition: color 240ms steps(2, end); }
+/* the one quiet motion: a gold pick that hops between the two tiles, like the pixel tabs */
+.wsr-tile.is-on { border-color: var(--hq-gold); }
+.wsr-tile.is-on .wsr-sprite { color: var(--hq-gold); }
+
+.wsr-chart { flex-direction: column; align-items: stretch; gap: 8px; padding-block: 15px 12px; }
+.wsr-chart-top { display: flex; justify-content: space-between; align-items: baseline; }
+.wsr-total { font: 500 24px/1 var(--display); letter-spacing: -0.01em; color: var(--hq-gold); }
+.wsr-chart .ws-chart { height: 42px; }
+.wsr-chart p { margin: 0; font-size: 13px; color: var(--ink-3); }
+.wsr-bars rect:last-child { animation: wsr-blink 2.4s steps(2, jump-none) 2s infinite; }
+@keyframes wsr-blink { 50% { opacity: 0.55; } }
+
+@media (max-width: 900px) {
+  .wsr-tiles { grid-template-columns: 1fr; gap: 12px; }
+  .wsr-tag { font-size: 14px; padding: 5px 9px; }
+  .wsr-ex { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ws *, .ws *::before { transition: none !important; animation: none !important; }
   .ws-hand .wsh-card, .ws-bars rect, .wsh-launches i { opacity: 1; transform: none; }
   .wsl-cols li::before { transform: scaleX(1); }
   .ws-step path { stroke-dashoffset: 0; }
+  .ws-row .wsr-tag { opacity: 1; }
 }
 
 /* switcher (options page only) */
