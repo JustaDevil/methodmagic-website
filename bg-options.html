@@ -43,7 +43,7 @@
 <script>
   (function () {
     var v = location.hash.slice(1);
-    if (["now", "ember", "ink", "clouds", "stars", "sparks"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
+    if (["now", "ember", "ink", "clouds", "stars", "sparks", "islands", "worlds"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
   })();
 </script>
 
@@ -729,7 +729,7 @@
 </footer>
 
 <!-- PAGE BACKGROUND: three looks of the 16-bit dawn behind the sections
-     (switch with #now, #ember, #ink, #clouds, #stars, #sparks; script.js initPixelDawn) -->
+     (switch with #now, #ember, #ink, #clouds, #stars, #sparks, #islands, #worlds; script.js initPixelDawn) -->
 <style>@media (max-width: 600px) { .bg-switch { flex-wrap: wrap; justify-content: center; border-radius: 18px; } .bg-switch a { padding: 6px 9px; } }</style>
 <nav class="wp-switch bg-switch" aria-label="Background versions">
 <a href="#now">1. Now</a>
@@ -738,6 +738,8 @@
 <a href="#clouds">4. Cloud sea</a>
 <a href="#stars">5. Stars</a>
 <a href="#sparks">6. Sparks</a>
+<a href="#islands">7. Sky islands</a>
+<a href="#worlds">8. Game worlds</a>
 </nav>
 
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
@@ -752,7 +754,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="script.js?v=54"></script>
+<script src="script.js?v=55"></script>
 <script src="numbers-cards.js?v=1"></script>
 <script src="wwd-pixel.js?v=6"></script>
 <script>

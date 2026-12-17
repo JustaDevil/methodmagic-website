@@ -124,8 +124,25 @@ if (!reduced && window.Lenis) {
       full: [[0, '#0e0707'], [0.5, '#130908'], [0.75, '#1d0d0a'], [0.88, '#36150e'], [0.95, '#5f282a'], [1, '#8a3b37']]
     }
   });
-  for (const k of ['clouds', 'stars', 'sparks']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
-  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks']) Object.assign(LOOKS[k], {
+  /* Two painted scenes, made with an image model from a still of the hero and
+     re-pixelated onto a 384 x 256 art grid (assets/bg): one image pixel is
+     one art pixel, anchored to the bottom, rising a few pixels as you scroll */
+  Object.assign(LOOKS, {
+    islands: { scene: 'image', src: 'assets/bg/islands.png', alpha: 0.7, early: LOOKS.stars.early, full: LOOKS.stars.full },
+    worlds: { scene: 'image', src: 'assets/bg/worlds.png', alpha: 0.9, early: LOOKS.stars.early, full: LOOKS.stars.full }
+  });
+  const pics = {};
+  const pic = (src) => {
+    if (!pics[src]) {
+      const im = new Image();
+      im.onload = () => { if (L.src === src) { drawn = -1; update(); } };
+      im.src = src;
+      pics[src] = im;
+    }
+    return pics[src];
+  };
+  for (const k of ['clouds', 'stars', 'sparks', 'islands', 'worlds']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
+  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'islands', 'worlds']) Object.assign(LOOKS[k], {
     star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
     farRim: TONES[3], nearRim: TONES[5], hero: true
   });
@@ -384,7 +401,7 @@ if (!reduced && window.Lenis) {
     }
 
     // stars, gone by mid-dawn (hero looks: the dim ones here, the bright ones blink in .sky-twinkle)
-    const starFade = L.scene === 'stars' ? 1 : L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
+    const starFade = L.scene === 'stars' ? 1 : L.scene === 'image' ? 0.7 : L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
     tw.style.opacity = L.hero ? starFade.toFixed(2) : 0;
     if (starFade > 0) {
       for (const [x, y, b] of stars) {
@@ -394,6 +411,19 @@ if (!reduced && window.Lenis) {
       }
     }
 
+    if (L.scene === 'image') {
+      ctx.putImageData(img, 0, 0);
+      const im = pic(L.src);
+      if (im.complete && im.naturalWidth) {
+        // whole art pixels only: scale up by an integer when the screen is wider than the picture
+        const k = Math.max(1, Math.ceil(W / im.naturalWidth)), iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = L.alpha || 1;   // sunk a little into the sky, to stay behind the content
+        ctx.drawImage(im, Math.round((W - iw) / 2), hz + 2 - ih + Math.round((1 - p) * 8));   // its bottom rests on the footer line
+        ctx.globalAlpha = 1;
+      }
+      return;
+    }
     if (L.scene) { drawScene(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
 
     // sun: rises from below the horizon into the gap in the mountains
