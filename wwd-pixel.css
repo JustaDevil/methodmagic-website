@@ -329,6 +329,23 @@ html[data-wwd="plaque"] {
   .wp-switch a { padding: 8px 10px; font-size: 13px; }
 }
 
+/* Section headers as the hero's dark 16-bit plaque: pixel border, the "//"
+   in the plaque's gray, the name in white, same type as the hero statement */
+html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) :is(.eyebrow, .nums-kicker, .wwd-kicker, .work-kicker) {
+  width: fit-content;
+  padding: 6px 18px 8px;
+  border: 12px solid transparent;
+  border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAXklEQVR4nGNkgAJWNq7/DHjA71/fGBkYGBgYYYpfvnqNTz2DuJgow+9f3xgZkRXb2LpiVXzk8G64JhaYoI2tK8PD+zewarCxdYVrYsLrDixgOGggOVhJjziYALFJAwDjsCqT7E+5IgAAAABJRU5ErkJggg==") 4 fill / 12px stretch;
+  image-rendering: pixelated;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) :is(.eyebrow, .nums-kicker, .wwd-kicker, .work-kicker) .sl { color: var(--ink-2); }
+/* centered sections keep their header centered */
+html:is([data-wwd="sprite"], [data-wwd="card"], [data-wwd="plaque"]) .clients .eyebrow { margin-inline: auto; }
+
 /* phones: the services are an accordion there, so no tab arrows */
 @media (max-width: 900px) {
   html .wp-arrow { display: none !important; }
