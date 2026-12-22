@@ -50,33 +50,43 @@ if (!reduced && window.Lenis) {
   requestAnimationFrame(raf);
 }
 
-/* ---------- Broken cloud field (afterglow hero and page background) ----------
-   Drifts of torn cloud, lit from below by a low light: returns, per pixel, a
-   tone index 0 (gold underside) to 7 (violet shadow), or -1 for open sky.
-   cover(x, y) in 0..1 says how much cloud there may be at a spot. */
-function brokenClouds(w, h, unit, seed, cover) {
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const hash = (x, y, o) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(o + seed, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-  const noise = (x, y, o) => {
-    const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
-    const p = hash(a, b, o), q = hash(a + 1, b, o), m = hash(a, b + 1, o), n = hash(a + 1, b + 1, o);
-    return p + (q - p) * su + (m - p) * sv + (p - q - m + n) * su * sv;
-  };
-  const dens = new Float32Array(w * h), tone = new Int8Array(w * h).fill(-1);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const X = x / (58 * unit), Y = (y - x * 0.14) / (21 * unit);          // wide, flat, leaning drifts
-    const wx = noise(X * 1.3, Y * 1.3, 11) - 0.5, wy = noise(X * 1.3 + 7, Y * 1.3, 12) - 0.5;
-    let v = 0, amp = 0.5, f = 1;
-    for (let o = 0; o < 4; o++) { v += amp * noise((X + wx * 0.9) * f, (Y + wy * 1.1) * f, o); amp *= 0.52; f *= 2.1; }
-    dens[y * w + x] = v - (0.78 - 0.44 * cover(x, y));
-  }
-  const at = (x, y) => dens[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))], d = Math.max(2, Math.round(4 * unit));
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const v = dens[y * w + x]; if (v <= 0) continue;
-    const under = (v - at(x + 1, y + d)) * 15, bay = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5;   // thinning out below: its lit underside
-    tone[y * w + x] = Math.max(0, Math.min(7, Math.round(2.9 + v * 9 - under + bay * 0.9)));
-  }
-  return tone;
+/* ---------- Puff clouds (afterglow hero sky and page background) ----------
+   Free-floating clouds in the hero cloud's build: rows of round puffs painted
+   back to front, each shaded as a ball lit from the upper left, one outline
+   around the whole cloud. Each spec is [center x, base y, length, height,
+   extra shade] in canvas pixels, painted in order. Returns a tone index per
+   pixel: 0 (light) to 7 (shadow), 8 for the outline, -1 for open sky. */
+function floatingPuffs(w, h, seed, specs) {
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], out = new Int8Array(w * h).fill(-1);
+  specs.forEach(([cx, base, len, ht, shade = 0], n) => {
+    let q = (seed * 7919 + n * 104729 + 1) >>> 0;
+    const rnd = () => { q = (q + 0x6D2B79F5) >>> 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const x0 = Math.floor(cx - len * 0.75), bw = Math.ceil(len * 1.5), y0 = Math.floor(base - ht * 1.3), bh = Math.ceil(ht * 1.3) + 2;
+    const own = new Int8Array(bw * bh).fill(-1);
+    const puff = (px, py, rad, dark) => {
+      for (let y = Math.ceil(py - rad); y <= py + rad; y++) for (let x = Math.ceil(px - rad); x <= px + rad; x++) {
+        const bx = x - x0, by = y - y0; if (bx < 0 || by < 0 || bx >= bw || by >= bh) continue;
+        const dx = (x - px) / rad, dy = (y - py) / rad, dist = Math.hypot(dx, dy); if (dist * rad > rad - 0.5) continue;
+        const light = -(dy * 0.82 + dx * 0.4) * Math.min(1, 0.4 + dist), bay = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5;
+        own[by * bw + bx] = Math.max(0, Math.min(7, Math.round((1 - light) / 2 * 5 + dark + bay * 0.9)));
+      }
+    };
+    const lean = (rnd() - 0.5) * 0.3, rows = 3;   // the crown sits a little off center
+    for (let k = 0; k < rows; k++) {
+      const span = len * [0.4, 0.66, 0.84][k], mid = cx + lean * len * (1 - k / 2), big = Math.max(ht * [0.36, 0.33, 0.29][k], span * 0.15), top = base - ht * [0.64, 0.36, 0][k];
+      for (let x = mid - span / 2; x <= mid + span / 2;) {
+        const u = Math.abs(x - mid) / (span / 2), rad = Math.max(3, Math.round(big * (1 - u * u * 0.38) * (0.8 + rnd() * 0.45)));
+        puff(Math.round(x), Math.round(k === 2 ? base - rad : top + u * u * ht * 0.2), rad, shade + k * 0.5);   // the bottom row shares one level base
+        x += rad * (0.95 + rnd() * 0.35);
+      }
+    }
+    for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+      const x = x0 + bx, y = y0 + by, v = own[by * bw + bx]; if (v < 0 || x < 0 || y < 0 || x >= w || y >= h) continue;
+      const open = (a, b) => a < 0 || b < 0 || a >= bw || b >= bh || own[b * bw + a] < 0;
+      out[y * w + x] = open(bx - 1, by) || open(bx + 1, by) || open(bx, by - 1) || open(bx, by + 1) ? 8 : v;
+    }
+  });
+  return out;
 }
 
 /* ---------- Dawn, as 16-bit pixel art ----------
@@ -206,18 +216,17 @@ function brokenClouds(w, h, unit, seed, cover) {
     early: [[0, '#2a2772'], [0.4, '#40368a'], [0.75, '#61439d'], [1, '#84499f']],
     full: [[0, '#34307f'], [0.35, '#553d9a'], [0.62, '#7c479e'], [0.82, '#9c4c98'], [1, '#b04f88']] } });
   /* afterglow: no sun, only its light going. The sky changes color down the page:
-     indigo with burning orange clouds, blue, turquoise, pale yellow, then gold
-     over a dark shore with wet sand. The steps are tied to the sections (see
-     glowAt): by the time Why us comes in, the whole screen is light, and the
-     text that sits on the sky turns dark (styles.css). */
+     indigo with orange clouds in the hero cloud's build, blue, turquoise, pale
+     yellow, then gold over a bank of the same clouds. The steps are tied to the
+     sections (see glowAt): by the time Why us comes in, the whole screen is
+     light, and the text that sits on the sky turns dark (styles.css). */
   const GLOW = [
     [0, '#1e1a55', '#2f2a72', '#3f4a98'], [0.2, '#231f60', '#34408c', '#3567ac'], [0.34, '#2a3580', '#2f62ac', '#3c9cc8'],
     [0.5, '#2c7fbe', '#45b4d4', '#7be0de'], [0.62, '#58c6dc', '#8deae2', '#d8f7c8'], [0.7, '#86e4e2', '#c3f3cf', '#f3f6ae'],
     [0.86, '#c2f0cf', '#f4f0a0', '#fbd262'], [1, '#f6ee9c', '#fbd05a', '#f39a35']
   ].map(([t, ...c]) => [t, ...c.map(hex)]);
-  const EMBER = ['#ffd98a', '#ffb450', '#f58d38', '#dd6a35', '#b4503f', '#8a4250', '#65385f', '#4a2f66'].map(hex);
-  const WET = ['#f3e58c', '#7fdccf'].map(hex);
-  const SHORE = { sea: hex('#3a3358'), glint: hex('#ffd98a'), sand: hex('#2c1d2e'), sandLit: hex('#5a3a3c'), land: hex('#1d1526') };
+  // the hero cloud's own tones, then its outline
+  const EMBER = ['#ffeab0', '#ffd07a', '#ffb050', '#f78c3a', '#dc6a38', '#b04c42', '#7f3b54', '#57305f', '#3d1f4c'].map(hex);
   Object.assign(LOOKS, { afterglow: { scene: 'afterglow', early: LOOKS.ink.early, full: LOOKS.ink.full } });
   const PASTEL = ['#fff4f0', '#ffd9e4', '#f7b8d2', '#e39cc6', '#c487c8', '#9b74b8', '#715d9e', '#4e4782'].map(hex), PLUM = hex('#3a2f66');
   const SPRITES = ['balloon-1', 'balloon-2', 'balloon-3', 'balloon-4', 'balloon-5', 'balloon-6', 'blimp', 'kite-1', 'kite-2',
@@ -294,7 +303,7 @@ function brokenClouds(w, h, unit, seed, cover) {
   flies.className = 'sky-flies';
   sparks.after(flies);
 
-  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, sea, figures, hillFar, hillNear, banks, drift, driftH, drawn = -1;
+  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, sea, figures, hillFar, hillNear, banks, drift, drawn = -1;
 
   function layout() {
     S = innerWidth < 700 ? 3 : 4;
@@ -347,9 +356,21 @@ function brokenClouds(w, h, unit, seed, cover) {
     flies.innerHTML = L.scene === 'village' ? fireflies() : '';
     if (L.scene === 'balloons' || L.scene === 'village') loadSprites();
     banks = L.scene === 'backlight' ? cloudBanks(BANKS) : L.scene === 'twilight' ? cloudBanks([[0.92, 0.67], [1.02, 0.76], [1.14, 0.86]]) : null;
-    if (L.scene === 'afterglow') {   // thick overhead, torn further down, a few last wisps
-      driftH = Math.round(H * 2.1);
-      drift = brokenClouds(W, driftH, W < 180 ? 0.62 : 1, 5, (x, y) => { const v = y / driftH; return v < 0.45 ? 0.86 : Math.max(0, 0.86 - (v - 0.45) * 1.25); });
+    if (L.scene === 'afterglow') {   // thick overhead, thinning out further down: a near layer and a slower, deeper one
+      const small = W < 180, wide = small ? 1.7 : 1, tall = small ? 0.5 : 1;
+      const lay = (hgt, seed, shade, list) => ({ h: Math.round(H * hgt), tone: floatingPuffs(W, Math.round(H * hgt), seed, list.map(([x, y, len, ht]) => [W * x, H * y, W * len * wide, H * ht * tall, shade])) });
+      drift = [
+        lay(1.75, 3, 1.7, [[0.56, 0.2, 0.3, 0.17], [0.3, 0.52, 0.26, 0.15], [0.68, 0.7, 0.24, 0.14], [0.94, 0.94, 0.26, 0.15], [0.24, 1.08, 0.22, 0.12], [0.6, 1.3, 0.18, 0.1], [0.1, 1.5, 0.14, 0.08], [0.82, 1.68, 0.13, 0.07]]),
+        lay(2.3, 8, 0, [[0.1, 0.32, 0.44, 0.3], [0.9, 0.5, 0.46, 0.34], [0.42, 0.84, 0.3, 0.19], [0.02, 1.06, 0.36, 0.27], [0.8, 1.26, 0.34, 0.22], [0.34, 1.52, 0.24, 0.15], [0.98, 1.72, 0.28, 0.19], [0.1, 1.94, 0.2, 0.13], [0.64, 2.12, 0.15, 0.09], [0.88, 2.28, 0.1, 0.06]])
+      ];
+      // and the bank the page ends on, built like the hero's: a low row that heaps up on the right, clear of the copy
+      const r = seeded(31), u = small ? 0.72 : 1, bank = [];
+      for (let k = 0; k < 4; k++) for (let x = -10 + k * 7; x < W + 16;) {
+        const rad = Math.round((12 + r() * 11) * u * (k ? 1.2 : 1)), heap = Math.sin(clamp01((x / W - 0.77 + k * 0.02) / 0.2) * Math.PI / 2);
+        bank.push([x, Math.round((k * 15 - heap * (small ? 8 : 46 - k * 4) + r() * 5) * u) + rad, rad, 0.7 + k * 0.5]);
+        x += Math.round(rad * 1.2);
+      }
+      drift.bank = bankOf(bank);
     }
     if (L.scene === 'balloons') sea = cloudSea(77);
     if (L.scene === 'village') { hillFar = ridge(W, 3001, 0.55); hillNear = ridge(W, 3002, 0.42); }
@@ -577,6 +598,23 @@ function brokenClouds(w, h, unit, seed, cover) {
     }
     return keys[keys.length - 1][1];
   };
+  // a bank of puffs ([x, y, radius, shade], y from its middle crest down), filled to the bottom of the screen
+  function bankOf(puffs) {
+    const top = 60, h = top + H, tone = new Int8Array(W * h).fill(-1);
+    for (const [cx, cy, rad, dark] of puffs) for (let y = Math.max(0, top + cy - rad); y <= Math.min(h - 1, top + cy + rad); y++) for (let x = Math.max(0, cx - rad); x <= Math.min(W - 1, cx + rad); x++) {
+      const dx = (x - cx) / rad, dy = (y - top - cy) / rad, dist = Math.hypot(dx, dy); if (dist * rad > rad - 0.5) continue;
+      const light = -(dy * 0.82 + dx * 0.4) * Math.min(1, 0.4 + dist);
+      tone[y * W + x] = Math.max(0, Math.min(7, Math.round((1 - light) / 2 * 5 + dark + (bay4(x, y) - 0.5) * 0.9)));
+    }
+    for (let x = 0; x < W; x++) {   // solid under the last row, one outline along the crest
+      let y = 0; while (y < h && tone[y * W + x] < 0) y++;
+      for (let yy = y; yy < h; yy++) if (tone[yy * W + x] < 0) tone[yy * W + x] = 6;
+    }
+    const src = tone.slice();
+    for (let y = 1; y < h; y++) for (let x = 0; x < W; x++) if (src[y * W + x] >= 0 && (src[(y - 1) * W + x] < 0 || (x && src[y * W + x - 1] < 0) || (x < W - 1 && src[y * W + x + 1] < 0))) tone[y * W + x] = 8;
+    return { h, top, tone };
+  }
+
   // where the page is in the color sequence, 0..1, keyed to the sections
   function glowAt() {
     if (reduced) return 0.74;   // one still, light sky: every section reads on it
@@ -589,44 +627,26 @@ function brokenClouds(w, h, unit, seed, cover) {
   function drawAfterglow(t, put) {
     let i = 1; while (i < GLOW.length - 1 && t > GLOW[i][0]) i++;
     const A = GLOW[i - 1], B = GLOW[i], f = clamp01((t - A[0]) / (B[0] - A[0])), top = mix(A[1], B[1], f), mid = mix(A[2], B[2], f), low = mix(A[3], B[3], f);
-    // the horizon comes up with the last stretch of the page, a little slower than the page itself
-    const end = document.documentElement.scrollHeight - innerHeight, shore = reduced ? H + 99 : Math.round(H * 0.7 + (end - scrollY) / S * 0.85);
-    const span = Math.min(H, Math.max(shore, Math.round(H * 0.7))), NB = 16, bands = [];
+    const NB = 16, bands = [];
     const colorAt = u => u < 0.5 ? mix(top, mid, u * 2) : mix(mid, low, u * 2 - 1);
     for (let k = 0; k <= NB; k++) bands.push(colorAt(Math.min(1, (k + 0.5) / NB)).map(Math.round));
-    for (let y = 0; y < Math.min(H, shore); y++) {
-      const v = y / span * NB, k = Math.min(NB, Math.floor(v)), e = (v - k - 0.55) / 0.45;
+    for (let y = 0; y < H; y++) {
+      const v = y / H * NB, k = Math.min(NB, Math.floor(v)), e = (v - k - 0.55) / 0.45;
       for (let x = 0; x < W; x++) put(x, y, bands[Math.min(NB, e > bay4(x, y) ? k + 1 : k)]);
     }
-    // the clouds, carried up and off by about two thirds of the way; they pale a little as the sky does
-    const off = Math.round(t / 0.68 * driftH), pale = clamp01((t - 0.3) / 0.35) * 0.3;
-    for (let y = 0; y < H; y++) {
-      const wy = y + off; if (wy >= driftH) break;
-      const sky = bands[Math.min(NB, Math.floor(y / span * NB))], ramp = EMBER.map(c => mix(c, sky, pale).map(Math.round));
-      for (let x = 0; x < W; x++) { const n = drift[wy * W + x]; if (n >= 0) put(x, y, ramp[n]); }
-    }
-    if (shore >= H) return;
-    // a low headland on the right, the sea with gold glints, then wet sand holding the sky
-    const small = W < 180;
-    for (let x = Math.round(W * 0.68); x < W; x++) {
-      const u = (x - W * 0.68) / (W * 0.32), hgt = Math.round((u * 5 + Math.sin(x * 0.21) * 1.2 + Math.sin(x * 0.53) * 0.9) * (small ? 0.7 : 1) * Math.min(1, u * 5));
-      for (let y = shore - hgt; y < shore; y++) put(x, y, SHORE.land);
-    }
-    const seaH = small ? 7 : 9;
-    for (let y = shore; y < H; y++) {
-      const k = y - shore;
-      for (let x = 0; x < W; x++) {
-        if (k < seaH) {
-          const g = Math.sin(x * (0.55 - k * 0.03) + k * 2.7) + Math.sin(x * 0.23 + k * 4.1);
-          put(x, y, k === 0 ? mix(SHORE.sea, low, 0.5).map(Math.round) : g > 1.25 ? SHORE.glint : SHORE.sea);
-          continue;
-        }
-        const j = k - seaH, bank = Math.sin(x * 0.035 + j * 0.16) + Math.sin(x * 0.017 - j * 0.11 + 1.4) * 0.8 + (bay4(x, y) - 0.5) * 0.35;
-        if (bank > 0.35) { put(x, y, bank < 0.5 ? SHORE.sandLit : SHORE.sand); continue; }
-        const m = clamp01(j / (H * 0.17)) * 2, c = m < 1 ? mix(low, WET[0], m) : mix(WET[0], WET[1], m - 1);   // the wet part mirrors the sky above: gold, yellow, turquoise
-        put(x, y, mix(c, SHORE.sand, (j % 3 === 2 ? 0.2 : 0.06) + (bank > 0.2 ? 0.25 : 0)).map(Math.round));
+    // the clouds, carried up and off by about two thirds of the way; the far layer slower and deeper in tone
+    const paint = (layer, off, fade) => {
+      for (let y = Math.max(0, -off); y < H && y + off < layer.h; y++) {
+        const sky = bands[Math.min(NB, Math.floor(y / H * NB))], ramp = EMBER.map(c => mix(c, sky, fade).map(Math.round));
+        for (let x = 0; x < W; x++) { const n = layer.tone[(y + off) * W + x]; if (n >= 0) put(x, y, ramp[n]); }
       }
-    }
+    };
+    const gone = t / 0.68, pale = clamp01((t - 0.3) / 0.35) * 0.25;
+    paint(drift[0], Math.round(gone * drift[0].h), 0.12 + pale);
+    paint(drift[1], Math.round(gone * drift[1].h), pale);
+    // the bank comes up with the last stretch of the page, a little slower than the page itself
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+    if (!reduced) paint(drift.bank, Math.round(-H * 0.71 - left / S * 0.85) + drift.bank.top, 0);
   }
 
   function drawTwilight(p, put, rowSky) {
@@ -1145,7 +1165,7 @@ function brokenClouds(w, h, unit, seed, cover) {
     // (night: neutral ink; dawn: warm dark brown; blue: a daytime sky,
     // html[data-hero-sky="blue"], deep enough at the top for the white logo;
     // twilight: indigo to rose with a giant low sun, html[data-hero-sky="twilight"];
-    // afterglow: indigo to blue under burning clouds, html[data-hero-sky="afterglow"])
+    // afterglow: indigo to blue with orange clouds, html[data-hero-sky="afterglow"])
     const skyLook = document.documentElement.dataset.heroSky, blue = skyLook === 'blue', twilight = skyLook === 'twilight', glow = skyLook === 'afterglow';
     const bands = (glow
       ? ['#1e1a55', '#262062', '#2f2870', '#36337c', '#38438a', '#365499', '#3265a5', '#2f75ae']
@@ -1165,18 +1185,15 @@ function brokenClouds(w, h, unit, seed, cover) {
         d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       }
     }
-    if (glow) {   // torn clouds lit from below, thick at the top right, thinning out before the copy
-      const box = root.querySelector('.hq-copy').getBoundingClientRect(), at = root.getBoundingClientRect(), wide = W >= 1100;
-      const right = (box.right - at.left) / S, top = (box.top - at.top) / S - 6, foot = (root.querySelector('.hq-cta').getBoundingClientRect().bottom - at.top) / S;
-      const drift = brokenClouds(w, tA + 24, W < 600 ? 0.62 : 1, 9, (x, y) => {
-        const c = wide
-          ? Math.max(0, Math.min(0.9, (x - right + 14) / (w * 0.11))) * Math.max(0.35, 1 - y / tA * 0.5)
-          : Math.max(0, Math.min(0.8, (y - foot) / 26));
-        const copy = wide ? Math.max((x - right) / 14, (top - y) / 8) : Math.max((y - foot) / 10, (top - y) / 8);   // open sky behind the copy
-        return Math.min(c, -0.6 + 1.5 * Math.max(0, Math.min(1, copy)), -0.6 + Math.max(0, y - 66 / S) / 14 * 1.5);  // and behind the menu
-      });
-      const tones = ['#ffd98a', '#ffb450', '#f58d38', '#dd6a35', '#b4503f', '#8a4250', '#65385f', '#4a2f66'].map(hex);
-      for (let i = 0; i < drift.length; i++) if (drift[i] >= 0) { const c = tones[drift[i]], q = i * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; }
+    if (glow) {   // the same round clouds as the big one, further off, clear of the menu and the copy
+      const at = root.getBoundingClientRect(), foot = (root.querySelector('.hq-cta').getBoundingClientRect().bottom - at.top) / S;
+      const far = W >= 1100
+        ? [[w * 0.62, tA * 0.52, w * 0.13, h * 0.09], [w * 0.92, tA * 0.56, w * 0.36, h * 0.25], [w * 0.72, tA * 0.9, w * 0.19, h * 0.12]]
+        : [[w * 0.88, foot + (tA - foot) * 0.62, w * 0.5, (tA - foot) * 0.6], [w * 0.1, foot + (tA - foot) * 0.88, w * 0.36, (tA - foot) * 0.4]];
+      const tone = floatingPuffs(w, h, 5, far.map(c => [...c, 1.1])), tones = ['#ffeab0', '#ffd07a', '#ffb050', '#f78c3a', '#dc6a38', '#b04c42', '#7f3b54', '#57305f', '#3d1f4c'].map(hex);
+      for (let i = 0; i < tone.length; i++) if (tone[i] >= 0) {   // a little of the sky in them, for distance
+        const q = i * 4, c = tones[tone[i]]; for (let a = 0; a < 3; a++) d[q + a] = Math.round(c[a] * 0.92 + d[q + a] * 0.08);
+      }
     }
     if (twilight) {   // the sun, rising out of the cloud: flat bands, dithered where they meet, with thin streaks across it
       const small = W < 1100, R = Math.round(small ? Math.min(w * 0.36, 60) : Math.min(w * 0.18, h * 0.3)), cx = Math.round(w * (small ? 0.6 : 0.735)), cy = Math.round(tA - R * 0.22);
