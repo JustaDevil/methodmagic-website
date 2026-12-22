@@ -176,6 +176,8 @@ if (!reduced && window.Lenis) {
   Object.assign(LOOKS, { twilight: { scene: 'twilight',
     early: [[0, '#2a2772'], [0.4, '#40368a'], [0.75, '#61439d'], [1, '#84499f']],
     full: [[0, '#34307f'], [0.35, '#553d9a'], [0.62, '#7c479e'], [0.82, '#9c4c98'], [1, '#b04f88']] } });
+  /* haze: black-and-white film, drawn by haze.css and haze.js; this canvas sits it out */
+  Object.assign(LOOKS, { haze: { scene: 'haze', early: LOOKS.ink.early, full: LOOKS.ink.full } });
   const PASTEL = ['#fff4f0', '#ffd9e4', '#f7b8d2', '#e39cc6', '#c487c8', '#9b74b8', '#715d9e', '#4e4782'].map(hex), PLUM = hex('#3a2f66');
   const SPRITES = ['balloon-1', 'balloon-2', 'balloon-3', 'balloon-4', 'balloon-5', 'balloon-6', 'blimp', 'kite-1', 'kite-2',
     'mush-red', 'mush-mint', 'mush-lilac', 'windmill', 'tree-pink', 'tree-mint', 'lamp', 'hobbit', 'fence'];
@@ -195,8 +197,8 @@ if (!reduced && window.Lenis) {
       im.src = 'assets/bg/sprites/' + n + '.png';
     }
   }
-  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight', 'twilight']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
-  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight', 'twilight']) Object.assign(LOOKS[k], {
+  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight', 'twilight', 'haze']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
+  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight', 'twilight', 'haze']) Object.assign(LOOKS[k], {
     star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
     farRim: TONES[3], nearRim: TONES[5], hero: true
   });
@@ -882,6 +884,7 @@ if (!reduced && window.Lenis) {
   let frame = 0;
   const update = () => {
     frame = 0;
+    if (L.scene === 'haze') return;
     const steps = L.scene === 'backlight' || L.scene === 'twilight' ? 320 : L.scene === 'balloons' || L.scene === 'village' ? 120 : STEPS, q = Math.round(progress() * steps) / steps * STEPS;
     if (q !== drawn) { drawn = q; draw(q / STEPS); }
   };
@@ -1016,6 +1019,7 @@ if (!reduced && window.Lenis) {
       if (W >= 600) slots.push(pixel ? { x: W / 2 - bw / 2, lift: 150, flip: 0, col: 2 } : { x: W / 2 - bw / 2, y: T - 220, flip: 0, col: 2, depth: 0.8 });
       center = [W / 2, T - 90];
     }
+    root.style.setProperty('--hq-t', T + 'px');   // where the questions surface (haze.css)
     if (pixel) draw();
   }
 
