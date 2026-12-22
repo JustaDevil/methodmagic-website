@@ -147,6 +147,22 @@ if (!reduced && window.Lenis) {
       early: [[0, '#0f2459'], [0.5, '#143270'], [0.8, '#1a4085'], [0.92, '#22509a'], [1, '#3a72c4']],
       full: [[0, '#12296a'], [0.5, '#183a80'], [0.8, '#204b98'], [0.92, '#2c60b4'], [1, '#539ce6']] }
   });
+  /* backlight: the hero's cloud with the light moved behind it. Near-black
+     banks of the same round puffs rise past as you scroll; all you see is the
+     thin lit rim on whichever puffs face the light, and the light itself stays
+     hidden, travelling behind the banks. Follows the hero: warm at dusk, blue
+     with the blue-sky hero. */
+  const BACK = {
+    dusk: { sky: [[0, '#070404'], [0.5, '#0c0606'], [1, '#160a09']], far: '#180b0a', near: '#070405', star: '#ffc183',
+      rim: ['#ffdfb0', '#ffc183', '#f79a62', '#dc744f', '#a3493a', '#6e2f2b', '#43201d', '#2a1413'],
+      glow: ['#1f0d0b', '#2f130d', '#481c16', '#652720', '#823525'] },
+    blue: { sky: [[0, '#03060f'], [0.5, '#060c1c'], [1, '#0a142c']], far: '#0a1530', near: '#03060e', star: '#b0c8ec',
+      rim: ['#f4f8ff', '#cbdcf4', '#93b1e0', '#5b8ad6', '#386ab8', '#254a88', '#182f5a', '#0f1f3e'],
+      glow: ['#0c1a38', '#10244c', '#163468', '#1b4088', '#2150a4'] }
+  };
+  for (const k in BACK) for (const n of ['far', 'near', 'star']) BACK[k][n] = hex(BACK[k][n]);
+  for (const k in BACK) for (const n of ['rim', 'glow']) BACK[k][n] = BACK[k][n].map(hex);
+  Object.assign(LOOKS, { backlight: { scene: 'backlight', early: BACK.dusk.sky, full: BACK.dusk.sky } });
   const PASTEL = ['#fff4f0', '#ffd9e4', '#f7b8d2', '#e39cc6', '#c487c8', '#9b74b8', '#715d9e', '#4e4782'].map(hex), PLUM = hex('#3a2f66');
   const SPRITES = ['balloon-1', 'balloon-2', 'balloon-3', 'balloon-4', 'balloon-5', 'balloon-6', 'blimp', 'kite-1', 'kite-2',
     'mush-red', 'mush-mint', 'mush-lilac', 'windmill', 'tree-pink', 'tree-mint', 'lamp', 'hobbit', 'fence'];
@@ -166,14 +182,15 @@ if (!reduced && window.Lenis) {
       im.src = 'assets/bg/sprites/' + n + '.png';
     }
   }
-  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
-  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day']) Object.assign(LOOKS[k], {
+  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
+  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight']) Object.assign(LOOKS[k], {
     star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
     farRim: TONES[3], nearRim: TONES[5], hero: true
   });
   let L, EARLY, FULL;
   const setLook = () => {
     L = LOOKS[document.documentElement.dataset.bg] || LOOKS.now;
+    if (L.scene === 'backlight') L.early = L.full = BACK[document.documentElement.dataset.heroSky === 'blue' ? 'blue' : 'dusk'].sky;
     EARLY = stops(L.early); FULL = stops(L.full);
   };
   setLook();
@@ -221,7 +238,7 @@ if (!reduced && window.Lenis) {
   flies.className = 'sky-flies';
   sparks.after(flies);
 
-  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, sea, figures, hillFar, hillNear, drawn = -1;
+  let S, W, H, hz, sunX, far, near, stars, clouds, puffClouds, sea, figures, hillFar, hillNear, banks, drawn = -1;
 
   function layout() {
     S = innerWidth < 700 ? 3 : 4;
@@ -273,6 +290,7 @@ if (!reduced && window.Lenis) {
     sparks.innerHTML = L.scene === 'sparks' ? emberField() : '';
     flies.innerHTML = L.scene === 'village' ? fireflies() : '';
     if (L.scene === 'balloons' || L.scene === 'village') loadSprites();
+    banks = L.scene === 'backlight' ? cloudBanks() : null;
     if (L.scene === 'balloons') sea = cloudSea(77);
     if (L.scene === 'village') { hillFar = ridge(W, 3001, 0.55); hillNear = ridge(W, 3002, 0.42); }
     drawn = -1;
@@ -441,6 +459,110 @@ if (!reduced && window.Lenis) {
     }
   }
 
+  /* backlight: five banks, back to front. Each keeps, per pixel, which way the
+     puff's surface faces and how far it is from that puff's edge, so draw() can
+     relight them as the light moves. from/to: where its crest sits at the start
+     and the end of the page, in screen heights; nearer banks climb faster, and
+     two or three crests are on screen at a time. */
+  const BANKS = [[0.6, -0.5], [0.86, -0.3], [1.2, 0], [1.6, 0.2], [2.1, 0.72]];
+  function cloudBanks() {
+    const small = W < 180, unit = small ? 0.62 : 1;
+    return BANKS.map(([from, to], k) => {
+      const r = seeded(900 + k * 53), h = Math.round(110 * unit), n = W * h;
+      const nx = new Float32Array(n), ny = new Float32Array(n), rim = new Float32Array(n).fill(-1), crest = new Uint8Array(n);
+      const puff = (cx, cy, rad) => {
+        for (let y = Math.max(0, cy - rad); y < Math.min(h, cy + rad + 1); y++) {
+          for (let x = Math.max(0, cx - rad); x < Math.min(W, cx + rad + 1); x++) {
+            const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
+            if (dist > rad - 0.5) continue;
+            const i = y * W + x;
+            nx[i] = dx / rad; ny[i] = dy / rad; rim[i] = rad - 0.5 - dist;
+          }
+        }
+      };
+      // a swell, so each bank has high and low ground, never the same twice
+      const ph = r() * 6.28, swell = x => (Math.sin(x / W * (small ? 4 : 6.5) + ph) * 0.6 + Math.sin(x / W * 13 + ph * 2.3) * 0.4) * 14 * unit;
+      const base = Math.round(46 * unit);
+      for (let x = -14; x < W + 24;) {                      // the crest: big and small puffs, as in the hero
+        const rad = Math.round((r() < 0.45 ? 9 + r() * 6 : 18 + r() * 11) * unit);
+        puff(x + Math.round(rad * 0.4), Math.round(base + swell(x) + rad * 0.45 + r() * 4), rad);
+        x += Math.round(rad * (1.0 + r() * 0.3));
+      }
+      for (let x = -20; x < W + 30;) {                      // a few folds in front of it
+        const rad = Math.round((20 + r() * 12) * unit);
+        if (r() < 0.6) puff(x, Math.round(base + swell(x) + rad + 10 * unit), rad);
+        x += Math.round(rad * (1.2 + r() * 0.9));
+      }
+      // crest: the bank's own outline (nothing of it above, within a few pixels); then solid below
+      const line = new Float32Array(W);
+      for (let x = 0; x < W; x++) {
+        let y = 0; while (y < h && rim[y * W + x] < 0) y++;
+        line[x] = y;
+        for (let q = y; q < Math.min(h, y + 9); q++) crest[q * W + x] = 1;
+        for (; y < h; y++) if (rim[y * W + x] < 0) rim[y * W + x] = 99;
+      }
+      // the crest line smoothed, for the light to follow
+      const half = Math.round(24 * unit), ground = Array.from(line, (_, x) => {
+        let sum = 0, c = 0;
+        for (let q = Math.max(0, x - half); q <= Math.min(W - 1, x + half); q++) { sum += line[q]; c++; }
+        return sum / c - base;
+      });
+      return { h, base, nx, ny, rim, crest, ground, from, to };
+    });
+  }
+  const along = (keys, p) => {      // eased path through [p, value] keys
+    for (let i = 1; i < keys.length; i++) if (p <= keys[i][0]) {
+      const [a, va] = keys[i - 1], [b, vb] = keys[i], t = (p - a) / (b - a);
+      return va + (vb - va) * t * t * (3 - 2 * t);
+    }
+    return keys[keys.length - 1][1];
+  };
+  function drawBacklight(p, put, rowSky) {
+    const C = BACK[document.documentElement.dataset.heroSky === 'blue' ? 'blue' : 'dusk'], small = W < 180;
+    const tops = banks.map(b => Math.round(H * (b.from + (b.to - b.from) * p)));
+    /* the light hides behind one bank at a time (z), and as that bank climbs off
+       it sinks past it to the next crest, so it keeps low on the screen */
+    const z = along([[0, 1], [0.3, 1], [0.4, 2], [0.62, 2], [0.72, 3], [0.84, 3], [0.94, 4], [1, 4]], p), zi = Math.min(banks.length - 1, Math.floor(z)), zf = z - zi;
+    const lx = W * along([[0, 0.78], [0.36, 0.16], [0.7, 0.9], [0.84, 0.86], [1, 0.5]], p);
+    const crestAt = k => { const j = Math.min(banks.length - 1, k); return tops[j] + banks[j].ground[Math.max(0, Math.min(W - 1, Math.round(lx)))]; };
+    const ly = crestAt(zi) + (crestAt(zi + 1) - crestAt(zi)) * zf - (small ? 1 : 2);
+    const reach = small ? H * 0.34 : W * 0.34;
+    // the glow, in flat dithered steps: only on what is behind the light
+    const glow = (x, y, k0) => {
+      const dx = x - lx, dy = (y - ly) * 1.45, dd = dx * dx + dy * dy; if (dd >= reach * reach) return null;
+      const t = 1 - Math.sqrt(dd) / reach;
+      const k = Math.min(5, Math.floor(t * t * 6.2 * k0 + bay4(x, y) * 0.9 - 0.45));
+      return k > 0 ? C.glow[k - 1] : null;
+    };
+    for (const [x, y, b] of stars) put(x, y, mix(rowSky[y][0], C.star, 0.12 + b * 0.4).map(Math.round));
+    for (let y = Math.max(0, Math.floor(ly - reach)); y < H; y++) for (let x = 0; x < W; x++) { const g = glow(x, y, 1); if (g) put(x, y, g); }
+    banks.forEach((b, k) => {
+      const top = tops[k] - b.base;
+      if (top >= H || (k < zi && tops[k + 1] < -b.base)) return;
+      const behind = clamp01(z - k);      // 1: the light is in front of this bank, 0: this bank hides it
+      const body = mix(C.near, C.far, clamp01(1 - tops[k] / (H * 0.8))).map(Math.round);   // higher = farther = a touch of haze
+      // stop where the next bank is solid and covers this one
+      const end = k + 1 < banks.length ? Math.min(H, tops[k + 1] - b.base + b.h) : H;
+      for (let sy = Math.max(0, top); sy < end; sy++) for (let x = 0; x < W; x++) {
+        const i = Math.min(b.h - 1, sy - top) * W + x, inside = sy - top < b.h, e = inside ? b.rim[i] : 99;
+        if (e < 0) continue;
+        let c = (behind > 0 && glow(x, sy, behind)) || body;
+        if (e < 5 && behind < 1) {
+          const dx = lx - x, dy = ly - sy, d = Math.sqrt(dx * dx + dy * dy) || 1, fall = 1 - d / (reach * 1.75);
+          if (fall > 0) {
+            const face = (b.nx[i] * dx + b.ny[i] * dy) / d * 0.8 - b.ny[i] * 0.5;   // toward the light, plus a lift for upward edges
+            // the outline carries the light; folds inside the bank only catch a little, close by
+            const lit = Math.max(clamp01(face * 1.3), b.crest[i] ? 0.45 * fall : 0);   // no gap on the puff right over the light
+            const v = Math.min(1, fall * 1.2) * lit * (e < 1 ? 1 : 0.6 - e * 0.11) * (b.crest[i] ? 1 : 0.42 * fall) * (1 - behind);
+            const t = (1 - v) * C.rim.length + (bay4(x, sy) - 0.5) * 0.9;
+            if (t < C.rim.length - 0.7) c = C.rim[Math.max(0, Math.round(t))];
+          }
+        }
+        put(x, sy, c);
+      }
+    });
+  }
+
   function drawScene(p, put, rowSky) {
     if (L.scene === 'clouds') {
       // the bank's top climbs from 86% of the screen to 70% as you scroll, sunk into the sky
@@ -589,7 +711,7 @@ if (!reduced && window.Lenis) {
     }
 
     // stars, gone by mid-dawn (hero looks: the dim ones here, the bright ones blink in .sky-twinkle)
-    const starFade = L.scene === 'day' ? 0 : L.scene === 'stars' ? 1 :  L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
+    const starFade = L.scene === 'day' || L.scene === 'backlight' ? 0 : L.scene === 'stars' ? 1 :  L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
     tw.style.opacity = L.hero ? starFade.toFixed(2) : 0;
     if (starFade > 0) {
       for (const [x, y, b] of stars) {
@@ -600,6 +722,7 @@ if (!reduced && window.Lenis) {
     }
 
     if (L.scene === 'balloons' || L.scene === 'village') { drawWhimsy(p, put, d, rowSky); ctx.putImageData(img, 0, 0); flies.style.opacity = (0.3 + p * 0.7).toFixed(2); return; }
+    if (L.scene === 'backlight') { drawBacklight(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
     if (L.scene) { drawScene(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
 
     // sun: rises from below the horizon into the gap in the mountains
@@ -704,13 +827,14 @@ if (!reduced && window.Lenis) {
   let frame = 0;
   const update = () => {
     frame = 0;
-    const steps = L.scene === 'balloons' || L.scene === 'village' ? 120 : STEPS, q = Math.round(progress() * steps) / steps * STEPS;
+    const steps = L.scene === 'backlight' ? 320 : L.scene === 'balloons' || L.scene === 'village' ? 120 : STEPS, q = Math.round(progress() * steps) / steps * STEPS;
     if (q !== drawn) { drawn = q; draw(q / STEPS); }
   };
   const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); update(); }, 120); });
   addEventListener('bgchange', () => { setLook(); layout(); update(); });   // the preview's look switcher
+  addEventListener('herochange', () => { if (L.scene === 'backlight') { setLook(); drawn = -1; update(); } });
   if (!reduced) {
     addEventListener('scroll', onScroll, { passive: true });
     if (lenis) lenis.on('scroll', onScroll);
