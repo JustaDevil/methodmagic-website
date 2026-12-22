@@ -163,6 +163,19 @@ if (!reduced && window.Lenis) {
   for (const k in BACK) for (const n of ['far', 'near', 'star']) BACK[k][n] = hex(BACK[k][n]);
   for (const k in BACK) for (const n of ['rim', 'glow']) BACK[k][n] = BACK[k][n].map(hex);
   Object.assign(LOOKS, { backlight: { scene: 'backlight', early: BACK.dusk.sky, full: BACK.dusk.sky } });
+  /* twilight: the page side of the twilight hero. One giant low sun crosses
+     behind the page while the sky warms from indigo to rose, thin streaks drift
+     over it and three cloud banks climb in front. Mid-tone, not dark: every
+     flat color stays at or under a relative luminance of 0.19, so white text
+     keeps about 4.5:1 anywhere; only the one-pixel rims and the sun's edge go brighter. */
+  const TW = {
+    disc: ['#cc4f4c', '#cd4958', '#c64466', '#b84279', '#a2458b'].map(hex), ring: hex('#ea8a78'), streak: hex('#a2529c'),
+    rim: [['#eda093', '#d983a4', '#bd6cae'], ['#c676b8', '#b065b2', '#9d5aae'], ['#9159a8', '#8450a2', '#784a9e']].map(b => b.map(hex)),
+    banks: [['#a9559f', '#954d9f', '#80469d', '#6d4099'], ['#8f4a9f', '#79429b', '#643b95', '#53358e'], ['#6f3f99', '#5a3791', '#483087', '#392a7b']].map(b => b.map(hex))
+  };
+  Object.assign(LOOKS, { twilight: { scene: 'twilight',
+    early: [[0, '#2a2772'], [0.4, '#40368a'], [0.75, '#61439d'], [1, '#84499f']],
+    full: [[0, '#34307f'], [0.35, '#553d9a'], [0.62, '#7c479e'], [0.82, '#9c4c98'], [1, '#b04f88']] } });
   const PASTEL = ['#fff4f0', '#ffd9e4', '#f7b8d2', '#e39cc6', '#c487c8', '#9b74b8', '#715d9e', '#4e4782'].map(hex), PLUM = hex('#3a2f66');
   const SPRITES = ['balloon-1', 'balloon-2', 'balloon-3', 'balloon-4', 'balloon-5', 'balloon-6', 'blimp', 'kite-1', 'kite-2',
     'mush-red', 'mush-mint', 'mush-lilac', 'windmill', 'tree-pink', 'tree-mint', 'lamp', 'hobbit', 'fence'];
@@ -182,8 +195,8 @@ if (!reduced && window.Lenis) {
       im.src = 'assets/bg/sprites/' + n + '.png';
     }
   }
-  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
-  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight']) Object.assign(LOOKS[k], {
+  for (const k of ['clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight', 'twilight']) Object.assign(LOOKS[k], { far: [[0, 0, 0], [0, 0, 0]], near: [0, 0, 0] });
+  for (const k of ['ember', 'ink', 'clouds', 'stars', 'sparks', 'balloons', 'village', 'day', 'backlight', 'twilight']) Object.assign(LOOKS[k], {
     star: [255, 223, 176], sunCore: [TONES[1], TONES[0]], sunRim: [TONES[4], TONES[3]],
     farRim: TONES[3], nearRim: TONES[5], hero: true
   });
@@ -290,7 +303,7 @@ if (!reduced && window.Lenis) {
     sparks.innerHTML = L.scene === 'sparks' ? emberField() : '';
     flies.innerHTML = L.scene === 'village' ? fireflies() : '';
     if (L.scene === 'balloons' || L.scene === 'village') loadSprites();
-    banks = L.scene === 'backlight' ? cloudBanks() : null;
+    banks = L.scene === 'backlight' ? cloudBanks(BANKS) : L.scene === 'twilight' ? cloudBanks([[0.92, 0.67], [1.02, 0.76], [1.14, 0.86]]) : null;
     if (L.scene === 'balloons') sea = cloudSea(77);
     if (L.scene === 'village') { hillFar = ridge(W, 3001, 0.55); hillNear = ridge(W, 3002, 0.42); }
     drawn = -1;
@@ -465,9 +478,9 @@ if (!reduced && window.Lenis) {
      and the end of the page, in screen heights; nearer banks climb faster, and
      two or three crests are on screen at a time. */
   const BANKS = [[0.6, -0.5], [0.86, -0.3], [1.2, 0], [1.6, 0.2], [2.1, 0.72]];
-  function cloudBanks() {
+  function cloudBanks(specs) {
     const small = W < 180, unit = small ? 0.62 : 1;
-    return BANKS.map(([from, to], k) => {
+    return specs.map(([from, to], k) => {
       const r = seeded(900 + k * 53), h = Math.round(110 * unit), n = W * h;
       const nx = new Float32Array(n), ny = new Float32Array(n), rim = new Float32Array(n).fill(-1), crest = new Uint8Array(n);
       const puff = (cx, cy, rad) => {
@@ -517,6 +530,47 @@ if (!reduced && window.Lenis) {
     }
     return keys[keys.length - 1][1];
   };
+  function drawTwilight(p, put, rowSky) {
+    const small = W < 180, R = Math.round(small ? W * 0.36 : Math.min(W * 0.18, H * 0.32));
+    const cx = Math.round(W * along([[0, 0.76], [0.5, 0.24], [1, 0.5]], p)), cy = Math.round(H * along([[0, 0.66], [0.5, 0.52], [1, 0.52]], p));
+    for (const [x, y, b] of stars) if (y < H * 0.36) put(x, y, mix(rowSky[y][0], [255, 225, 214], (0.2 + b * 0.5) * (1 - p)).map(Math.round));   // gone by the end, like the hero's
+    // the sun: flat bands from coral to rose, dithered where they meet, one lit edge
+    const N = TW.disc.length;
+    for (let y = Math.max(0, cy - R + 1); y <= Math.min(H - 1, cy + R - 1); y++) {
+      const half = Math.sqrt(Math.max(0, R * R - R - (y - cy) ** 2)), t = (y - cy + R) / (2 * R) * N;
+      for (let x = Math.max(0, Math.ceil(cx - half)); x <= Math.min(W - 1, cx + half); x++) {
+        const edge = R - Math.sqrt((x - cx) ** 2 + (y - cy) ** 2) < 1.5;
+        const f = t - Math.floor(t), k = Math.floor(t) + (f > 0.55 && (f - 0.55) / 0.45 > bay4(x, y) ? 1 : 0);
+        put(x, y, edge && y < cy + R * 0.3 ? TW.ring : TW.disc[Math.min(N - 1, k)]);
+      }
+    }
+    // streaks: long flat clouds across the sun, sliding sideways at their own pace
+    [[-0.52, 1.5, 0.5, 2], [-0.18, 1.1, -0.8, 3], [0.12, 1.9, 0.9, 2], [0.4, 1.3, -0.5, 3]].forEach(([u, len, drift, th], j) => {
+      const y0 = Math.round(cy + u * R), mid = cx + (drift * (p - 0.5) + (j % 2 ? 0.45 : -0.4)) * R, half = len * R / 2;
+      for (let q = 0; q < th; q++) {
+        const cut = [0.72, 1, 0.5][q] * half, off = q === 2 ? half * 0.2 : 0;
+        for (let x = Math.round(mid - cut + off); x < mid + cut + off; x++) if (y0 + q >= 0 && y0 + q < H) put(x, y0 + q, TW.streak);
+      }
+    });
+    // the banks, each shaded as the hero's puffs, lit from the sun, deeper the nearer they are
+    banks.forEach((b, k) => {
+      const crest = Math.round(H * (b.from + (b.to - b.from) * p)), top = crest - b.base, C = TW.banks[k], n = C.length;
+      for (let sy = Math.max(0, top); sy < H; sy++) for (let x = 0; x < W; x++) {
+        const y = sy - top; if (y >= b.h) { put(x, sy, C[n - 1]); continue; }
+        const i = y * W + x, e = b.rim[i]; if (e < 0) continue;
+        if (e >= 99) { put(x, sy, C[n - 1]); continue; }
+        const dx = cx - x, dy = cy - sy, d = Math.sqrt(dx * dx + dy * dy) || 1, near = clamp01(1.25 - d / (R * 2.6));
+        const face = (b.nx[i] * dx + b.ny[i] * dy) / d * 0.5 - b.ny[i] * 0.6;
+        if (e < 1 && b.crest[i] && b.ny[i] < 0.1) {
+          const t = (1 - near * clamp01(face * 1.4)) * 4 + (bay4(x, sy) - 0.5) * 0.8;
+          if (t < 2.6) { put(x, sy, TW.rim[k][Math.max(0, Math.min(2, Math.round(t)))]); continue; }
+        }
+        const sink = Math.max(0, y - b.base) / (b.h - b.base) * 1.6;
+        put(x, sy, C[Math.max(0, Math.min(n - 1, Math.round((1 - face) / 2 * 3.4 - 0.5 + sink + (bay4(x, sy) - 0.5) * 0.9)))]);
+      }
+    });
+  }
+
   function drawBacklight(p, put, rowSky) {
     const C = BACK[document.documentElement.dataset.heroSky === 'blue' ? 'blue' : 'dusk'], small = W < 180;
     const tops = banks.map(b => Math.round(H * (b.from + (b.to - b.from) * p)));
@@ -711,7 +765,7 @@ if (!reduced && window.Lenis) {
     }
 
     // stars, gone by mid-dawn (hero looks: the dim ones here, the bright ones blink in .sky-twinkle)
-    const starFade = L.scene === 'day' || L.scene === 'backlight' ? 0 : L.scene === 'stars' ? 1 :  L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
+    const starFade = L.scene === 'day' || L.scene === 'backlight' || L.scene === 'twilight' ? 0 : L.scene === 'stars' ? 1 :  L.scene === 'clouds' ? 1 - p * 0.5 : L.scene === 'sparks' ? 0.6 : clamp01(1 - p / 0.55);
     tw.style.opacity = L.hero ? starFade.toFixed(2) : 0;
     if (starFade > 0) {
       for (const [x, y, b] of stars) {
@@ -722,6 +776,7 @@ if (!reduced && window.Lenis) {
     }
 
     if (L.scene === 'balloons' || L.scene === 'village') { drawWhimsy(p, put, d, rowSky); ctx.putImageData(img, 0, 0); flies.style.opacity = (0.3 + p * 0.7).toFixed(2); return; }
+    if (L.scene === 'twilight') { drawTwilight(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
     if (L.scene === 'backlight') { drawBacklight(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
     if (L.scene) { drawScene(p, put, rowSky); ctx.putImageData(img, 0, 0); return; }
 
@@ -827,7 +882,7 @@ if (!reduced && window.Lenis) {
   let frame = 0;
   const update = () => {
     frame = 0;
-    const steps = L.scene === 'backlight' ? 320 : L.scene === 'balloons' || L.scene === 'village' ? 120 : STEPS, q = Math.round(progress() * steps) / steps * STEPS;
+    const steps = L.scene === 'backlight' || L.scene === 'twilight' ? 320 : L.scene === 'balloons' || L.scene === 'village' ? 120 : STEPS, q = Math.round(progress() * steps) / steps * STEPS;
     if (q !== drawn) { drawn = q; draw(q / STEPS); }
   };
   const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -987,9 +1042,12 @@ if (!reduced && window.Lenis) {
     const bay = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
     // sky: banded and dithered at the seams, lightest at the cloud line
     // (night: neutral ink; dawn: warm dark brown; blue: a daytime sky,
-    // html[data-hero-sky="blue"], deep enough at the top for the white logo)
-    const blue = document.documentElement.dataset.heroSky === 'blue';
-    const bands = (blue
+    // html[data-hero-sky="blue"], deep enough at the top for the white logo;
+    // twilight: indigo to rose with a giant low sun, html[data-hero-sky="twilight"])
+    const skyLook = document.documentElement.dataset.heroSky, blue = skyLook === 'blue', twilight = skyLook === 'twilight';
+    const bands = (twilight
+      ? ['#2a2772', '#342f7e', '#40368a', '#4f3c95', '#61439d', '#7647a0', '#8c4c9f', '#a0539b']
+      : blue
       ? ['#1b3f8f', '#1f4a9e', '#2456ad', '#2a62bb', '#3170c8', '#3a7fd4', '#458ede', '#539ce6']
       : warm
       ? ['#0e0707', '#130908', '#180b09', '#1d0d0a', '#230f0b', '#29110c', '#2f130d', '#36150e']
@@ -1003,6 +1061,25 @@ if (!reduced && window.Lenis) {
         d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
       }
     }
+    if (twilight) {   // the sun, rising out of the cloud: flat bands, dithered where they meet, with thin streaks across it
+      const small = W < 1100, R = Math.round(small ? Math.min(w * 0.36, 60) : Math.min(w * 0.18, h * 0.3)), cx = Math.round(w * (small ? 0.6 : 0.735)), cy = Math.round(tA - R * 0.22);
+      const SUN = ['#fff3d2', '#ffe0ae', '#ffc391', '#ffa283', '#fb8486'].map(hex), pix = (x, y, c) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; };
+      for (let y = cy - R + 1; y < cy + R; y++) {
+        const half = Math.sqrt(Math.max(0, R * R - R - (y - cy) ** 2)), t = (y - cy + R) / (1.25 * R) * SUN.length;
+        for (let x = Math.ceil(cx - half); x <= cx + half; x++) {
+          const f = t - Math.floor(t), k = Math.floor(t) + (f > 0.45 && (f - 0.45) / 0.55 > bay(x, y) ? 1 : 0);
+          pix(x, y, SUN[Math.min(SUN.length - 1, k)]);
+        }
+      }
+      const streak = hex('#d47aa9');
+      [[-0.62, 1.2, -0.5, 2], [-0.3, 1.7, 0.55, 3], [-0.02, 1.5, -0.6, 3], [0.16, 1.1, 0.7, 2]].forEach(([u, len, off, th]) => {
+        const y0 = Math.round(cy + u * R), mid = cx + off * R, half = len * R / 2;
+        for (let q = 0; q < th; q++) {
+          const cut = [0.72, 1, 0.5][q] * half, o = q === 2 ? half * 0.2 : 0;
+          for (let x = Math.round(mid - cut + o); x < mid + cut + o; x++) pix(x, y0 + q, streak);
+        }
+      });
+    }
     const rs = seeded(9), cr = root.querySelector('.hq-copy').getBoundingClientRect(), rr = root.getBoundingClientRect();
     const keep = [(cr.left - rr.left) / S - 4, (cr.top - rr.top) / S, (cr.right - rr.left) / S, (cr.bottom - rr.top) / S, (W < 1100 ? 0 : 24)];
     const hdr = 84 / S;   // and none behind the fixed header
@@ -1011,7 +1088,7 @@ if (!reduced && window.Lenis) {
       const x = Math.floor(rs() * w), y = Math.floor(rs() * tA * 0.85), b = rs(), i = (y * w + x) * 4;
       if (y < hdr || (x > keep[0] && x < keep[2] + keep[4] && y > keep[1] && y < keep[3])) continue;
       if (warm && b < 0.4) continue;   // dawn: fewer, and warm
-      if (blue) continue;               // no stars by day
+      if (blue || (twilight && y > tA * 0.5)) continue;   // none by day; at twilight only high up, clear of the sun
       lit.push([x, y, b]);   // drawn by twinkle() as blinking pixels instead of in the canvas
     }
     sky.getContext('2d').putImageData(img, 0, 0);
@@ -1021,7 +1098,9 @@ if (!reduced && window.Lenis) {
     // upper left (seven tones, Bayer-dithered where they meet). Towers behind, then rows that step down (and out to the left on
     // wide screens) to the bottom edge, then a low cloud sea along the bottom.
     const rc = seeded(31), wide = W >= 1100, unit = wide ? 1 : 0.72;
-    const OUT = hex(blue ? '#4a6aa8' : warm ? '#8f3a2a' : '#1a1c24'), TONES = (blue
+    const OUT = hex(twilight ? '#5a3488' : blue ? '#4a6aa8' : warm ? '#8f3a2a' : '#1a1c24'), TONES = (twilight
+      ? ['#fff0e6', '#ffd6d4', '#fbb4c8', '#ea92bf', '#cb76ba', '#a45fb0', '#7d4ca2', '#5c3c90']   // cream, pink, orchid, violet
+      : blue
       ? ['#ffffff', '#f4f8ff', '#e2ecfb', '#cbdcf4', '#b0c8ec', '#93b1e0', '#7898cf', '#5e7fbb']   // white to soft blue-gray
       : warm
       ? ['#fff5e0', '#ffdfb0', '#ffc183', '#f79a62', '#dc744f', '#b65444', '#8a3b37', '#5f282a']   // cream, peach, coral, rust, maroon

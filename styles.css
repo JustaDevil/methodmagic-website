@@ -1711,11 +1711,20 @@ html[data-hero^="cloud"] .hq-cloud { animation: hqBob 3.2s steps(2, jump-none) i
   .cookie-banner-text { font-size: 13px; }
 }
 
-/* hero, blue-sky option (html[data-hero-sky="blue"]): the blue "magic", the
-   gray line and the blue button would sink into the sky, so they get a hard
-   navy pixel shadow and the line turns white */
-html[data-hero-sky="blue"] .hq-logo-img { filter: drop-shadow(4px 4px 0 #0b1f55); }
-html[data-hero-sky="blue"] .hq-sub { color: #f4f8ff; text-shadow: 2px 2px 0 #0b1f55; }
-html[data-hero-sky="blue"] .hq-copy .btn { box-shadow: 4px 4px 0 #0b1f55; }
+/* hero, blue-sky and twilight options (html[data-hero-sky]): the blue "magic",
+   the gray line and the blue button would sink into these skies, so they get a
+   hard dark pixel shadow and the line turns white */
+html[data-hero-sky] { --hero-cut: #0b1f55; }
+html[data-hero-sky="twilight"] { --hero-cut: #1b1450; }
+html[data-hero-sky] .hq-logo-img { filter: drop-shadow(4px 4px 0 var(--hero-cut)); }
+html[data-hero-sky] .hq-sub { color: #f4f8ff; text-shadow: 2px 2px 0 var(--hero-cut); }
+html[data-hero-sky] .hq-copy .btn { box-shadow: 4px 4px 0 var(--hero-cut); }
 html[data-hero-sky="blue"] .hq-twinkle { display: none; }
-html[data-hero-sky="blue"] .hq-sub .hq-em { text-shadow: none; }
+html[data-hero-sky] .hq-sub .hq-em { text-shadow: none; }
+/* page background, twilight: mid-tone, so the gray text that sits right on it
+   (Why us, Trusted by, Let's talk) goes near white, the client logos go full
+   strength, and the chart and the email button get a deep indigo backing */
+html[data-bg="twilight"] :is(.why, .clients, .contact) { --ink-2: #f6f0ff; --ink-3: #f0e8ff; --line: rgba(255, 240, 250, 0.22); --line-strong: rgba(255, 240, 250, 0.34); }
+html[data-bg="twilight"] .client img { filter: invert(1) brightness(1.6) opacity(1); }
+html[data-bg="twilight"] .wv-chart { background: rgba(27, 20, 80, 0.82); border-radius: 20px; }
+html[data-bg="twilight"] .contact .btn-ghost { background: rgba(27, 20, 80, 0.82); }

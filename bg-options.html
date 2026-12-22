@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-hero="cloud-dawn" data-wwd="plaque" data-bg="backlight">
+<html lang="en" data-hero="cloud-dawn" data-wwd="plaque" data-bg="twilight" data-hero-sky="twilight">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,8 +43,10 @@
 <script>
   (function () {
     var v = location.hash.slice(1);
-    if (["now", "ember", "ink", "clouds", "stars", "sparks", "balloons", "village", "day", "backlight"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
-    if (v === "day") document.documentElement.dataset.heroSky = "blue";   // the blue day pairs with the blue-sky hero
+    if (["now", "ember", "ink", "clouds", "stars", "sparks", "balloons", "village", "day", "backlight", "twilight"].indexOf(v) > -1) document.documentElement.dataset.bg = v;
+    // the page opens on the twilight pair; blue day pairs with the blue-sky hero, the rest with dusk
+    if (v === "day") document.documentElement.dataset.heroSky = "blue";
+    else if (document.documentElement.dataset.bg !== "twilight") delete document.documentElement.dataset.heroSky;
   })();
 </script>
 
@@ -82,7 +84,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500&family=Hanken+Grotesk:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=77">
+<link rel="stylesheet" href="styles.css?v=78">
 <link rel="stylesheet" href="numbers-cards.css?v=1">
 <link rel="stylesheet" href="wwd-pixel.css?v=8">
 </head>
@@ -730,12 +732,14 @@
 </footer>
 
 <!-- PAGE BACKGROUND: the looks of the 16-bit dawn behind the sections
-     (switch with #now, #ember, #ink, #clouds, #stars, #sparks, #balloons, #village, #day, #backlight; script.js initPixelDawn) -->
-<style>.hero-switch { bottom: 68px; }
-@media (max-width: 600px) { .hero-switch { bottom: 104px; left: auto; } .bg-switch { flex-wrap: wrap; justify-content: center; border-radius: 18px; } .bg-switch a { padding: 6px 9px; } }</style>
+     (switch with #now, #ember, #ink, #clouds, #stars, #sparks, #balloons, #village, #day, #backlight, #twilight; script.js initPixelDawn) -->
+<style>.hero-switch { bottom: 112px; }
+.bg-switch { flex-wrap: wrap; justify-content: flex-end; max-width: 720px; border-radius: 22px; }
+@media (max-width: 600px) { .hero-switch { bottom: 130px; left: auto; } .bg-switch { flex-wrap: wrap; justify-content: center; border-radius: 18px; } .bg-switch a { padding: 6px 9px; } }</style>
 <nav class="wp-switch hero-switch" aria-label="Hero sky">
 <a href="#" data-sky="dusk">Hero: dusk</a>
 <a href="#" data-sky="blue">Hero: blue sky</a>
+<a href="#" data-sky="twilight">Hero: twilight</a>
 </nav>
 <nav class="wp-switch bg-switch" aria-label="Background versions">
 <a href="#now">1. Now</a>
@@ -748,6 +752,7 @@
 <a href="#village">8. Village</a>
 <a href="#day">9. Blue day</a>
 <a href="#backlight">10. Backlight</a>
+<a href="#twilight">11. Twilight</a>
 </nav>
 
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent" aria-live="polite">
@@ -762,7 +767,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="script.js?v=62"></script>
+<script src="script.js?v=63"></script>
 <script src="numbers-cards.js?v=1"></script>
 <script src="wwd-pixel.js?v=6"></script>
 <script>
@@ -777,8 +782,11 @@
         history.replaceState(null, '', a.getAttribute('href'));
         mark();
         dispatchEvent(new Event('bgchange'));
-        if (document.documentElement.dataset.bg === 'day' && document.documentElement.dataset.heroSky !== 'blue') {   // pair with the blue-sky hero
-          document.documentElement.dataset.heroSky = 'blue';
+        // each look brings the hero it was made for: blue day and twilight their own, backlight follows dusk or blue, the rest dusk
+        var bg = document.documentElement.dataset.bg, was = document.documentElement.dataset.heroSky || 'dusk';
+        var pair = { day: 'blue', twilight: 'twilight' }[bg] || (bg === 'backlight' && was === 'blue' ? 'blue' : 'dusk');
+        if (pair !== was) {
+          if (pair === 'dusk') delete document.documentElement.dataset.heroSky; else document.documentElement.dataset.heroSky = pair;
           if (window.markSky) markSky();
           dispatchEvent(new Event('herochange'));
         }
@@ -791,7 +799,7 @@
     sky.forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        if (a.dataset.sky === 'blue') document.documentElement.dataset.heroSky = 'blue'; else delete document.documentElement.dataset.heroSky;
+        if (a.dataset.sky !== 'dusk') document.documentElement.dataset.heroSky = a.dataset.sky; else delete document.documentElement.dataset.heroSky;
         markSky();
         dispatchEvent(new Event('herochange'));
       });
