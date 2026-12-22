@@ -1716,6 +1716,7 @@ html[data-hero^="cloud"] .hq-cloud { animation: hqBob 3.2s steps(2, jump-none) i
    hard dark pixel shadow and the line turns white */
 html[data-hero-sky] { --hero-cut: #0b1f55; }
 html[data-hero-sky="twilight"] { --hero-cut: #1b1450; }
+html[data-hero-sky="afterglow"] { --hero-cut: #140e3c; }
 html[data-hero-sky] .hq-logo-img { filter: drop-shadow(4px 4px 0 var(--hero-cut)); }
 html[data-hero-sky] .hq-sub { color: #f4f8ff; text-shadow: 2px 2px 0 var(--hero-cut); }
 html[data-hero-sky] .hq-copy .btn { box-shadow: 4px 4px 0 var(--hero-cut); }
@@ -1728,3 +1729,12 @@ html[data-bg="twilight"] :is(.why, .clients, .contact) { --ink-2: #f6f0ff; --ink
 html[data-bg="twilight"] .client img { filter: invert(1) brightness(1.6) opacity(1); }
 html[data-bg="twilight"] .wv-chart { background: rgba(27, 20, 80, 0.82); border-radius: 20px; }
 html[data-bg="twilight"] .contact .btn-ghost { background: rgba(27, 20, 80, 0.82); }
+/* page background, afterglow: the sky is light by the time these sections come
+   in, so the text on it turns dark; the plaques, chart and buttons stay dark */
+html[data-bg="afterglow"] :is(.why, .clients, .contact) { --ink: #17123a; --ink-2: #251e4a; --ink-3: #2f2856; --line: rgba(23, 18, 58, 0.26); --line-strong: rgba(23, 18, 58, 0.5); color: var(--ink); }
+html[data-bg="afterglow"] :is(.why, .clients, .contact) :is(.eyebrow, .wv-chart, .btn) { --ink: #eeeff5; --ink-2: #b9bdcc; --ink-3: #b9bdcc; }
+html[data-bg="afterglow"] .contact-title { color: #17123a; }
+html[data-bg="afterglow"] .client img, html[data-bg="afterglow"] .client:hover img { filter: brightness(0) opacity(0.85); }
+html[data-bg="afterglow"] .wv-chart { background: #17123a; border-radius: 20px; }
+html[data-bg="afterglow"] .contact .btn-ghost { background: #17123a; border-color: #17123a; }
+html[data-bg="afterglow"] .case-link, html[data-bg="afterglow"] .work-arrow { background-color: #17123a; }
