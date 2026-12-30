@@ -88,6 +88,45 @@ button:focus-visible {
   image-rendering: pixelated;
 }
 
+/* blinking stars over the dawn, only in the looks drawn from the hero */
+.sky-twinkle, .sky-sparks, .sky-flies { display: none; }
+html:is([data-bg="ember"], [data-bg="ink"], [data-bg="clouds"], [data-bg="stars"], [data-bg="sparks"], [data-bg="balloons"], [data-bg="village"]) .sky-twinkle { display: block; }
+/* village: fireflies wander in small stepped loops and blink (script.js fireflies) */
+html[data-bg="village"] .sky-flies { display: block; position: absolute; inset: 0; pointer-events: none; }
+.sky-flies i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  background: #e8ff8a;
+  animation: skyFly var(--d) steps(6, end) var(--dl) infinite alternate;
+}
+@keyframes skyFly {
+  0% { transform: translate(0, 0); opacity: 0.2; }
+  40% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) { .sky-flies i { animation: none; opacity: 0.7; } }
+/* sparks: embers rising from the glow in hard steps (script.js emberField) */
+html[data-bg="sparks"] .sky-sparks { display: block; position: absolute; inset: 0; pointer-events: none; }
+.sky-sparks i {
+  position: absolute;
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  opacity: 0;
+  animation: skySpark var(--d) steps(var(--n), end) var(--dl) infinite;
+}
+@keyframes skySpark {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  60% { opacity: 0.7; }
+  100% { transform: translate(var(--dx), var(--rise)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-sparks i { animation: none; opacity: 0.6; transform: translateY(calc(var(--rise) * 0.4)); }
+}
+
 main, .site-footer { position: relative; z-index: 1; }
 
 
@@ -1671,3 +1710,31 @@ html[data-hero^="cloud"] .hq-cloud { animation: hqBob 3.2s steps(2, jump-none) i
   .cookie-banner { padding: 14px 16px; gap: 10px; }
   .cookie-banner-text { font-size: 13px; }
 }
+
+/* hero, blue-sky and twilight options (html[data-hero-sky]): the blue "magic",
+   the gray line and the blue button would sink into these skies, so they get a
+   hard dark pixel shadow and the line turns white */
+html[data-hero-sky] { --hero-cut: #0b1f55; }
+html[data-hero-sky="twilight"] { --hero-cut: #1b1450; }
+html[data-hero-sky="afterglow"] { --hero-cut: #140e3c; }
+html[data-hero-sky] .hq-logo-img { filter: drop-shadow(4px 4px 0 var(--hero-cut)); }
+html[data-hero-sky] .hq-sub { color: #f4f8ff; text-shadow: 2px 2px 0 var(--hero-cut); }
+html[data-hero-sky] .hq-copy .btn { box-shadow: 4px 4px 0 var(--hero-cut); }
+html[data-hero-sky="blue"] .hq-twinkle { display: none; }
+html[data-hero-sky] .hq-sub .hq-em { text-shadow: none; }
+/* page background, twilight: mid-tone, so the gray text that sits right on it
+   (Why us, Trusted by, Let's talk) goes near white, the client logos go full
+   strength, and the chart and the email button get a deep indigo backing */
+html[data-bg="twilight"] :is(.why, .clients, .contact) { --ink-2: #f6f0ff; --ink-3: #f0e8ff; --line: rgba(255, 240, 250, 0.22); --line-strong: rgba(255, 240, 250, 0.34); }
+html[data-bg="twilight"] .client img { filter: invert(1) brightness(1.6) opacity(1); }
+html[data-bg="twilight"] .wv-chart { background: rgba(27, 20, 80, 0.82); border-radius: 20px; }
+html[data-bg="twilight"] .contact .btn-ghost { background: rgba(27, 20, 80, 0.82); }
+/* page background, afterglow: the sky is light by the time these sections come
+   in, so the text on it turns dark; the plaques, chart and buttons stay dark */
+html[data-bg="afterglow"] :is(.why, .clients, .contact) { --ink: #17123a; --ink-2: #251e4a; --ink-3: #2f2856; --line: rgba(23, 18, 58, 0.26); --line-strong: rgba(23, 18, 58, 0.5); color: var(--ink); }
+html[data-bg="afterglow"] :is(.why, .clients, .contact) :is(.eyebrow, .wv-chart, .btn) { --ink: #eeeff5; --ink-2: #b9bdcc; --ink-3: #b9bdcc; }
+html[data-bg="afterglow"] .contact-title { color: #17123a; }
+html[data-bg="afterglow"] .client img, html[data-bg="afterglow"] .client:hover img { filter: brightness(0) opacity(0.85); }
+html[data-bg="afterglow"] .wv-chart { background: #17123a; border-radius: 20px; }
+html[data-bg="afterglow"] .contact .btn-ghost { background: #17123a; border-color: #17123a; }
+html[data-bg="afterglow"] .case-link, html[data-bg="afterglow"] .work-arrow { background-color: #17123a; }
