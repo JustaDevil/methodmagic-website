@@ -1,0 +1,338 @@
+/* The Numbers: six results dealt as a hand of collectible cards.
+   (From the Numbers options page; Cards was the pick.) */
+.nx { position: relative; }
+/* ======================================================================
+   Cards: the six results dealt as a hand of collectible cards. Scroll turns
+   the hand; the card in front is the one you read, and its foil catches
+   the light as it comes round.
+   ====================================================================== */
+.nx-cards { --frame: linear-gradient(160deg, #f000ff, #8a28ff 45%, #075bff); }
+.cd-track { position: relative; height: calc(5 * 62svh + 100svh); }
+.cd-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.nx-cards .nums-kicker { position: absolute; top: 104px; left: clamp(20px, 6vw, 64px); margin: 0; z-index: 9; }
+.cd-hand { position: absolute; left: 50%; top: 56%; width: 0; height: 0; }
+.cd-card {
+  --w: clamp(280px, 26vw, 380px);
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--w) * -0.7);
+  width: var(--w);
+  aspect-ratio: 5 / 7;
+  border-radius: 18px;
+  padding: 3px;
+  background: var(--frame);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+  transform-origin: 50% 230%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.cd-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 15px;
+  background: #11131b;
+  z-index: 0;
+}
+.cd-card > * { position: relative; z-index: 1; }
+/* foil: a band of light that crosses the card as the hand turns */
+.cd-card::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 15px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 47%, rgba(140, 200, 255, 0.18) 52%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: var(--sheen, 50%) 0;
+  mix-blend-mode: screen;
+}
+.cd-art {
+  margin: 10px 10px 0;
+  height: 48%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1a1d27;
+  display: grid;
+  place-items: center;
+}
+.cd-art img { width: 100%; height: 100%; object-fit: cover; }
+.cd-foil {
+  background:
+    conic-gradient(from var(--hue, 0deg) at 30% 40%, #2a1a5e, #075bff, #22d3ee, #a855f7, #f000ff, #2a1a5e);
+}
+.cd-glyph {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: calc(var(--w) * 0.26);
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.92);
+  mix-blend-mode: overlay;
+}
+.cd-steam { width: 70% !important; height: auto !important; object-fit: contain !important; }
+.cd-bars { display: flex; align-items: flex-end; justify-content: center; gap: 18%; padding: 12% 0 0; }
+.cd-bars i { display: block; width: 18%; height: calc(var(--h) * 3.6%); background: rgba(255, 255, 255, 0.9); border-radius: 4px 4px 0 0; }
+.cd-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 14px 18px 22px; }
+.cd-fig {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: calc(var(--w) * 0.24);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cd-fig-s { font-size: calc(var(--w) * 0.16); }
+.cd-cap { margin: 0; font-size: calc(var(--w) * 0.052); line-height: 1.3; color: var(--ink-2); }
+.cd-no {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+@media (max-width: 900px) {
+  .cd-card { --w: min(68vw, 300px); transform-origin: 50% 260%; }
+  .cd-hand { top: 54%; }
+  .cd-track { height: calc(5 * 56svh + 100svh); }
+}
+/* Pop entrance: the slash screen prints in from the panel's corner */
+/* fixes after first look */
+.cd-card { transform-origin: 50% 250%; }
+/* ---------- Round 3, pass 2 fixes ---------- */
+/* A pixel-dithered edge where a paper section meets the night sky */
+/* Editorial */
+/* Pop */
+/* narration strip, tilted, top left */
+/* a speech balloon with a tail pointing down at the figure */
+/* 5M+ breaks out of the bottom of its panel */
+/* last row: two halves, the 6 at full height */
+/* Cards: dealt face down, flipped up as they reach the front */
+.cd-hand { top: 50%; }
+.cd-card {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  perspective: 1400px;
+  transform-origin: 50% 210%;
+}
+.cd-card::before,
+.cd-card::after { content: none; }
+.cd-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.cd-face,
+.cd-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* stepped pixel corners, like the sky behind */
+  clip-path: polygon(0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 4px, calc(100% - 8px) 4px, calc(100% - 8px) 8px, calc(100% - 4px) 8px, calc(100% - 4px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px), calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 4px), 8px calc(100% - 4px), 8px calc(100% - 8px), 4px calc(100% - 8px), 4px calc(100% - 12px), 0 calc(100% - 12px));
+}
+.cd-face {
+  display: flex;
+  flex-direction: column;
+  background: var(--frame);
+  padding: 4px;
+}
+.cd-face > .cd-art,
+.cd-face > .cd-body { position: relative; z-index: 1; }
+.cd-face::before { content: ""; position: absolute; inset: 4px; background: #11131b; clip-path: inherit; }
+.cd-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.2) 47%, rgba(140, 200, 255, 0.16) 52%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: var(--sheen, 50%) 0;
+  mix-blend-mode: screen;
+}
+.cd-face .cd-no { z-index: 3; }
+.cd-back {
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M10 4h3.6L10 20H6.4z' fill='%23ffffff' fill-opacity='.08'/%3E%3C/svg%3E") 0 0 / 24px 24px,
+    linear-gradient(160deg, #3a0f6e, #0b2a7a);
+}
+.cd-back img { width: 56%; height: auto; }
+.cd-art { margin: 12px 12px 0; border-radius: 0; }
+.cd-glyph { mix-blend-mode: normal; color: rgba(255, 255, 255, 0.95); text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35); }
+.cd-dim .cd-cap { opacity: 0; }
+.cd-cap { transition: opacity 200ms linear; }
+@media (max-width: 900px) {
+  .cd-card { transform-origin: 50% 240%; }
+}
+/* fifteen games, one pixel each; the last is the "+" */
+.cd-pips { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--w) * 0.03); width: 56%; }
+.cd-pips i { aspect-ratio: 1; background: rgba(255, 255, 255, 0.92); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+.cd-pips .cd-pip-more { background: transparent; box-shadow: inset 0 0 0 calc(var(--w) * 0.008) rgba(255, 255, 255, 0.9); }
+/* #1: caption lives in the burst, so the key art's logo stays whole */
+/* ---------- Cards: holo shine, scroll prompt, progress ---------- */
+.nx-cards { --c-mag: #f000ff; --c-vio: #8a28ff; --c-blu: #075bff; --c-cya: #22d3ee; }
+/* the front card's pixel foil: a WebGL canvas at 1/3 resolution, scaled up crisp */
+.cd-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  image-rendering: pixelated;
+}
+.cd-face { will-change: transform; }
+/* glow behind the front card; drawn small and scaled up so the blur stays cheap */
+.cd-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 30%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 38%;
+  background: conic-gradient(from var(--ah, 0deg), var(--c-mag), var(--c-vio), var(--c-blu), var(--c-cya), var(--c-mag));
+  filter: blur(5px);
+  transform: translate(-50%, -50%) scale(4.1, 3.9);
+  opacity: var(--ao, 0);
+}
+.cd-hud {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(24px, 4.5vh, 44px);
+  z-index: 150;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.cd-cue {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font: 500 15px/1 var(--font);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: var(--cue, 1);
+  visibility: var(--cue-vis, visible);
+}
+.cd-cue:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+/* a pixel chevron that hops in two steps, like a sprite */
+.cd-chev {
+  width: 4px;
+  height: 4px;
+  margin-right: 16px;
+  background: currentColor;
+  box-shadow: 4px 4px currentColor, 8px 8px currentColor, 12px 4px currentColor, 16px 0 currentColor;
+  animation: cd-hop 1.2s steps(2, jump-none) infinite;
+}
+@keyframes cd-hop { 50% { transform: translateY(4px); } }
+.cd-progress { display: flex; gap: 4px; width: clamp(180px, 20vw, 260px); }
+.cd-progress i { position: relative; flex: 1; height: 6px; background: rgba(238, 239, 245, 0.14); overflow: hidden; }
+.cd-progress i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--seg, var(--c-blu));
+  transform: scaleX(var(--f, 0));
+  transform-origin: left;
+}
+.cd-progress i:nth-child(1) { --seg: var(--c-mag); }
+.cd-progress i:nth-child(2) { --seg: #c916ff; }
+.cd-progress i:nth-child(3) { --seg: var(--c-vio); }
+.cd-progress i:nth-child(4) { --seg: #5a3aff; }
+.cd-progress i:nth-child(5) { --seg: #2f4cff; }
+.cd-progress i:nth-child(6) { --seg: var(--c-blu); }
+@media (max-width: 700px) {
+  .cd-hud { bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-chev { animation: none; }
+}
+/* the figure and caption sit above the foil so they stay crisp */
+.cd-face > .cd-body { z-index: 3; }
+.cd-face .cd-cap,
+.cd-face .cd-fig { text-shadow: 0 1px 10px rgba(5, 6, 12, 0.7); }
+/* the prompt reads as a control, not a caption */
+.cd-cue { font-size: 16px; gap: 12px; }
+.cd-cue span {
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(11, 12, 18, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.cd-cue:hover span { border-color: var(--accent-ink); background: rgba(7, 91, 255, 0.18); }
+/* performance: everything that changes per frame is transform or opacity */
+.cd-face::after { content: none; }
+.cd-shade { position: absolute; inset: 0; z-index: 4; background: #05060c; opacity: 0; pointer-events: none; will-change: opacity; }
+.cd-face .cd-no { z-index: 5; }
+/* the rare card's glow: soft shadows painted once, then only faded */
+.cd-aura {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  background: none;
+  filter: none;
+  transform: none;
+  opacity: 0;
+  will-change: opacity;
+  box-shadow:
+    -18px -22px 70px 6px rgba(240, 0, 255, 0.75),
+    20px 24px 70px 6px rgba(7, 91, 255, 0.8),
+    0 0 46px 10px rgba(138, 40, 255, 0.6),
+    0 0 110px 20px rgba(34, 211, 238, 0.25);
+}
+.cd-cue span { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(11, 12, 18, 0.85); }
+/* idle sway of the front card, on the compositor; pointer tilt composes on top */
+@keyframes cd-sway {
+  0%, 100% { rotate: 0 1 0 -2.6deg; }
+  25% { rotate: 1 0 0 2deg; }
+  50% { rotate: 0 1 0 2.6deg; }
+  75% { rotate: 1 0 0 -2deg; }
+}
+/* only where there is a mouse: phones get the moving foil without the per-frame sway */
+@media (hover: hover) and (pointer: fine) {
+  .cd-face.cd-front { animation: cd-sway 7s linear infinite; }
+}
+/* a hidden prompt stops hopping, so it costs nothing */
+.cd-cue.is-gone .cd-chev { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cd-face.cd-front { animation: none; }
+}
+/* glow starts inside the card so its stepped corners never show a gap */
+.cd-aura { left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); border-radius: 0; }
+/* the end of the section lays all six cards out, so the track gets one more beat */
+.cd-track { height: calc(6.4 * 62svh + 100svh); }
+@media (max-width: 900px) {
+  .cd-track { height: calc(6.4 * 56svh + 100svh); }
+}
+/* laid out small, the captions get a larger size so they stay readable */
+.cd-small .cd-cap { font-size: calc(var(--w) * 0.085); line-height: 1.22; }
+.cd-small .cd-body { gap: calc(var(--w) * 0.03); padding-bottom: calc(var(--w) * 0.08); }
+.cd-small .cd-no { font-size: calc(var(--w) * 0.05); }
+
+/* phones and tablets: the prompt and the bar sit above an open cookie banner */
+@media (max-width: 1099px) {
+  .cd-hud { bottom: calc(clamp(24px, 4.5vh, 44px) + var(--consent-h, 0px)); }
+}
+@media (max-width: 700px) {
+  .cd-hud { bottom: calc(76px + var(--consent-h, 0px)); }
+}
