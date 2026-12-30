@@ -53,6 +53,7 @@
   // Row: 12x12 pixel sprites, drawn on the 3px grid
   const SPRITES = {
     bars: ['..........##', '..........##', '.......##.##', '.......##.##', '....##.##.##', '....##.##.##', '.##.##.##.##', '.##.##.##.##', '.##.##.##.##', '............', '############', '............'],
+    cup: ['.##########.', '#.########.#', '#.########.#', '.#.######.#.', '...######...', '....####....', '.....##.....', '.....##.....', '....####....', '...######...', '...######...', '............'],
     flag: ['.##.........', '.#######....', '.#########..', '.########...', '.#######....', '.##.........', '.##.........', '.##.........', '.##.........', '.##.........', '####........', '####........']
   };
   document.querySelectorAll('.wsr-sprite').forEach((svg) => {
@@ -62,7 +63,7 @@
   });
   document.querySelectorAll('.wsr-tag').forEach((t, i) => t.style.setProperty('--i', i));
 
-  // Row: the gold pick hops between the two tiles every few seconds; hover takes it
+  // Row: the gold pick hops between the tiles every few seconds; hover takes it
   document.querySelectorAll('.ws-row').forEach((row) => {
     const tiles = [...row.querySelectorAll('.wsr-tile:not(.wsr-chart)')];
     if (!tiles.length) return;
