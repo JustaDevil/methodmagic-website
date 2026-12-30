@@ -51,33 +51,47 @@ if (!reduced && window.Lenis) {
 }
 
 /* ---------- Puff clouds (afterglow hero sky and page background) ----------
-   Free-floating clouds in the hero cloud's build: rows of round puffs painted
-   back to front, each shaded as a ball lit from the upper left, one outline
-   around the whole cloud. Each spec is [center x, base y, length, height,
-   extra shade] in canvas pixels, painted in order. Returns a tone index per
-   pixel: 0 (light) to 7 (shadow), 8 for the outline, -1 for open sky. */
+   Free-floating clouds in the hero cloud's build: round puffs painted back to
+   front, each shaded as a ball lit from the upper left, one outline around the
+   whole cloud. The puffs fill a silhouette of one dome and two uneven
+   shoulders, and the underside is cut nearly level, so a cloud reads as one
+   mass and no puff stands alone. Each spec is [center x, base y, length,
+   height, extra shade] in canvas pixels, painted in order. Returns a tone index
+   per pixel: 0 (light) to 7 (shadow), 8 for the outline, -1 for open sky. */
 function floatingPuffs(w, h, seed, specs) {
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], out = new Int8Array(w * h).fill(-1);
   specs.forEach(([cx, base, len, ht, shade = 0], n) => {
     let q = (seed * 7919 + n * 104729 + 1) >>> 0;
     const rnd = () => { q = (q + 0x6D2B79F5) >>> 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const x0 = Math.floor(cx - len * 0.75), bw = Math.ceil(len * 1.5), y0 = Math.floor(base - ht * 1.3), bh = Math.ceil(ht * 1.3) + 2;
-    const own = new Int8Array(bw * bh).fill(-1);
+    const pad = 4, x0 = Math.floor(cx - len / 2) - pad, bw = Math.ceil(len) + pad * 2, y0 = Math.floor(base - ht) - pad, bh = Math.ceil(ht) + pad * 2;
+    const own = new Int8Array(bw * bh).fill(-1), wave = rnd() * 6;
+    const floor = x => base - Math.max(0, Math.round((0.5 + Math.sin(x * 0.11 + wave) * 0.6 + Math.sin(x * 0.047 + wave * 2) * 0.6) * Math.max(1, ht / 32)));
     const puff = (px, py, rad, dark) => {
       for (let y = Math.ceil(py - rad); y <= py + rad; y++) for (let x = Math.ceil(px - rad); x <= px + rad; x++) {
-        const bx = x - x0, by = y - y0; if (bx < 0 || by < 0 || bx >= bw || by >= bh) continue;
+        const bx = x - x0, by = y - y0; if (bx < 0 || by < 0 || bx >= bw || by >= bh || y > floor(x)) continue;
         const dx = (x - px) / rad, dy = (y - py) / rad, dist = Math.hypot(dx, dy); if (dist * rad > rad - 0.5) continue;
         const light = -(dy * 0.82 + dx * 0.4) * Math.min(1, 0.4 + dist), bay = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5;
-        own[by * bw + bx] = Math.max(0, Math.min(7, Math.round((1 - light) / 2 * 5 + dark + bay * 0.9)));
+        const low = 1 - (base - y) / ht;                                                     // the whole cloud darkens toward its underside
+        own[by * bw + bx] = Math.max(0, Math.min(7, Math.round((1 - light) / 2 * 4.4 + dark + low * low * 1.7 + bay * 0.9)));
       }
     };
-    const lean = (rnd() - 0.5) * 0.3, rows = 3;   // the crown sits a little off center
-    for (let k = 0; k < rows; k++) {
-      const span = len * [0.4, 0.66, 0.84][k], mid = cx + lean * len * (1 - k / 2), big = Math.max(ht * [0.36, 0.33, 0.29][k], span * 0.15), top = base - ht * [0.64, 0.36, 0][k];
-      for (let x = mid - span / 2; x <= mid + span / 2;) {
-        const u = Math.abs(x - mid) / (span / 2), rad = Math.max(3, Math.round(big * (1 - u * u * 0.38) * (0.8 + rnd() * 0.45)));
-        puff(Math.round(x), Math.round(k === 2 ? base - rad : top + u * u * ht * 0.2), rad, shade + k * 0.5);   // the bottom row shares one level base
-        x += rad * (0.95 + rnd() * 0.35);
+    // silhouette: the dome sits off center, one shoulder higher than the other
+    const flip = rnd() < 0.5 ? -1 : 1, lumps = [[flip * (0.08 + rnd() * 0.2), 0.5 + rnd() * 0.1, 1], [flip * -0.52, 0.48, 0.5 + rnd() * 0.2], [flip * 0.62, 0.38, 0.3 + rnd() * 0.16]];
+    const height = u => lumps.reduce((m, [c, s, k]) => Math.max(m, k * Math.sqrt(Math.max(0, 1 - ((u - c) / s) ** 2))), 0) * ht;
+    const R = Math.max(5, ht * 0.32), rows = Math.max(2, Math.round((ht - R) / (R * 0.8)));
+    for (let k = rows; k >= 0; k--) {                                                        // back and top first, the underside last
+      const v = k / rows * (ht - R), xs = [], need = k ? v + R * 0.62 : R * 1.15;            // the ends stay blunt: no thin tails
+      for (let x = -len / 2; x <= len / 2; x++) if (height(x / (len / 2)) >= need) xs.push(x);
+      if (!xs.length) continue;
+      const tip = R * 0.72, a = k ? xs[0] : Math.max(xs[0], tip - len / 2), b = k ? xs[xs.length - 1] : Math.min(xs[xs.length - 1], len / 2 - tip);
+      const count = Math.max(1, Math.round((b - a) / (R * 0.95))), order = [...Array(count + 1).keys()].sort((m, o) => Math.abs(o - count / 2) - Math.abs(m - count / 2));
+      for (const m of order) {                                                               // outer puffs first, so their neighbors overlap them
+        const end = !m || m === count, x = a + (b - a) * m / count + (end ? 0 : (rnd() - 0.5) * R * 0.4), top = height(x / (len / 2));
+        if (top < v + R * 0.5) continue;                                                     // the dip between dome and shoulder
+        const shadeK = shade + (1 - k / rows) * 0.5 - 0.2;
+        if (!k && end) { puff(cx + x, base - tip * 0.96, tip, shadeK); continue; }           // a round end, down to the base
+        const rad = Math.max(4, Math.min(R * (0.95 + rnd() * 0.33), (top - v) * 1.05));
+        puff(cx + x, base - Math.max(rad * 0.7, Math.min(v + R * 0.35, top - rad)), rad, shadeK);
       }
     }
     for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
@@ -227,6 +241,8 @@ function floatingPuffs(w, h, seed, specs) {
   ].map(([t, ...c]) => [t, ...c.map(hex)]);
   // the hero cloud's own tones, then its outline
   const EMBER = ['#ffeab0', '#ffd07a', '#ffb050', '#f78c3a', '#dc6a38', '#b04c42', '#7f3b54', '#57305f', '#3d1f4c'].map(hex);
+  // the same tones once the sky behind them has turned turquoise: cream and peach
+  const PALE = ['#fffdf2', '#fff4d6', '#ffe8bd', '#ffd8a4', '#fcc295', '#eda68f', '#cf8c95', '#a97a9c', '#6a5488'].map(hex);
   Object.assign(LOOKS, { afterglow: { scene: 'afterglow', early: LOOKS.ink.early, full: LOOKS.ink.full } });
   const PASTEL = ['#fff4f0', '#ffd9e4', '#f7b8d2', '#e39cc6', '#c487c8', '#9b74b8', '#715d9e', '#4e4782'].map(hex), PLUM = hex('#3a2f66');
   const SPRITES = ['balloon-1', 'balloon-2', 'balloon-3', 'balloon-4', 'balloon-5', 'balloon-6', 'blimp', 'kite-1', 'kite-2',
@@ -358,16 +374,16 @@ function floatingPuffs(w, h, seed, specs) {
     banks = L.scene === 'backlight' ? cloudBanks(BANKS) : L.scene === 'twilight' ? cloudBanks([[0.92, 0.67], [1.02, 0.76], [1.14, 0.86]]) : null;
     if (L.scene === 'afterglow') {   // thick overhead, thinning out further down: a near layer and a slower, deeper one
       const small = W < 180, wide = small ? 1.7 : 1, tall = small ? 0.5 : 1;
-      const lay = (hgt, seed, shade, list) => ({ h: Math.round(H * hgt), tone: floatingPuffs(W, Math.round(H * hgt), seed, list.map(([x, y, len, ht]) => [W * x, H * y, W * len * wide, H * ht * tall, shade])) });
+      const lay = (hgt, seed, shade, list) => ({ h: Math.round(H * hgt), tone: floatingPuffs(W, Math.round(H * hgt), seed, list.map(([x, y, len, ht]) => [W * x, H * y, W * len * wide, Math.min(H * ht * tall, W * len * wide * 0.5), shade])) });
       drift = [
-        lay(1.75, 3, 1.7, [[0.56, 0.2, 0.3, 0.17], [0.3, 0.52, 0.26, 0.15], [0.68, 0.7, 0.24, 0.14], [0.94, 0.94, 0.26, 0.15], [0.24, 1.08, 0.22, 0.12], [0.6, 1.3, 0.18, 0.1], [0.1, 1.5, 0.14, 0.08], [0.82, 1.68, 0.13, 0.07]]),
-        lay(2.3, 8, 0, [[0.1, 0.32, 0.44, 0.3], [0.9, 0.5, 0.46, 0.34], [0.42, 0.84, 0.3, 0.19], [0.02, 1.06, 0.36, 0.27], [0.8, 1.26, 0.34, 0.22], [0.34, 1.52, 0.24, 0.15], [0.98, 1.72, 0.28, 0.19], [0.1, 1.94, 0.2, 0.13], [0.64, 2.12, 0.15, 0.09], [0.88, 2.28, 0.1, 0.06]])
+        lay(1.75, 3, 1.3, [[0.6, 0.24, 0.26, 0.15], [0.3, 0.5, 0.2, 0.13], [0.68, 0.74, 0.22, 0.14], [0.31, 1.02, 0.18, 0.12], [0.7, 1.3, 0.16, 0.11], [0.38, 1.6, 0.15, 0.1]]),
+        lay(2.3, 8, 0, [[0.08, 0.34, 0.4, 0.27], [0.92, 0.56, 0.44, 0.31], [0.35, 0.86, 0.27, 0.18], [0.02, 1.14, 0.34, 0.24], [0.84, 1.32, 0.32, 0.21], [0.5, 1.6, 0.22, 0.15], [0.96, 1.86, 0.26, 0.18], [0.14, 2.0, 0.2, 0.14], [0.7, 2.24, 0.17, 0.12]])
       ];
       // and the bank the page ends on, built like the hero's: a low row that heaps up on the right, clear of the copy
       const r = seeded(31), u = small ? 0.72 : 1, bank = [];
-      for (let k = 0; k < 4; k++) for (let x = -10 + k * 7; x < W + 16;) {
+      for (let k = 0; k < 8; k++) for (let x = -10 + k * 7 % 20; x < W + 16;) {
         const rad = Math.round((12 + r() * 11) * u * (k ? 1.2 : 1)), heap = Math.sin(clamp01((x / W - 0.77 + k * 0.02) / 0.2) * Math.PI / 2);
-        bank.push([x, Math.round((k * 15 - heap * (small ? 8 : 46 - k * 4) + r() * 5) * u) + rad, rad, 0.7 + k * 0.5]);
+        bank.push([x, Math.round((k * 15 - heap * (small ? 8 : Math.max(0, 46 - k * 4)) + r() * 5) * u) + rad, rad, Math.min(2.2, 0.7 + k * 0.5)]);
         x += Math.round(rad * 1.2);
       }
       drift.bank = bankOf(bank);
@@ -635,18 +651,17 @@ function floatingPuffs(w, h, seed, specs) {
       for (let x = 0; x < W; x++) put(x, y, bands[Math.min(NB, e > bay4(x, y) ? k + 1 : k)]);
     }
     // the clouds, carried up and off by about two thirds of the way; the far layer slower and deeper in tone
-    const paint = (layer, off, fade) => {
-      for (let y = Math.max(0, -off); y < H && y + off < layer.h; y++) {
-        const sky = bands[Math.min(NB, Math.floor(y / H * NB))], ramp = EMBER.map(c => mix(c, sky, fade).map(Math.round));
-        for (let x = 0; x < W; x++) { const n = layer.tone[(y + off) * W + x]; if (n >= 0) put(x, y, ramp[n]); }
+    const paint = (layer, off, ramp) => {
+      for (let y = Math.max(0, -off); y < H && y + off < layer.h; y++) for (let x = 0; x < W; x++) {
+        const n = layer.tone[(y + off) * W + x]; if (n >= 0) put(x, y, ramp[n]);
       }
     };
-    const gone = t / 0.68, pale = clamp01((t - 0.3) / 0.35) * 0.25;
-    paint(drift[0], Math.round(gone * drift[0].h), 0.12 + pale);
-    paint(drift[1], Math.round(gone * drift[1].h), pale);
+    const gone = t / 0.68, pale = clamp01((t - 0.3) / 0.26), ramp = EMBER.map((c, k) => mix(c, PALE[k], pale).map(Math.round));
+    paint(drift[0], Math.round(gone * drift[0].h), ramp);
+    paint(drift[1], Math.round(gone * drift[1].h), ramp);
     // the bank comes up with the last stretch of the page, a little slower than the page itself
     const left = document.documentElement.scrollHeight - innerHeight - scrollY;
-    if (!reduced) paint(drift.bank, Math.round(-H * 0.71 - left / S * 0.85) + drift.bank.top, 0);
+    if (!reduced) paint(drift.bank, Math.round(-H * 0.71 - left / S * 0.85) + drift.bank.top, EMBER);
   }
 
   function drawTwilight(p, put, rowSky) {
@@ -1188,9 +1203,9 @@ function floatingPuffs(w, h, seed, specs) {
     if (glow) {   // the same round clouds as the big one, further off, clear of the menu and the copy
       const at = root.getBoundingClientRect(), foot = (root.querySelector('.hq-cta').getBoundingClientRect().bottom - at.top) / S;
       const far = W >= 1100
-        ? [[w * 0.62, tA * 0.52, w * 0.13, h * 0.09], [w * 0.92, tA * 0.56, w * 0.36, h * 0.25], [w * 0.72, tA * 0.9, w * 0.19, h * 0.12]]
+        ? [[w * 0.93, tA * 0.56, w * 0.36, h * 0.27], [w * 0.57, tA * 0.33, w * 0.17, h * 0.11]]
         : [[w * 0.88, foot + (tA - foot) * 0.62, w * 0.5, (tA - foot) * 0.6], [w * 0.1, foot + (tA - foot) * 0.88, w * 0.36, (tA - foot) * 0.4]];
-      const tone = floatingPuffs(w, h, 5, far.map(c => [...c, 1.1])), tones = ['#ffeab0', '#ffd07a', '#ffb050', '#f78c3a', '#dc6a38', '#b04c42', '#7f3b54', '#57305f', '#3d1f4c'].map(hex);
+      const tone = floatingPuffs(w, h, 5, far.map(c => [...c, 0.8])), tones = ['#ffeab0', '#ffd07a', '#ffb050', '#f78c3a', '#dc6a38', '#b04c42', '#7f3b54', '#57305f', '#3d1f4c'].map(hex);
       for (let i = 0; i < tone.length; i++) if (tone[i] >= 0) {   // a little of the sky in them, for distance
         const q = i * 4, c = tones[tone[i]]; for (let a = 0; a < 3; a++) d[q + a] = Math.round(c[a] * 0.92 + d[q + a] * 0.08);
       }
